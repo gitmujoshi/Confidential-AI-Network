@@ -71,11 +71,20 @@ async function persistUploadedFiles(datasetIdStr, multerFiles, options = {}) {
 
   await writeManifest(dir, manifestFiles);
 
+  const { replicateDirectory, selectedBackend } = require('./federatedObjectStorage');
+  const storageBackend = selectedBackend(options.storageBackend);
+  const objects = await replicateDirectory({
+    backend: storageBackend,
+    prefix: datasetIdStr,
+    dir,
+  });
+
   const contentFormat = options.contentFormat || null;
   const artifactTotalBytes = manifestFiles.reduce((s, x) => s + x.bytes, 0);
 
   return {
-    storageBackend: 'local',
+    storageBackend,
+    objects,
     artifactFileCount: manifestFiles.length,
     artifactTotalBytes,
     contentFormat,

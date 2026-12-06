@@ -5,23 +5,23 @@
 **Date:** December 2024  
 **Author:** Contract Management System Team
 
-> Current key release is the [Key Orchestrator](../USER_GUIDE.md#datasets-models-and-the-clean-room) section of the user guide and [PARTICIPANT_ONBOARDING_AND_E2E_LIFECYCLE.md](../guides/PARTICIPANT_ONBOARDING_AND_E2E_LIFECYCLE.md). A dataset owner, the model publisher, and the clean-room session are the three parties in that handshake. Local and dev use the mock KMS. This December 2024 note describes an earlier centralized KMS design.
+> Current key release is the [Key Orchestrator](../USER_GUIDE.md#key-orchestrator) and [What each party sets up](../USER_GUIDE.md#what-each-party-sets-up). A dataset owner runs the data-key broker, the model publisher runs the model-key broker, and the CCRP runs the CAN API that hosts the room. Local and dev use the mock broker. Contract `kmsConfigs` names a vault and does not select a broker. This December 2024 note describes an earlier centralized KMS design.
 
 ---
 
 ## Table of Contents
 
-1. [Executive Summary](#executive-summary)
-2. [KMS Architecture Overview](#kms-architecture-overview)
-3. [DID:WEB Key Management](#didweb-key-management)
-4. [Data Encryption/Decryption System](#data-encryptiondecryption-system)
-5. [Training Environment Provisioning](#training-environment-provisioning)
-6. [Automated Training Execution](#automated-training-execution)
-7. [Confidential Computing Infrastructure](#confidential-computing-infrastructure)
-8. [Encrypted Storage Architecture](#encrypted-storage-architecture)
-9. [Contract-Driven Training Flow](#contract-driven-training-flow)
-10. [Security and Compliance](#security-and-compliance)
-11. [Implementation Roadmap](#implementation-roadmap)
+1. [Executive Summary](#1-executive-summary)
+2. [KMS Architecture Overview](#2-kms-architecture-overview)
+3. [DID:WEB Key Management](#3-didweb-key-management)
+4. [Data Encryption/Decryption System](#4-data-encryptiondecryption-system)
+5. [Training Environment Provisioning](#5-training-environment-provisioning)
+6. [Automated Training Execution](#6-automated-training-execution)
+7. [Confidential Computing Infrastructure](#7-confidential-computing-infrastructure)
+8. [Encrypted Storage Architecture](#8-encrypted-storage-architecture)
+9. [Contract-Driven Training Flow](#9-contract-driven-training-flow)
+10. [Security and Compliance](#10-security-and-compliance)
+11. [Implementation Roadmap](#11-implementation-roadmap)
 
 ---
 

@@ -28,8 +28,8 @@ Canonical catalog of **Google Cloud–oriented product features**, E2E fit, **ma
 | 4 | Signing keys in Cloud KMS/HSM + verify | Design | `SIGNING_KEY_BACKEND` |
 | 5 | Principal DEK / MEK + attested release | Design (signals MVP) | `CAN_*`, Confidential Space |
 | 6 | Contract `kmsConfigs` → Cloud KMS | Partial (JSON only) | contract JSON + TSP creds |
-| 7 | GCP training on an existing GKE cluster | Partial (`gcp-ccr` Job submit; Confidential Space quote is design) | Contract `cloudAccounts.GCP`, TSP `cloudAccount.GCP.kubeconfigPath`, `GCP_CCR_KUBECONFIG` |
-| 8 | GCS datasets / artifacts | Design | `GCP_GCS_*` |
+| 7 | GCP training on an existing GKE cluster | Partial (`gcp-ccr` Job submit; Confidential Space quote is design). `gpuCount` requests `nvidia.com/gpu`. `confidentialGpu` also selects `can.gpu/mode=confidential` | Contract `cloudAccounts.GCP`, TSP `cloudAccount.GCP.kubeconfigPath`, `GCP_CCR_KUBECONFIG` |
+| 8 | GCS datasets / artifacts | Partial. Dataset upload copies files with `gcloud` when `DATASET_STORAGE_BACKEND=gcp-gcs`. A missing CLI or bucket fails the upload. Trained artifacts are not copied back | `GCP_GCS_*`, `DATASET_STORAGE_BACKEND` |
 | 9 | SCITT CCF on GCP | Design | `SCITT_*` |
 | 10 | GCP-targeted E2E / CI | Design | staging URLs + IdP users |
 | 11 | Local Keycloak demo path | Implemented | `KEYCLOAK_*`, `local-docker` |
@@ -298,7 +298,8 @@ SCITT_DEPLOYMENT=gke
 6. Confidential Space quote, status watch, and GCS mount. `gcp-ccr` already submits to the named GKE cluster. `gcpProvider.js` stays off this path  
 7. Confidential Space attestation for DEK/MEK  
 8. Cloud Armor + API Gateway / IAP  
-9. SCITT on GKE; E2E against staging  
+9. SCITT on GKE; E2E against staging
+10. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
 
 ---
 
@@ -321,6 +322,7 @@ SCITT_DEPLOYMENT=gke
 
 | Date | Change |
 |------|--------|
+| 2026-11-27 | Backlog: owner-hosted dataset and model storage, for later review |
 | 2026-11-16 | Portal GCP training submits `gcp-ccr` to the TSP’s existing GKE cluster. Kubeconfig stays on the TSP user. A missing path fails the job |
 | 2026-07-27 | Identity Platform auth implemented (OIDC + TF identity scaffold); Keycloak local-only |
 | 2026-07-26 | Initial GCP feature + configuration catalog |

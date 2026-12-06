@@ -369,6 +369,8 @@ The API rejects raw key bytes. Local mode is the mock KMS (`CAN_PRINCIPAL_KEY_MO
 
 ### 9.4 Key Orchestrator
 
+Party setup for the data-key broker, the model-key broker, and the CAN API that hosts the room is [What each party sets up](../USER_GUIDE.md#what-each-party-sets-up).
+
 The **Key Orchestrator** runs inside the CCR TEE. It validates contracts, generates a one-run keypair in protected memory, talks to each owner's Key Broker Service independently, and starts training only after every required owner has released a key. It does not decide trust. Each data owner and the model owner judge the CCR with their own KBS and verifier.
 
 **What runs today.** The mock broker seals with HPKE to an X25519 key that lives in the API process. That key is not a hardware TEE key, and the attestation bundle stays simulated until a verified SEV-SNP report is stored. The broker signs the receipt and issues a renewable lease. SCITT records the receipt only when the ledger is enabled. `azure-skr`, Trustee, Confidential Space, and Nitro call their configured endpoints after the quote check and return ciphertext. They do not decrypt it. A missing endpoint or quote fails closed.

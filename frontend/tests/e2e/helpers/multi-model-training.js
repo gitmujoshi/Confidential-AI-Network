@@ -24,8 +24,10 @@ const VISION_MODEL_ID = 'MODEL-E2E-001';
 const RNN_MODEL_ID = 'e2e-model-rnn-lstm';
 const GAN_MODEL_ID = 'e2e-model-gan-demo';
 
+const { localCompute, localContainerSpec, LOCAL_GPU_PARAMS } = require('./local-compute');
+
 const LOCAL_ENV = {
-  compute: { cpuCores: 2, memoryGB: 4, gpuCount: 0 },
+  compute: localCompute(),
   security: {
     confidentialComputing: false,
     attestationRequired: false,
@@ -40,13 +42,7 @@ const LOCAL_ENV = {
     rotationPeriod: 90,
   },
   runtime: {
-    containerSpec: {
-      image: 'contractmanagement/local-trainer:latest',
-      command: 'python train.py',
-      cpuCores: 2,
-      memoryGB: 4,
-      gpuCount: 0,
-    },
+    containerSpec: localContainerSpec(),
   },
 };
 
@@ -58,7 +54,7 @@ function basePayload({ datasetId, aiModelIds, ccrpUserId, terms, privacyRequirem
     termsAndConditions: terms,
     contractType: 'AI_TRAINING',
     privacyRequirements,
-    trainingParams,
+    trainingParams: { ...LOCAL_GPU_PARAMS, ...trainingParams },
     environmentSpecs: LOCAL_ENV,
     kmsConfigs: {
       provider: 'hashicorp-vault',

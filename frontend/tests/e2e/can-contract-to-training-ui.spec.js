@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const axios = require('axios');
 const { getBackendURL } = require('../../load-config');
 const { fillKmsFields } = require('./helpers/contract-wizard');
+const { expectGpuReview } = require('./helpers/contract-gpu');
 
 test.describe('Local TSP CCR via UI (create contract → training)', () => {
   test.describe.configure({ mode: 'serial' });
@@ -111,6 +112,7 @@ test.describe('Local TSP CCR via UI (create contract → training)', () => {
       await page.getByLabel('Storage Requirements').fill('10');
 
       await fillKmsFields(page);
+      await expect(page.getByRole('checkbox', { name: 'Confidential GPU' })).toHaveCount(0);
 
       await page.keyboard.press('Escape').catch(() => {});
       await expect(page.locator('.MuiModal-root')).toHaveCount(0, { timeout: 3000 }).catch(() => {});
@@ -134,6 +136,7 @@ test.describe('Local TSP CCR via UI (create contract → training)', () => {
 
       const create = page.getByRole('main').getByRole('button', { name: /create( scitt ccf)? contract/i });
       await expect(create).toBeVisible({ timeout: 30_000 });
+      await expectGpuReview(page, 'None');
       await create.click();
 
       // Wizard navigates to contract detail.

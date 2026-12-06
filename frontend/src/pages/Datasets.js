@@ -49,6 +49,7 @@ import { apiService } from '../services/api';
 import { DATASET_CATEGORIES } from '../config/datasetConstraints';
 import HuggingfaceHubBadge from '../components/HuggingfaceHubBadge';
 import { extractHfFromDataset } from '../utils/huggingface';
+import { trainingFilesLabel } from '../utils/datasetStorage';
 
 function Datasets() {
   const navigate = useNavigate();
@@ -454,7 +455,7 @@ function Datasets() {
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
                       <Chip
                         size="small"
-                        label={dataset.physicalTrainingReady ? 'Training files' : 'Metadata only'}
+                        label={trainingFilesLabel(dataset)}
                         color={dataset.physicalTrainingReady ? 'success' : 'default'}
                         variant="outlined"
                       />
@@ -600,7 +601,7 @@ function Datasets() {
                               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
                                 <Chip
                                   size="small"
-                                  label={dataset.physicalTrainingReady ? 'Training files' : 'Metadata only'}
+                                  label={trainingFilesLabel(dataset)}
                                   color={dataset.physicalTrainingReady ? 'success' : 'default'}
                                   variant="outlined"
                                 />

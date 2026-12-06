@@ -7,6 +7,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { applyGpuToJobSpec } = require('./confidentialGpu');
 
 function jobName(jobId) {
   return `cm-train-${String(jobId)}`
@@ -24,7 +25,7 @@ function buildGcpCcrSpec({ jobId, contract, account, containerSpec }) {
     process.env.GCP_CCR_TRAINER_IMAGE ||
     process.env.LOCAL_TRAINING_IMAGE ||
     'contractmanagement/local-trainer:latest';
-  return {
+  const spec = {
     apiVersion: 'batch/v1',
     kind: 'Job',
     metadata: {
@@ -67,6 +68,7 @@ function buildGcpCcrSpec({ jobId, contract, account, containerSpec }) {
       },
     },
   };
+  return applyGpuToJobSpec(spec, containerSpec);
 }
 
 function kubeconfigFor(account) {

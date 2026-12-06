@@ -217,6 +217,7 @@ test.describe('Full E2E (register → login → contract sign → local training
 
       // Step 5: Training files (optional uploads — skip to Review)
       await expect(page.getByText(/Training files \(recommended\)/i)).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByText(/Files stay on the API host/i)).toBeVisible();
       await page.keyboard.press('Escape').catch(() => {});
       await page.getByRole('main').getByRole('button', { name: /next/i }).first().click({ force: true });
 

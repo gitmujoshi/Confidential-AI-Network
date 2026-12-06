@@ -30,7 +30,7 @@ Canonical catalog of **OCI-oriented product features**, E2E fit, **maturity**, a
 | 5 | Principal DEK / MEK + attested release | Design (signals MVP) | `CAN_*`, attestation |
 | 6 | Contract `kmsConfigs` → OCI Vault | Partial (JSON + Vault OCID scaffold) | contract JSON + TSP creds |
 | 7 | OCI training (OKE Job) | Design scaffold (`modules/training` + `okeJobTrainingRunner`) | `TRAINING_EXECUTION_MODE=oci-oke-job`, `enable_training` |
-| 8 | Object Storage datasets / artifacts | Design scaffold (`modules/object_storage`) | `enable_object_storage`, `OCI_OBJECT_STORAGE_*` |
+| 8 | Object Storage datasets / artifacts | Partial. Dataset upload copies files with the OCI CLI when `DATASET_STORAGE_BACKEND=oci-object`. A missing CLI, namespace, or bucket fails the upload. The OKE Job template does not request a GPU | `enable_object_storage`, `OCI_OBJECT_STORAGE_*`, `DATASET_STORAGE_BACKEND` |
 | 9 | SCITT CCF on OCI | Design scaffold (`modules/scitt`) | `enable_scitt`, `SCITT_*` |
 | 10 | OCI-targeted E2E / CI | Design (ops) | staging URLs + IdP users |
 | 11 | Local Keycloak demo path | Implemented | `KEYCLOAK_*`, `local-docker` |
@@ -312,7 +312,8 @@ SCITT_DEPLOYMENT=oke
 9. **SPIFFE/SPIRE + OCI WIF** — [OCI_SPIFFE_SPIRE_WIF.md](OCI_SPIFFE_SPIRE_WIF.md)  
 10. Attested DEK/MEK release on OCI confidential compute  
 11. WAF + API Gateway + Cloud Gate Terraform  
-12. SCITT on OKE; E2E against staging Identity Domain users  
+12. SCITT on OKE; E2E against staging Identity Domain users
+13. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
 
 ---
 
@@ -332,6 +333,7 @@ SCITT_DEPLOYMENT=oke
 
 | Date | Change |
 |------|--------|
+| 2026-11-27 | Backlog: owner-hosted dataset and model storage, for later review |
 | 2026-07-28 | SPIFFE/SPIRE + OCI WIF design doc linked; feature #13; env template vars |
 | 2026-07-26 | Initial OCI feature + configuration catalog |
 | 2026-07-26 | Identity: **OCI IAM Identity Domains only** on OCI; Keycloak local-only (parity with Azure/Entra) |

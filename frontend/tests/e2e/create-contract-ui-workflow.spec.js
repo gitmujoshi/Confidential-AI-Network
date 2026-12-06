@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const axios = require('axios');
 const { getBackendURL } = require('../../load-config');
+const { selectContractGpu, expectGpuReview, expectContractGpuDetail } = require('./helpers/contract-gpu');
 
 test.describe('Create Contract UI workflow (wizard)', () => {
   test.describe.configure({ mode: 'serial' });
@@ -142,6 +143,9 @@ test.describe('Create Contract UI workflow (wizard)', () => {
       }
       await attachShot(page, testInfo, 'CCRP selected');
 
+      await selectContractGpu(page, { option: 'NVIDIA A100', count: 1, confidential: true });
+      await attachShot(page, testInfo, 'Confidential GPU selected');
+
       await page.keyboard.press('Escape').catch(() => {});
       await page.getByRole('main').getByRole('button', { name: /^next$/i }).click({ force: true });
       await expect(
@@ -178,6 +182,7 @@ test.describe('Create Contract UI workflow (wizard)', () => {
 
       const createBtn = page.getByRole('button', { name: /create.*contract/i }).last();
       await expect(createBtn).toBeVisible({ timeout: 120000 });
+      await expectGpuReview(page, '1 x nvidia-a100, confidential node');
       await attachShot(page, testInfo, 'Ready to create');
 
       await createBtn.click({ force: true });
@@ -213,6 +218,7 @@ test.describe('Create Contract UI workflow (wizard)', () => {
 
       await expect(page).toHaveURL(/\/contracts\/[^/]+$/);
       await expect(page.getByRole('heading', { name: /contract/i }).first()).toBeVisible({ timeout: 120000 });
+      await expectContractGpuDetail(page, { gpus: '1 x nvidia-a100', confidential: 'Required' });
       await attachShot(page, testInfo, 'Created (contract detail)');
     });
   });

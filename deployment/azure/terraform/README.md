@@ -145,7 +145,7 @@ Each one stays off until you set the flag and apply again, then run the extra co
 | `enable_apim=true` | Also set `apim_publisher_email` and `apim_backend_url`, then apply |
 | SCITT | `deployment/azure/scripts/install-scitt.sh` with `SCITT_IMAGE` and `DATABASE_URL`. It exits when either is missing. Set `SCITT_CCF_ENABLED=true` only after that install succeeds |
 
-Blob containers are created. The app path `DATASET_STORAGE_BACKEND=azure-blob` is still open, and trained artifacts are not copied back from Blob. Those two are product gaps, not steps you can finish from this page.
+Blob containers are created. Set `DATASET_STORAGE_BACKEND=azure-blob` with `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_DATASETS_CONTAINER`. The API copies dataset files with `az storage blob upload` and fails the upload when the CLI or the account is missing. Trained artifacts are not copied back from Blob.
 
 ### 10. Smoke
 

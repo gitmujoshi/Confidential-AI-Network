@@ -1,6 +1,6 @@
 # Owner Key Broker SDK
 
-The CCR Key Orchestrator calls this SDK once per owner. The broker decides whether to release. The orchestrator does not.
+The CCR Key Orchestrator calls this SDK once per owner. The broker decides whether to release. The orchestrator does not. Who runs which process is [What each party sets up](../../docs/USER_GUIDE.md#what-each-party-sets-up). The Training Data Provider uses `keyType: "DEK"`. The Training Data Consumer uses `keyType: "MEK"`. The CCRP runs the CAN API and does not install a second orchestrator.
 
 Module: `backend/sdk/owner-kbs.js`.
 

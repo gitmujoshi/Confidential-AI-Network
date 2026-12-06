@@ -1,6 +1,7 @@
 const axios = require('axios');
 const { getBackendURL } = require('../../../load-config');
 const { ensureActiveSigningKey } = require('./party-signing-e2e');
+const { localCompute, localContainerSpec, LOCAL_GPU_PARAMS } = require('./local-compute');
 
 const BACKEND_URL = getBackendURL();
 const PASSWORD = 'TestNewPassword123!';
@@ -109,6 +110,7 @@ function buildNlpDpContractPayload({ aiModelIds, ccrpUserId }) {
     contractType: 'AI_TRAINING',
     privacyRequirements: { maxPrivacyLoss: 0.5, minAccuracy: 0.7, differentialPrivacy: true },
     trainingParams: {
+      ...LOCAL_GPU_PARAMS,
       taskType: 'text',
       privacyTechnique: 'differential-privacy',
       differentialPrivacy: {
@@ -128,7 +130,7 @@ function buildNlpDpContractPayload({ aiModelIds, ccrpUserId }) {
       validationMetrics: ['accuracy', 'loss'],
     },
     environmentSpecs: {
-      compute: { cpuCores: 2, memoryGB: 4, gpuCount: 0 },
+      compute: localCompute(),
       security: {
         confidentialComputing: false,
         attestationRequired: false,
@@ -143,13 +145,7 @@ function buildNlpDpContractPayload({ aiModelIds, ccrpUserId }) {
         rotationPeriod: 90,
       },
       runtime: {
-        containerSpec: {
-          image: 'contractmanagement/local-trainer:latest',
-          command: 'python train.py',
-          cpuCores: 2,
-          memoryGB: 4,
-          gpuCount: 0,
-        },
+        containerSpec: localContainerSpec(),
       },
     },
     kmsConfigs: {
@@ -180,6 +176,7 @@ function buildNlpQualityContractPayload({ aiModelIds, ccrpUserId }) {
     contractType: 'AI_TRAINING',
     privacyRequirements: { maxPrivacyLoss: 1.0, minAccuracy: 0.7, differentialPrivacy: false },
     trainingParams: {
+      ...LOCAL_GPU_PARAMS,
       taskType: 'text',
       privacyTechnique: 'none',
       differentialPrivacy: {
@@ -197,7 +194,7 @@ function buildNlpQualityContractPayload({ aiModelIds, ccrpUserId }) {
       validationMetrics: ['accuracy', 'loss'],
     },
     environmentSpecs: {
-      compute: { cpuCores: 4, memoryGB: 8, gpuCount: 0 },
+      compute: localCompute({ cpuCores: 4, memoryGB: 8 }),
       security: {
         confidentialComputing: false,
         attestationRequired: false,
@@ -212,13 +209,7 @@ function buildNlpQualityContractPayload({ aiModelIds, ccrpUserId }) {
         rotationPeriod: 90,
       },
       runtime: {
-        containerSpec: {
-          image: 'contractmanagement/local-trainer:latest',
-          command: 'python train.py',
-          cpuCores: 4,
-          memoryGB: 8,
-          gpuCount: 0,
-        },
+        containerSpec: localContainerSpec({ cpuCores: 4, memoryGB: 8 }),
       },
     },
     kmsConfigs: {

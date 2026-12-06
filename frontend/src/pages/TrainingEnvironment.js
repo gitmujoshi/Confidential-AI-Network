@@ -106,6 +106,7 @@ const TrainingEnvironment = () => {
     memoryGB: 4,
     gpuCount: 0,
     gpuType: 'V100',
+    confidentialGpu: false,
     environmentVariables: {},
     dataMounts: [],
     outputMounts: [],
@@ -687,7 +688,8 @@ const TrainingEnvironment = () => {
                     checked={deployConfig.gpuCount > 0}
                     onChange={(e) => setDeployConfig(prev => ({ 
                       ...prev, 
-                      gpuCount: e.target.checked ? 1 : 0 
+                      gpuCount: e.target.checked ? 1 : 0,
+                      confidentialGpu: e.target.checked ? prev.confidentialGpu : false,
                     }))}
                   />
                 }
@@ -719,6 +721,22 @@ const TrainingEnvironment = () => {
                     sx={{ mb: 2 }}
                     inputProps={{ min: 1, max: 8 }}
                   />
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={deployConfig.confidentialGpu === true}
+                        onChange={(e) => setDeployConfig(prev => ({
+                          ...prev,
+                          confidentialGpu: e.target.checked,
+                        }))}
+                      />
+                    }
+                    label="Confidential GPU"
+                    sx={{ mb: 1 }}
+                  />
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
+                    The Job requests nvidia.com/gpu. Confidential GPU also requires a node labeled can.gpu/mode=confidential. That label schedules the Job. It is not a verified GPU attestation.
+                  </Typography>
                 </>
               )}
             </Grid>
@@ -865,7 +883,7 @@ const TrainingEnvironment = () => {
                       <ListItemIcon><Memory /></ListItemIcon>
                       <ListItemText 
                         primary="GPUs" 
-                        secondary={`${selectedJob.gpuCount} x ${selectedJob.gpuType}`} 
+                        secondary={`${selectedJob.gpuCount} x ${selectedJob.gpuType}${selectedJob.confidentialGpu || selectedJob.trainingConfig?.confidentialGpu || selectedJob.metadata?.deployConfig?.confidentialGpu ? ', confidential node' : ''}`} 
                       />
                     </ListItem>
                   )}

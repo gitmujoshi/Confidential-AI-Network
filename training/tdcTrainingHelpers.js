@@ -91,6 +91,10 @@ function buildContainerSpec(contract) {
     memoryGB: tp.memoryGB ?? compute.memoryGB ?? 4,
     gpuCount: tp.gpuCount ?? compute.gpuCount ?? 0,
     gpuType: tp.gpuType ?? compute.gpuType ?? null,
+    confidentialGpu:
+      tp.confidentialGpu === true ||
+      compute.confidentialGpu === true ||
+      /confidential/i.test(String(tp.gpuType || compute.gpuType || '')),
     command: tp.command || 'python train.py',
     framework: tp.framework || null,
     architecture: tp.architecture || null,

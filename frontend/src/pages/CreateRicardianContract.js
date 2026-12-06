@@ -126,12 +126,18 @@ function CreateRicardianContract() {
     storage: '',
     gpu: '',
     notes: '',
+    compute: {
+      gpuCount: 0,
+      gpuType: null,
+      confidentialGpu: false,
+    },
     infrastructure: {
       computeType: 'confidential-vm',
       memoryGB: 32,
       cpuCores: 8,
-      gpuType: 'V100',
-      gpuCount: 2
+      gpuType: null,
+      gpuCount: 0,
+      confidentialGpu: false,
     },
     security: {
       attestationRequired: true,
@@ -208,6 +214,42 @@ function CreateRicardianContract() {
     setEnvironmentSpecs(prev => ({
       ...prev,
       [field]: value
+    }));
+  };
+
+  const handleGpuSelection = (gpuType) => {
+    setEnvironmentSpecs((prev) => {
+      const previousCount = prev.compute?.gpuCount || 0;
+      const gpuCount = gpuType ? Math.max(previousCount, 1) : 0;
+      const confidentialGpu = gpuType ? Boolean(prev.compute?.confidentialGpu) : false;
+      return {
+        ...prev,
+        gpu: gpuType,
+        compute: { gpuCount, gpuType: gpuType || null, confidentialGpu },
+        infrastructure: {
+          ...(prev.infrastructure || {}),
+          gpuCount,
+          gpuType: gpuType || null,
+          confidentialGpu,
+        },
+      };
+    });
+  };
+
+  const handleGpuCountChange = (gpuCount) => {
+    const count = Number.isFinite(gpuCount) && gpuCount > 0 ? gpuCount : 1;
+    setEnvironmentSpecs((prev) => ({
+      ...prev,
+      compute: { ...(prev.compute || {}), gpuCount: count },
+      infrastructure: { ...(prev.infrastructure || {}), gpuCount: count },
+    }));
+  };
+
+  const handleConfidentialGpuChange = (confidentialGpu) => {
+    setEnvironmentSpecs((prev) => ({
+      ...prev,
+      compute: { ...(prev.compute || {}), confidentialGpu },
+      infrastructure: { ...(prev.infrastructure || {}), confidentialGpu },
     }));
   };
 
@@ -940,8 +982,9 @@ function CreateRicardianContract() {
             computeType: 'confidential-vm',
             memoryGB: 32,
             cpuCores: 8,
-            gpuType: 'V100',
-            gpuCount: 2
+            gpuType: null,
+            gpuCount: 0,
+            confidentialGpu: false
           },
           security: {
             attestationRequired: true,
@@ -978,6 +1021,9 @@ function CreateRicardianContract() {
           // Privacy parameters
           maxPrivacyLoss: trainingEnvironment?.trainingSpecifications?.privacy?.maxPrivacyLoss || 'Not specified',
           minAccuracy: trainingEnvironment?.trainingSpecifications?.privacy?.minAccuracy || 'Not specified',
+          gpuCount: environmentSpecs?.compute?.gpuCount || 0,
+          gpuType: environmentSpecs?.compute?.gpuType || null,
+          confidentialGpu: environmentSpecs?.compute?.confidentialGpu === true,
           differentialPrivacy: trainingEnvironment?.trainingSpecifications?.privacy?.differentialPrivacy || null,
           federatedLearning: trainingEnvironment?.trainingSpecifications?.privacy?.federatedLearning || null,
           secureMultiPartyComputation: trainingEnvironment?.trainingSpecifications?.privacy?.secureMultiPartyComputation || null,
@@ -1721,7 +1767,7 @@ function CreateRicardianContract() {
                           <InputLabel>GPU Type</InputLabel>
                           <Select
                             value={environmentSpecs.gpu}
-                            onChange={(e) => handleEnvironmentSpecChange('gpu', e.target.value)}
+                            onChange={(e) => handleGpuSelection(e.target.value)}
                             label="GPU Type"
                           >
                             <MenuItem value="">None</MenuItem>
@@ -1733,6 +1779,34 @@ function CreateRicardianContract() {
                           </Select>
                         </FormControl>
                       </Grid>
+                      {environmentSpecs.gpu && (
+                        <Grid item xs={12} md={6}>
+                          <TextField
+                            fullWidth
+                            label="Number of GPUs"
+                            type="number"
+                            value={environmentSpecs.compute?.gpuCount || 1}
+                            onChange={(e) => handleGpuCountChange(parseInt(e.target.value, 10))}
+                            inputProps={{ min: 1, max: 8 }}
+                          />
+                        </Grid>
+                      )}
+                      {environmentSpecs.gpu && (
+                        <Grid item xs={12}>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={environmentSpecs.compute?.confidentialGpu === true}
+                                onChange={(e) => handleConfidentialGpuChange(e.target.checked)}
+                              />
+                            }
+                            label="Confidential GPU"
+                          />
+                          <FormHelperText>
+                            The training Job requests this many nvidia.com/gpu devices. Confidential GPU also requires a node labeled can.gpu/mode=confidential. That label schedules the Job. It is not a verified GPU attestation.
+                          </FormHelperText>
+                        </Grid>
+                      )}
                       
                       <Grid item xs={12}>
                         <TextField
@@ -2507,6 +2581,13 @@ function CreateRicardianContract() {
                     <Typography variant="subtitle2">Environment:</Typography>
                     <Typography variant="body2" gutterBottom>
                       {environmentSpecs.infrastructure.computeType}
+                    </Typography>
+
+                    <Typography variant="subtitle2">GPU:</Typography>
+                    <Typography variant="body2" gutterBottom>
+                      {environmentSpecs.compute?.gpuCount > 0
+                        ? `${environmentSpecs.compute.gpuCount} x ${environmentSpecs.compute.gpuType}${environmentSpecs.compute.confidentialGpu ? ', confidential node' : ''}`
+                        : 'None'}
                     </Typography>
                     
                     <Typography variant="subtitle2">KMS Provider:</Typography>

@@ -978,10 +978,10 @@ function AddDataset() {
             <Grid item xs={12}>
               <Alert severity="info" sx={{ mb: 2 }}>
                 <AlertTitle>Training files (recommended)</AlertTitle>
-                Upload real data files so local Docker training (<code>TRAINING_EXECUTION_MODE=local-docker</code>)
-                can train on your CSV instead of built-in demo datasets. Tabular datasets: numeric columns plus an
-                integer label in the <strong>last column</strong>. Pickle, joblib, and PyTorch <code>.pt/.pth</code>{' '}
-                files are rejected.
+                Files stay on the API host. When the server storage setting is Azure Blob, Amazon S3, Cloud Storage,
+                or OCI Object Storage, the same upload copies each file there. A missing cloud CLI or bucket fails
+                the upload. Tabular datasets use numeric columns plus an integer label in the <strong>last column</strong>.
+                Pickle, joblib, and PyTorch <code>.pt/.pth</code> files are rejected.
               </Alert>
             </Grid>
             <Grid item xs={12} md={6}>

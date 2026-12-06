@@ -183,6 +183,29 @@ describe('Azure CCR runner', () => {
     expect(spec.spec.template.spec.containers[0].command.join(' ')).toMatch(/azure_guest_quote.py/);
     expect(JSON.stringify(spec)).not.toMatch(/CAN_GUEST_QUOTE_TOKEN/);
   });
+
+  it('requests a confidential GPU only when the contract asks for one', () => {
+    const account = { subscriptionId: 'sub', resourceGroup: 'rg', clusterName: 'aks' };
+    const plain = buildAzureCcrSpec({
+      jobId: 'job-gpu',
+      contract: { contractId: 'contract-1' },
+      account,
+      containerSpec: { image: 'trainer:latest', gpuCount: 2, gpuType: 'A100' },
+    });
+    const container = plain.spec.template.spec.containers[0];
+    expect(container.resources.limits['nvidia.com/gpu']).toBe('2');
+    expect(plain.spec.template.spec.nodeSelector['can.gpu/mode']).toBeUndefined();
+
+    const confidential = buildAzureCcrSpec({
+      jobId: 'job-gpu-cc',
+      contract: { contractId: 'contract-1' },
+      account,
+      containerSpec: { image: 'trainer:latest', gpuCount: 1, confidentialGpu: true },
+    });
+    expect(confidential.spec.template.spec.nodeSelector['can.gpu/mode']).toBe('confidential');
+    expect(confidential.spec.template.spec.tolerations.some((item) => item.key === 'can.gpu/confidential')).toBe(true);
+    expect(confidential.spec.template.spec.nodeSelector['can.azure/pool']).toBe('confidential');
+  });
 });
 
 describe('GCP CCR runner', () => {

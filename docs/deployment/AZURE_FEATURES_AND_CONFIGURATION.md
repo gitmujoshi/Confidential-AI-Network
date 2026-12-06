@@ -28,8 +28,8 @@ Canonical catalog of **Azure-oriented product features**, how they fit the E2E m
 | 4 | Signing keys in Key Vault / HSM + verify on sign | Partial (on when `SIGNING_KEY_BACKEND=azure-keyvault` or `azure-mhsm`) | `SIGNING_KEY_BACKEND` |
 | 5 | Principal DEK / MEK + attested release | Partial (`azure-skr` verifies an Azure Attestation JWT, then releases an encrypted blob) | `CAN_*`, attestation |
 | 6 | Contract `kmsConfigs` → real Azure Key Vault | Partial (Azure provider is looked up before submit; other providers stay JSON) | contract JSON + TSP creds |
-| 7 | Azure training on an existing AKS cluster | Partial (Job reads the node SEV-SNP report and submits it; status stays simulated until the report verifies) | Contract `cloudAccounts.Azure`, TSP `cloudAccount.Azure.kubeconfigPath`, `AZURE_CCR_KUBECONFIG` |
-| 8 | Blob datasets / artifacts | Design / Partial | `AZURE_STORAGE_*` |
+| 7 | Azure training on an existing AKS cluster | Partial (Job reads the node SEV-SNP report and submits it; status stays simulated until the report verifies). `gpuCount` requests `nvidia.com/gpu`. `confidentialGpu` also selects `can.gpu/mode=confidential` | Contract `cloudAccounts.Azure`, TSP `cloudAccount.Azure.kubeconfigPath`, `AZURE_CCR_KUBECONFIG` |
+| 8 | Blob datasets / artifacts | Partial. Dataset upload copies files with `az` when `DATASET_STORAGE_BACKEND=azure-blob`. Trained artifacts are not copied back | `AZURE_STORAGE_*`, `DATASET_STORAGE_BACKEND` |
 | 9 | SCITT ledger on AKS | Partial (manifest and install script; this repo's service, not a Microsoft CCF network) | `SCITT_*`, `install-scitt.sh` |
 | 10 | Azure-targeted E2E / CI | Design | staging URLs + Entra test users |
 | 11 | SPIFFE/SPIRE + AKS WI / Entra WIF | Partial (WI IaC; SPIRE scaffold) | `enable_workload_identity`, `enable_spire` |
@@ -389,7 +389,7 @@ SCITT_DEPLOYMENT=aks
 Order matches engineering priority:
 
 1. ~~**Entra auth adapter**~~ — done (`AUTH_PROVIDER=entra`; OIDC SPA redirect; JWKS; Terraform identity module). `identity_mode=keycloak` is the AKS alternative. `./deployment/deploy-azure.sh vm -y` runs the local Keycloak stack on one VM.
-2. **Blob storage backend** — containers exist in Terraform. The app path `DATASET_STORAGE_BACKEND=azure-blob` is still open.
+2. **Blob storage backend** — containers exist in Terraform. `DATASET_STORAGE_BACKEND=azure-blob` copies dataset files with the Azure CLI and fails closed when `az` or the account is missing. Trained artifacts are not copied back.
 3. ~~**Signing Key Vault + verify**~~ — coded. Off unless `SIGNING_KEY_BACKEND=azure-keyvault` or `azure-mhsm`.
 4. ~~**Contract KMS enforce**~~ — an Azure Key Vault `kmsConfigs` provider is read before the Job is submitted.
 5. **Azure training follow-through** — the Job submits and reads a SEV-SNP report from the node. Still open: status watch and copying artifacts back from Blob.
@@ -398,6 +398,7 @@ Order matches engineering priority:
 8. ~~**Terraform modules**~~ — Key Vault, Front Door, APIM, confidential pool, and the External Secrets service account are in the stack. APIM, the pool, and External Secrets default off. SPIRE Helm is still installed by hand.
 9. **E2E against staging** — Entra users; `PLAYWRIGHT_BASE_URL` / API HTTPS.
 10. **Operator apply** — public DNS, SPIRE Helm, and a live `terraform apply` on a subscription.
+11. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. The job caches ciphertext for that run and writes the trained model to the Training Data Consumer's location. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).
 
 ---
 
@@ -424,6 +425,7 @@ Order matches engineering priority:
 
 | Date | Change |
 |------|--------|
+| 2026-11-27 | Backlog: owner-hosted dataset and model storage, for later review |
 | 2026-11-16 | Portal Azure training submits `azure-ccr` to the TSP’s existing AKS cluster. Kubeconfig stays on the TSP user. A missing path fails the job |
 | 2026-07-27 | Entra auth implemented (OIDC + Terraform identity); Keycloak removed from Azure TF |
 | 2026-07-26 | Initial feature + configuration catalog; Entra-only Azure; Keycloak local-only |

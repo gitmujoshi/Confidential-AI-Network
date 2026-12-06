@@ -29,7 +29,7 @@ Canonical catalog of **AWS-oriented product features**, E2E fit, **maturity**, a
 | 5 | Principal DEK / MEK + attested release | Design (signals MVP) | `CAN_*`, Nitro / attestation |
 | 6 | Contract `kmsConfigs` → AWS KMS | Partial (JSON only) | contract JSON + TSP creds |
 | 7 | AWS training (ECS/EKS Job / Nitro Enclaves) | Design / stub provider | `TRAINING_EXECUTION_MODE` |
-| 8 | S3 datasets / artifacts | Design | `AWS_S3_*` |
+| 8 | S3 datasets / artifacts | Partial. Dataset upload copies files with the AWS CLI when `DATASET_STORAGE_BACKEND=aws-s3`. A missing CLI or bucket fails the upload. Trained artifacts are not copied back | `AWS_S3_*`, `DATASET_STORAGE_BACKEND` |
 | 9 | SCITT CCF on AWS | Design | `SCITT_*` |
 | 10 | AWS-targeted E2E / CI | Design | staging URLs + Cognito users |
 | 11 | Local Keycloak demo path | Implemented | `KEYCLOAK_*`, `local-docker` |
@@ -297,7 +297,8 @@ SCITT_DEPLOYMENT=eks
 6. EKS/ECS training executor; replace stub `awsProvider`  
 7. Nitro attestation for DEK/MEK release  
 8. CloudFront + WAF + API Gateway  
-9. SCITT on EKS; E2E against staging  
+9. SCITT on EKS; E2E against staging
+10. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
 
 ---
 
@@ -315,4 +316,5 @@ SCITT_DEPLOYMENT=eks
 
 | Date | Change |
 |------|--------|
+| 2026-11-27 | Backlog: owner-hosted dataset and model storage, for later review |
 | 2026-07-26 | Initial AWS feature + configuration catalog |

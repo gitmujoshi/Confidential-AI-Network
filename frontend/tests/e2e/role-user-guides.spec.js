@@ -164,7 +164,7 @@ test.describe('Role user guides (screenshot tours)', () => {
       body: [
         'Filter **Cloud Provider** and select a **TSP**. That choice sets where training runs.',
         'A **Local** TSP hides the cluster sections. An **Azure** TSP shows **Azure cluster** (Subscription ID, Resource group, AKS cluster name, Namespace, Region, Storage account, Key Vault URI). A **GCP** TSP shows **GCP cluster** (Project ID, Location, GKE cluster name, Namespace, GCS bucket).',
-        'Also set environment size and KMS. The kubeconfig path stays on the TSP dashboard **Cloud Provider** card.',
+        'Also set environment size and KMS. **GPU Type** stays **None** unless the job needs a GPU. Choosing a type shows **Number of GPUs** and **Confidential GPU**. Confidential GPU asks the Job for a node labeled `can.gpu/mode=confidential`. The kubeconfig path stays on the TSP dashboard **Cloud Provider** card.',
       ].join('\n'),
       ...(await captureShot(page, roleKey, '07-create-step-environment.png')),
     });
@@ -380,7 +380,7 @@ test.describe('Role user guides (screenshot tours)', () => {
         '',
         publishShots[4],
         '',
-        '6. **Training files.** Optional. Choose **Artifact format hint** (CSV for tabular) and **Choose files**. Tabular files use numeric columns and an integer label in the last column. Pickle, joblib, and `.pt` / `.pth` files are rejected. You can upload later from the dataset page.',
+        '6. **Training files.** Optional. Choose **Artifact format hint** (CSV for tabular) and **Choose files**. Files stay on the API host. A configured cloud store also receives a copy, and a missing cloud CLI or bucket fails the upload. The dataset page then names that store. Tabular files use numeric columns and an integer label in the last column. Pickle, joblib, and `.pt` / `.pth` files are rejected. You can upload later from the dataset page.',
         '',
         publishShots[5],
         '',

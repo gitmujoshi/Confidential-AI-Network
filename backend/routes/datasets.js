@@ -48,11 +48,11 @@ function withModality(datasetRow) {
     : null;
   const ingestStatus =
     ingest?.status ||
-    (artifactCount > 0 && storageBackend === 'local' ? 'ready' : 'none');
+    (artifactCount > 0 && ['local', 'azure-blob', 'aws-s3', 'gcp-gcs', 'oci-object'].includes(storageBackend) ? 'ready' : 'none');
   return {
     ...plain,
     modality: inferDatasetModality(plain),
-    physicalTrainingReady: artifactCount > 0 && storageBackend === 'local' && ingestStatus !== 'rejected',
+    physicalTrainingReady: artifactCount > 0 && ['local', 'azure-blob', 'aws-s3', 'gcp-gcs', 'oci-object'].includes(storageBackend) && ingestStatus !== 'rejected',
     ingestStatus,
     ingestAccept: ACCEPT_ATTR,
   };
@@ -388,6 +388,9 @@ router.post(
         contentFormat: meta.contentFormat || dataset.contentFormat || null,
         fileCount: meta.artifactFileCount,
       };
+      if (Array.isArray(meta.objects) && meta.objects.length > 0) {
+        prevMeta.objects = meta.objects;
+      }
 
       await dataset.update({
         storageBackend: meta.storageBackend,

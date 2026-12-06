@@ -5,6 +5,7 @@ const {
   registrationSigningFields,
   ensurePartySigningReady,
 } = require('./helpers/party-signing-e2e');
+const { localCompute, localContainerSpec, LOCAL_GPU_PARAMS } = require('./helpers/local-compute');
 
 async function ensureUser({ name, email, partyType, desiredPassword }) {
   const backendURL = getBackendURL();
@@ -485,7 +486,14 @@ class E2ETestDataManager {
       price: 100,
       license: 'E2E-LICENSE',
       tags: ['e2e', 'seed'],
-      metadata: { seededBy: 'playwright', modality: 'tabular' },
+      metadata: {
+        seededBy: 'playwright',
+        modality: 'tabular',
+        storage: {
+          backend: 'local',
+          copy: 'API host',
+        },
+      },
       isPublic: true,
       confidentialComputingRequired: false,
       ownerId: tdpUser.id,
@@ -542,7 +550,7 @@ class E2ETestDataManager {
           contractType: 'AI_TRAINING',
           ccrpCloudProvider: 'Azure',
           environmentSpecs: {
-            compute: { cpuCores: 2, memoryGB: 4, gpuCount: 0 },
+            compute: localCompute(),
             security: {
               confidentialComputing: false,
               attestationRequired: true,
@@ -557,13 +565,9 @@ class E2ETestDataManager {
               rotationPeriod: 90,
             },
             runtime: {
-              containerSpec: {
+              containerSpec: localContainerSpec({
                 image: 'mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu20.04:latest',
-                command: 'python train.py',
-                cpuCores: 2,
-                memoryGB: 4,
-                gpuCount: 0,
-              },
+              }),
             },
           },
           kmsConfigs: {
@@ -581,6 +585,7 @@ class E2ETestDataManager {
             differentialPrivacy: true,
           },
           trainingParams: {
+            ...LOCAL_GPU_PARAMS,
             privacyTechnique: 'Differential Privacy',
             framework: 'PyTorch',
             architecture: 'bert-base',

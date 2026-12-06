@@ -313,7 +313,26 @@ The catalog and the contract name the assets. They do not name a broker. `encryp
 
 The job records one data-key time and one model-key time. The orchestrator records those signals only after every owner in the request has returned a key wrapped to `pk_ccr`. One refusal drops the wrapped keys from that round and leaves escrow unchanged. The first accepted data-key signal and the first accepted model-key signal move the job to `BOTH_READY` and the session to `READY`. `POST /api/can/jcs/jobs/{jobId}/release` then moves the job to `RELEASED` and the session to `RUNNING`.
 
+Dataset files stay on the API host. When `DATASET_STORAGE_BACKEND` is `azure-blob`, `aws-s3`, `gcp-gcs`, or `oci-object`, the same upload also copies each file with that cloud's CLI. A missing CLI, account, or bucket fails the upload. A later local training job downloads those objects when the host copy is gone. A training Job on AKS or GKE requests `nvidia.com/gpu` when the contract sets `gpuCount`. A confidential GPU also requires a node labeled `can.gpu/mode=confidential`. Local Docker refuses a confidential GPU. The attestation report stays simulated until a verified SEV-SNP quote is accepted.
+
 An owner who keeps the key in Azure Key Vault has that owner's broker present the room's Azure Attestation token. Key Vault returns an encrypted blob. `POST /api/can/jcs/jobs/{jobId}/azure-key-release` records that release when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The blob is not decrypted and is not wrapped again. Portal **Start training** does not create this job and does not call the brokers. It reads the artifacts on the host.
+
+#### What each party sets up
+
+The Key Orchestrator is the CAN API method `orchestrateOwners`. The CCRP does not install a second orchestrator service. Portal **Start training** does not call it. A caller creates the job, then posts the owner list.
+
+**Training Data Provider.** Run your own data-key broker. `ownerId` is the dataset `ownerId`. `keyType` is `DEK`. The process serves `POST /nonce`, `POST /release`, and `POST /lease` on the base URL you give the caller as `endpoint`. Two of your datasets are one broker. The SDK sample is [backend/sdk/OWNER_KBS.md](../backend/sdk/OWNER_KBS.md). Mount those three routes on that base URL. `MockOwnerKbs` is the local broker and holds the data key in that process. For guest decrypt, put the raw 32-byte key in `CAN_GUEST_KEY_DIR` as `encodeURIComponent(ownerId)__DEK`. `encryption_key_id` on the dataset row is stored with the row. It is not this URL. `ProductionOwnerKbs` is the production broker. It refuses a mock quote, checks your verifier, then seals. `CAN_KEY_RELEASE_PROFILE=production` refuses the mock broker.
+
+**Training Data Consumer.** Run the same kind of process for the model key. `keyType` is `MEK`. The guest-decrypt file suffix is `__MEK`. This broker is separate from every dataset owner's broker.
+
+**CCRP.** Run this CAN API and the training job. You host the clean-room session. You do not hold the data key or the model key.
+
+1. `POST /api/can/jcs/jobs` with `contractId` and `ccrProvider`. Escrow opens for about 10 minutes. The attestation report on this path stays simulated, and the one-run private key stays in the API process.
+2. `POST /api/can/jcs/jobs/{jobId}/orchestrate` with `owners`. Pass one `{ ownerId, keyType: "DEK", endpoint }` for each dataset owner and one `{ ownerId, keyType: "MEK", endpoint }` for the model publisher. `endpoint` is `mock` when that broker is the local mock on this API, or the owner's base URL.
+3. One refusal leaves escrow unchanged. When every owner has released, the job is `BOTH_READY`. `POST /api/can/jcs/jobs/{jobId}/release` moves it to `RELEASED`.
+4. Contract `kmsConfigs` names a vault. On Azure, `CONTRACT_KMS_ENFORCE=true` checks that vault before the Job is submitted. That check does not select a Key Broker. Signing stays in the database until `SIGNING_KEY_BACKEND` is `azure-keyvault` or `azure-mhsm`.
+
+`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves the one-run private key into the training container. The steps are in the next section. Rebuild `contractmanagement/local-trainer:latest` before that run.
 
 #### Local guest in the training container
 

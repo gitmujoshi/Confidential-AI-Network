@@ -2,8 +2,7 @@
  * OCI Object Storage helper for dataset / training artifact paths.
  *
  * Enabled when DATASET_STORAGE_BACKEND=oci-object (or OCI_OBJECT_STORAGE_NAMESPACE set).
- * Uses oci-sdk when installed; otherwise returns structured metadata for simulation /
- * operator follow-up (upload via Console/CLI).
+ * Uses oci-sdk when installed. A missing SDK fails the upload.
  */
 
 function isEnabled() {
@@ -60,14 +59,9 @@ async function putObject({ bucket, objectName, body, contentType = 'application/
 
   const client = await getObjectStorageClient();
   if (!client) {
-    return {
-      simulated: true,
-      message: 'oci-sdk not installed; object not uploaded',
-      uri: objectUri(targetBucket, objectName),
-      namespace: cfg.namespace,
-      bucket: targetBucket,
-      objectName,
-    };
+    const err = new Error('OCI Object Storage SDK is not installed. The object was not uploaded.');
+    err.code = 'STORAGE_BACKEND_UNAVAILABLE';
+    throw err;
   }
 
   const putObjectRequest = {

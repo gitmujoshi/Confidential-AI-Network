@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const axios = require('axios');
 const { getBackendURL } = require('../../load-config');
 const { releaseWrappedKey } = require('./helpers/can-key-release');
+const { localCompute, LOCAL_GPU_PARAMS } = require('./helpers/local-compute');
 
 test.describe('CAN E2E: create contract → CAN job → local training', () => {
   test.describe.configure({ mode: 'serial' });
@@ -48,6 +49,7 @@ test.describe('CAN E2E: create contract → CAN job → local training', () => {
       contractType: 'AI_TRAINING',
       privacyRequirements: { maxPrivacyLoss: 0.25, minAccuracy: 0.85, differentialPrivacy: true },
       trainingParams: {
+        ...LOCAL_GPU_PARAMS,
         privacyTechnique: 'Differential Privacy',
         framework: 'PyTorch',
         architecture: 'bert-base',
@@ -57,7 +59,7 @@ test.describe('CAN E2E: create contract → CAN job → local training', () => {
         validationMetrics: ['accuracy', 'loss'],
       },
       environmentSpecs: {
-        compute: { cpuCores: 2, memoryGB: 4, gpuCount: 0 },
+        compute: localCompute(),
         security: {
           confidentialComputing: false,
           attestationRequired: true,

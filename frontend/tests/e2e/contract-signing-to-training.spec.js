@@ -5,6 +5,7 @@ const {
   DEFAULT_SIGNING_ALGORITHM,
   ensurePartySigningReady,
 } = require('./helpers/party-signing-e2e');
+const { localCompute, localContainerSpec, LOCAL_GPU_PARAMS } = require('./helpers/local-compute');
 
 test.describe('Contract signing → training (TDC/TDP/CCRP)', () => {
   test.describe.configure({ mode: 'serial' });
@@ -332,6 +333,7 @@ test.describe('Contract signing → training (TDC/TDP/CCRP)', () => {
       contractType: 'AI_TRAINING',
       privacyRequirements: { maxPrivacyLoss: 0.25, minAccuracy: 0.85, differentialPrivacy: true },
       trainingParams: {
+        ...LOCAL_GPU_PARAMS,
         privacyTechnique: 'Differential Privacy',
         framework: 'PyTorch',
         architecture: 'mnist-cnn',
@@ -342,7 +344,7 @@ test.describe('Contract signing → training (TDC/TDP/CCRP)', () => {
         datasetType: 'MNIST',
       },
       environmentSpecs: {
-        compute: { cpuCores: 2, memoryGB: 4, gpuCount: 0 },
+        compute: localCompute(),
         security: {
           confidentialComputing: false,
           attestationRequired: true,
@@ -357,13 +359,9 @@ test.describe('Contract signing → training (TDC/TDP/CCRP)', () => {
           rotationPeriod: 90,
         },
         runtime: {
-          containerSpec: {
+          containerSpec: localContainerSpec({
             image: 'mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu20.04:latest',
-            command: 'python train.py',
-            cpuCores: 2,
-            memoryGB: 4,
-            gpuCount: 0,
-          },
+          }),
         },
       },
       kmsConfigs: {

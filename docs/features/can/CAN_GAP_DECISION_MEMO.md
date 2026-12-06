@@ -119,6 +119,23 @@ Exit criteria:
 - **Local-first**: Phase 1 uses simulated attestation/CCR to validate correctness and state machine behavior.
 - **Cryptography**: Align CAN path to ES256/ECDSA-P256 and 15-min JWT TTL as we implement principal auth (existing portal auth can remain RS256 initially).
 
+## Review later
+
+### Owner-hosted dataset and model storage
+
+Recorded 2026-11-27. Review before implementation. The DEPA Training specs keep the encrypted dataset at a URL the Training Data Provider hosts and the initial model at a location the Training Data Consumer controls. The clean room may cache ciphertext for that one job. The trained model is encrypted and released only to the Training Data Consumer. Keys stay in each owner's key service.
+
+Today a Training Data Provider upload is saved under `backend/uploads/datasets/<datasetId>/` and copied to the single store named by `DATASET_STORAGE_BACKEND`. A model row has a DEPA id and no storage location. A job reads the host copy, and downloads the deployment-store objects only when that copy is missing. `seal-output` stores a sha256 and the ciphertext length. The trained files stay with the job.
+
+When this is picked up:
+
+- A dataset reference records the owner's cloud, account, and object URL. The API stores the reference.
+- A model row records the Training Data Consumer's object URL the same way.
+- The job pulls those objects into the job directory and removes that directory when the job ends.
+- The trained model is written to the Training Data Consumer's named location. The API keeps the hash and the ciphertext length.
+- A missing credential, CLI, or object fails the job.
+- This places the files in the owners' stores. The local container remains a process on the API host, and the attestation report stays simulated until a verified quote is accepted.
+
 ## Open Risks
 - The repo contains multiple overlapping implementations (TEE, encryption, training). We must avoid “accidental mixing” of CAN and legacy paths.
 - Secure key handling is hard to validate without dedicated security testing; we’ll need explicit logging hygiene and test harnesses.

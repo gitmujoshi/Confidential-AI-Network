@@ -55,6 +55,7 @@ import toast from 'react-hot-toast';
 import HuggingfaceCatalogPanel from '../components/HuggingfaceCatalogPanel';
 import HuggingfaceHubBadge from '../components/HuggingfaceHubBadge';
 import { extractHfFromDataset } from '../utils/huggingface';
+import { datasetObjectUris, datasetStorageLabel, datasetStorageBackend } from '../utils/datasetStorage';
 import { DATASET_INGEST_ACCEPT, partitionIngestFiles } from '../utils/datasetIngest';
 
 function DatasetDetail() {
@@ -245,17 +246,22 @@ function DatasetDetail() {
               </Typography>
               {dataset.physicalTrainingReady ? (
                 <Alert severity="success" sx={{ mb: 2 }}>
-                  Ready for physical training (local Docker). Files:{' '}
+                  Ready for training. Files:{' '}
                   {dataset.artifactFileCount ?? 0},{' '}
-                  {(Number(dataset.artifactTotalBytes || 0) / (1024 * 1024)).toFixed(2)} MB
+                  {(Number(dataset.artifactTotalBytes || 0) / (1024 * 1024)).toFixed(2)} MB.
+                  {' '}Stored on the API host
+                  {datasetStorageLabel(datasetStorageBackend(dataset))
+                    ? ` and copied to ${datasetStorageLabel(datasetStorageBackend(dataset))}`
+                    : ''}
+                  .
                   {dataset.artifactsUpdatedAt && (
-                    <> · Updated {new Date(dataset.artifactsUpdatedAt).toLocaleString()}</>
+                    <> Updated {new Date(dataset.artifactsUpdatedAt).toLocaleString()}.</>
                   )}
                   {dataset.ingestStatus && dataset.ingestStatus !== 'none' && (
-                    <> · Ingest {dataset.ingestStatus}</>
+                    <> Ingest {dataset.ingestStatus}.</>
                   )}
                   {hfDatasetRef && (
-                    <> · Hub dataset <strong>{hfDatasetRef.repoId}</strong> is also available if files are omitted.</>
+                    <> Hub dataset <strong>{hfDatasetRef.repoId}</strong> is also available if files are omitted.</>
                   )}
                 </Alert>
               ) : hfDatasetRef ? (
@@ -271,6 +277,18 @@ function DatasetDetail() {
                   Upload at least one data file (e.g. CSV for tabular) so local-docker jobs use real data
                   instead of demo loaders.
                 </Alert>
+              )}
+              {datasetObjectUris(dataset).length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="subtitle2" color="text.secondary">
+                    Object addresses
+                  </Typography>
+                  {datasetObjectUris(dataset).map((uri) => (
+                    <Typography key={uri} variant="body2" sx={{ wordBreak: 'break-all' }}>
+                      {uri}
+                    </Typography>
+                  ))}
+                </Box>
               )}
               {isOwner && currentUser?.partyType === 'TDP' && (
                 <Button

@@ -55,4 +55,20 @@ describe('localDockerTrainingRunner.buildDockerRunArgs', () => {
     expect(args.some((a) => String(a).startsWith('HF_TOKEN='))).toBe(false);
     expect(args.some((a) => String(a).startsWith('HF_ENDPOINT='))).toBe(false);
   });
+
+  it('refuses a GPU on this machine unless CAN_LOCAL_GPU is set', () => {
+    delete process.env.CAN_LOCAL_GPU;
+    expect(() => buildDockerRunArgs({ ...base, trainingParams: { gpuCount: 1 } })).toThrow(/GPU_NOT_AVAILABLE/);
+  });
+
+  it('requests the local GPU count and still refuses a confidential GPU', () => {
+    process.env.CAN_LOCAL_GPU = 'true';
+    const args = buildDockerRunArgs({ ...base, trainingParams: { gpuCount: 2, gpuType: 'A100' } });
+    expect(args).toContain('--gpus');
+    expect(args).toContain('2');
+    expect(() => buildDockerRunArgs({
+      ...base,
+      trainingParams: { gpuCount: 1, confidentialGpu: true },
+    })).toThrow(/CONFIDENTIAL_GPU_LOCAL/);
+  });
 });

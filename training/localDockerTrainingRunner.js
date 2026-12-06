@@ -12,6 +12,7 @@ const {
   unregisterTrainingProcess,
 } = require('./trainingProcessRegistry');
 const { isActiveTrainingStatus } = require('./trainingAbortService');
+const { localGpuDockerArgs } = require('./confidentialGpu');
 
 function dockerContainerNameForJob(jobId) {
   return `cm-train-${String(jobId)}`.slice(0, 128);
@@ -104,6 +105,7 @@ function buildDockerRunArgs({ jobId, contractId, maxEpochs, image, outDir, input
   }
 
   appendHfCacheDockerArgs(args);
+  args.push(...localGpuDockerArgs(trainingParams));
   args.push('-v', `${outDir}:/outputs`, '-v', `${inputsDir}:/inputs:ro`);
   if (trainingParams && trainingParams.guestDecrypt) {
     args.push('-e', 'GUEST_DECRYPT=1', image, 'python', '/app/guest_entry.py');
@@ -340,7 +342,12 @@ async function runLocalDockerTraining({ jobId, contractId, containerSpec, traini
     image,
     outDir,
     inputsDir,
-    trainingParams,
+    trainingParams: {
+      ...(trainingParams || {}),
+      gpuCount: trainingParams?.gpuCount ?? containerSpec?.gpuCount ?? 0,
+      gpuType: trainingParams?.gpuType ?? containerSpec?.gpuType ?? null,
+      confidentialGpu: trainingParams?.confidentialGpu === true || containerSpec?.confidentialGpu === true,
+    },
   });
 
   const child = spawn('docker', args, { stdio: ['ignore', 'pipe', 'pipe'] });

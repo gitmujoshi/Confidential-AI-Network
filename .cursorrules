@@ -67,4 +67,5 @@ For Authentication Changes:
 - Document any manual steps required
 - Keep environment files in sync
 - Use persistent Keycloak configuration
-- Monitor system health regularly 
+- Monitor system health regularly
+- When a change affects what a person sees or chooses in the portal, update that screen in the same change and verify it in the browser 

@@ -2024,6 +2024,24 @@ function ContractDetail() {
                                           }}
                                           margin="normal"
                                         />
+                                        <TextField
+                                          fullWidth
+                                          label="GPUs"
+                                          value={
+                                            (envSpecs.compute?.gpuCount || envSpecs.infrastructure?.gpuCount)
+                                              ? `${envSpecs.compute?.gpuCount || envSpecs.infrastructure?.gpuCount} x ${envSpecs.compute?.gpuType || envSpecs.infrastructure?.gpuType || ''}`
+                                              : 'None'
+                                          }
+                                          margin="normal"
+                                          InputProps={{ readOnly: true }}
+                                        />
+                                        <TextField
+                                          fullWidth
+                                          label="Confidential GPU"
+                                          value={(envSpecs.compute?.confidentialGpu || envSpecs.infrastructure?.confidentialGpu) ? 'Required' : 'No'}
+                                          margin="normal"
+                                          InputProps={{ readOnly: true }}
+                                        />
                                         {(envSpecs.infrastructure.cloudProvider ||
                                           envSpecs.infrastructure.region ||
                                           envSpecs.infrastructure.okeCluster ||

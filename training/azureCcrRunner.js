@@ -10,6 +10,7 @@ const os = require('os');
 const path = require('path');
 const { prepareAzureContractKms } = require('./azureContractKms');
 const { mintGuestQuoteToken } = require('./guestQuoteToken');
+const { applyGpuToJobSpec } = require('./confidentialGpu');
 
 function jobName(jobId) {
   return `cm-train-${String(jobId)}`
@@ -27,7 +28,7 @@ function buildAzureCcrSpec({ jobId, contract, account, containerSpec, kms }) {
     process.env.AZURE_CCR_TRAINER_IMAGE ||
     process.env.LOCAL_TRAINING_IMAGE ||
     'contractmanagement/local-trainer:latest';
-  return {
+  const spec = {
     apiVersion: 'batch/v1',
     kind: 'Job',
     metadata: {
@@ -88,6 +89,7 @@ function buildAzureCcrSpec({ jobId, contract, account, containerSpec, kms }) {
       },
     },
   };
+  return applyGpuToJobSpec(spec, containerSpec);
 }
 
 function quoteManifest(spec, { token, apiUrl }) {

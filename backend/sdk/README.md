@@ -1,5 +1,7 @@
 # ContractFlow Pro - Official SDKs & Tools
 
+The owner Key Broker is [OWNER_KBS.md](OWNER_KBS.md). The Training Data Provider, the Training Data Consumer, and the CCRP each follow [What each party sets up](../../docs/USER_GUIDE.md#what-each-party-sets-up).
+
 This directory contains official SDKs, testing tools, and integration resources for the ContractFlow Pro API.
 
 ## 📚 What's Included
