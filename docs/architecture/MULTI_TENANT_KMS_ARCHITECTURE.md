@@ -5,7 +5,7 @@
 **Date:** December 2024  
 **Author:** Contract Management System Team
 
-> This December 2024 note is an earlier multi-tenant design. It is not the key-release path that runs. Current release is the [Key Orchestrator](../USER_GUIDE.md#key-orchestrator) and [What each party sets up](../USER_GUIDE.md#what-each-party-sets-up). Each dataset owner and the model publisher run their own Key Broker. The CCRP runs the CAN API. That API is the orchestrator. Local and dev use the mock broker. `azure-skr`, Trustee, Confidential Space, and Nitro stay off unless selected and fail closed without a quote or an endpoint. Contract `kmsConfigs` names a vault. It does not select a broker.
+> This December 2024 note is an earlier multi-tenant design. It is not the key-release path that runs. Current release is the [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator) and [What each party sets up](../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). Each dataset owner and the model publisher run their own Key Broker. The CCRP runs the CAN API. That API is the orchestrator. Local and dev use the mock broker. `azure-skr`, Trustee, Confidential Space, and Nitro stay off unless selected and fail closed without a quote or an endpoint. Contract `kmsConfigs` names a vault. It does not select a broker.
 
 ---
 

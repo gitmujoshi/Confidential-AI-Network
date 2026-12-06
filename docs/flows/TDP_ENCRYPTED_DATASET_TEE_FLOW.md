@@ -1,6 +1,6 @@
 # 🔐 TDP Encrypted Dataset Upload & TEE-Based Decryption Flow
 
-> The running handshake is [Datasets, models, and the clean room](../USER_GUIDE.md#datasets-models-and-the-clean-room). This note is the target upload flow. The dataset's `ownerId` is the data-key owner. `encryption_key_id` is not the Key Broker address. The clean room asks that owner's broker. The tech service provider hosts the room and does not hold the data key.
+> The running handshake is [Datasets, models, and the clean room](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room). This note is the target upload flow. The dataset's `ownerId` is the data-key owner. `encryption_key_id` is not the Key Broker address. The clean room asks that owner's broker. The tech service provider hosts the room and does not hold the data key.
 
 ## 📋 Overview
 

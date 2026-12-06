@@ -26,7 +26,7 @@ Still the target, not the local default:
 - Machine principals that authenticate without Keycloak. CAN calls still use `X-CAN-Principal-Id`.
 - No-egress network enforcement for the clean room.
 
-The portal still has Keycloak, platform-managed encryption, and local Docker training. Those paths do not call the orchestrator. The operator guide is [Datasets, models, and the clean room](../../USER_GUIDE.md#datasets-models-and-the-clean-room).
+The portal still has Keycloak, platform-managed encryption, and local Docker training. Those paths do not call the orchestrator. The operator guide is [Datasets, models, and the clean room](../../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room).
 
 ## Non‑Negotiables (v1)
 These MUST be true for CAN jobs in production.

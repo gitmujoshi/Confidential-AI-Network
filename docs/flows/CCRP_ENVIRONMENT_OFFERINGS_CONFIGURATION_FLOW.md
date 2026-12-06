@@ -1,6 +1,6 @@
 # 🏗️ CCRP Environment Offerings & Configuration Flow
 
-> The running handshake is [Datasets, models, and the clean room](../USER_GUIDE.md#datasets-models-and-the-clean-room). This note is how a provider offers a room. The provider hosts the clean-room session. Dataset owners and the model publisher release keys through their own brokers. The provider does not hold those keys.
+> The running handshake is [Datasets, models, and the clean room](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room). This note is how a provider offers a room. The provider hosts the clean-room session. Dataset owners and the model publisher release keys through their own brokers. The provider does not hold those keys.
 
 ## 📋 Overview
 

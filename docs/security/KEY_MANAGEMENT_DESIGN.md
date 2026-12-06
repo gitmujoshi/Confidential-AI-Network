@@ -1,7 +1,26 @@
 # Key Management Design Document
-## Contract Management System - Digital Signing Key Management
 
-### 📋 Table of Contents
+Two key systems are documented here. They are not the same key.
+
+**Part 1. Principal-owned DEK and MEK.** The dataset owner holds the data key. The model publisher holds the model key. The Key Orchestrator coordinates release into the clean room and does not decide trust. Start at [Principal-owned DEK and MEK](#principal-owned-dek-and-mek).
+
+**Part 2. Portal signing keys.** These are the keys a party uses to sign a contract. They are created at registration. Start at [Overview](#overview).
+
+### Contents
+
+**Principal-owned keys and the Key Broker**
+
+- [Principal-owned DEK and MEK](#principal-owned-dek-and-mek)
+- [Key release policy](#key-release-policy)
+- [Key Orchestrator](#key-orchestrator)
+- [Datasets, models, and the clean room](#datasets-models-and-the-clean-room)
+- [What each party sets up](#what-each-party-sets-up)
+- [How a principal configures the broker and how a key is released](#how-a-principal-configures-the-broker-and-how-a-key-is-released)
+- [Contract fields, the broker address, and the file copy](#contract-fields-the-broker-address-and-the-file-copy)
+- [Local guest in the training container](#local-guest-in-the-training-container)
+
+**Portal signing keys**
+
 1. [Overview](#overview)
 2. [Architecture](#architecture)
 3. [Key Lifecycle Management](#key-lifecycle-management)
@@ -17,18 +36,250 @@
 
 ---
 
+## Principal-owned DEK and MEK
+
+Read this section when a dataset owner and a model publisher hold their own keys. Do it after the contract is signed. Portal **Start training** does not run these calls.
+
+The sections below follow the release itself:
+
+1. [Key release policy](#key-release-policy) — the escrow states.
+2. [Key Orchestrator](#key-orchestrator) — who decides trust, and what runs today.
+3. [What each party sets up](#what-each-party-sets-up) and [How a principal configures the broker](#how-a-principal-configures-the-broker-and-how-a-key-is-released) — the broker process and the three HTTP calls.
+4. [Contract fields, the broker address, and the file copy](#contract-fields-the-broker-address-and-the-file-copy) — which contract fields are a vault reference, which value is the broker URL, and how files enter the job.
+5. [Local guest in the training container](#local-guest-in-the-training-container) — the optional path that opens the seal inside the training container.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, system-ui, sans-serif', 'fontSize': '15px', 'primaryColor': '#E7EEF6', 'primaryTextColor': '#1C2834', 'primaryBorderColor': '#1F3A5F', 'lineColor': '#5C6B7A', 'secondaryColor': '#F3EFE6', 'tertiaryColor': '#F7F8FA'}}}%%
+flowchart LR
+  subgraph Owners["Each owner decides release"]
+    direction TB
+    TDP["Training Data Provider<br/>DEK broker"]
+    TDC["Training Data Consumer<br/>MEK broker"]
+  end
+
+  subgraph Room["Clean-room session"]
+    direction TB
+    API["CAN API<br/>orchestrateOwners"]
+    PK["One-run pk_ccr"]
+  end
+
+  subgraph Files["File copy, separate from release"]
+    direction TB
+    HOST["API host<br/>or one deployment store"]
+    JOB["Job directory<br/>dataset files"]
+  end
+
+  API -->|"POST /nonce, /release"| TDP
+  API -->|"POST /nonce, /release"| TDC
+  TDP -->|"HPKE seal to pk_ccr"| PK
+  TDC -->|"HPKE seal to pk_ccr"| PK
+  HOST --> JOB
+```
+
+The orchestrator asks each broker on its own. A seal is readable only with that session's private key. One refusal drops every seal from the round. The contract names the dataset and the model. The broker address is `owners[].endpoint` on the orchestrate call.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, system-ui, sans-serif', 'fontSize': '15px', 'actorBkg': '#E7EEF6', 'actorBorder': '#1F3A5F', 'actorTextColor': '#1C2834', 'signalColor': '#1F3A5F', 'signalTextColor': '#1C2834', 'noteBkgColor': '#F3EFE6', 'noteBorderColor': '#1F3A5F'}}}%%
+sequenceDiagram
+  autonumber
+  actor Caller
+  participant API as CAN API
+  participant DEK as TDP broker
+  participant MEK as TDC broker
+
+  Caller->>API: POST /api/can/jcs/jobs
+  Note over API: Escrow OPEN, about 10 minutes<br/>Report stays simulated on this path
+  Caller->>API: POST .../orchestrate with owners
+  par Each owner, on its own
+    API->>DEK: POST /nonce then POST /release
+    DEK-->>API: DEK sealed to pk_ccr, receipt, lease
+  and
+    API->>MEK: POST /nonce then POST /release
+    MEK-->>API: MEK sealed to pk_ccr, receipt, lease
+  end
+  API-->>Caller: Receipts only. No key bytes
+  Note over API: Both seals recorded, job BOTH_READY
+  Caller->>API: POST .../release
+  Note over API: Job RELEASED, session RUNNING
+```
+
+### Key release policy
+
+Release is a signal on a CAN job, not a copy of the key.
+
+1. Create the job with `POST /api/can/jcs/jobs`. Escrow opens as `OPEN` and expires about **10 minutes** later.
+2. Read `GET /api/can/jcs/jobs/{jobId}/attestation` and encrypt the DEK or MEK to `tlsPublicKey` with RSA-OAEP SHA-256. The dataset owner and the model owner each POST `{ "keyType", "attestedPublicKey", "wrappedKey" }` to `POST /api/can/jcs/jobs/{jobId}/key-released`. The API checks the wrap, zeroes the key bytes, and stores the time and the principal id.
+3. One signal moves the job to `DEK_RECEIVED` or `MEK_RECEIVED`. Both move it to `BOTH_READY`.
+4. `POST /api/can/jcs/jobs/{jobId}/release` is accepted only in `BOTH_READY`. The job becomes `RELEASED` and the clean-room session becomes `RUNNING`. Any other state is rejected.
+5. After the deadline the state is `EXPIRED` or `CANCELLED`. A later signal is refused.
+6. Portal **Start training** and **Deploy for inference** do not run this escrow. Cloud attestation on those paths stays **simulated** until a verified SEV-SNP quote is stored.
+7. A revoked or expired contract, a replayed nonce, an unbound attestation, or an exhausted release budget (`cap`, `consumed`, `cost`) returns 409 and does not release the key.
+8. `POST /api/can/jcs/jobs/{jobId}/seal-output` records sealed ciphertext and a sha256 after both keys are in and the escrow deadline is still open. The API stores the hash and the ciphertext length, not the artifact.
+9. Local and dev use `CAN_PRINCIPAL_KEY_MODE=signals` or `mock`. `CAN_KEY_RELEASE_PROFILE=production` refuses that mock at startup. `azure-skr`, `trustee`, `confidential-space`, `nitro-enclave`, and `attested-tls` stay off unless selected. Each one returns a key only after its attestation check. A missing endpoint or quote fails closed.
+
+The orchestrate call in the next sections is how a broker seals the key. It records the same DEK and MEK times. It does not return key bytes to the caller. The direct `key-released` body above is the older signal that posts a wrap the API checks and then zeroes.
+
+### Key Orchestrator
+
+The **Key Orchestrator** is the coordination engine running **inside** the Confidential Clean Room (CCR) Trusted Execution Environment (TEE). It is the conductor of a multi-party handshake: it validates contracts, generates a temporary one-run encryption keypair inside protected memory, talks to **each owner's Key Broker Service (KBS)** independently in parallel, enforces an **all-or-nothing barrier** before training starts, and keeps key leases alive while the job runs.
+
+The **Key Orchestrator does not make trust or release decisions on its own**. Each data owner and model owner runs or configures their own KBS and verifier, and that service decides whether this CCR is trustworthy for their data or model.
+
+**What runs today.** Local and dev stay on the mock KMS (`signals` or `mock`). The API records the release time and stores no key bytes. The clean-room HPKE key is an X25519 key in the API process. The attestation bundle stays **simulated** until a verified SEV-SNP guest report is stored. `MockOwnerKbs` seals to `pk_ccr` with HPKE (RFC 9180, X25519, HKDF-SHA256, AES-128-GCM) when the key is `hpke1.`, and still accepts the older RSA-OAEP wrap. It signs a release receipt, issues a one-minute lease, and renews that lease only while it is still valid. An expired lease blocks sealed output. The receipt is appended to SCITT only when `SCITT_CCF_ENABLED=true` and the ledger returns a claim id. Otherwise the signature stays on the job event and no claim id is invented. `ProductionOwnerKbs` is the owner process. It refuses a mock quote, checks the owner verifier, then seals. `azure-skr`, `trustee`, `confidential-space`, and `nitro-enclave` call their endpoints only after the attestation check and return an encrypted blob. They do not decrypt it. A missing endpoint, root certificate, or quote fails closed. `attested-tls` accepts an HPKE-wrapped key only after `verifySevSnpQuote` succeeds. A GPU measurement string is not a quote. A signed GPU token is verified against the owner's reference.
+
+The running orchestrator is the CAN API method `orchestrateOwners`. The CCRP does not install a second orchestrator service.
+
+#### What the Key Orchestrator does
+
+* **Validates contracts up front.** It checks signatures, validity windows, and revocation status for every contract in the run. If anything fails, it halts.
+* **Generates an ephemeral keypair (`sk_ccr`, `pk_ccr`).** One keypair for the run, inside TEE memory. Each owner's KBS wraps its data encryption keys to `pk_ccr`, so only that CCR instance can unwrap them with `sk_ccr`.
+* **Drives parallel per-owner requests.** It contacts each owner's KBS on its own. It does not route one owner's keys through another owner's infrastructure.
+* **Enforces the all-required barrier.** Training starts only after every required data owner and the model owner have released their keys. If one refuses or times out, the CCR tears down and zeroizes memory.
+* **Manages short-lived leases.** It renews key leases with each KBS during the job so a revocation can still block output.
+
+#### How it talks to each owner's KBS
+
+Each owner — data owner A, data owner B, and the model owner as a first-class owner — operates an **Owner Key Domain**: their own KMS or HSM, KBS, verifier, reference values, and release policy.
+
+**1. Challenge and bound attestation**
+
+For each owner `i`, in parallel, the CCR:
+
+1. Requests a fresh single-use nonce `n_i` from `KBS_i`.
+2. Generates hardware evidence whose report data binds `n_i`, `pk_ccr`, the `contract_hash`, and `owner_id_i`.
+3. Sends the evidence, `pk_ccr`, and the contract bundle to `KBS_i`.
+
+**2. Verification, policy, and budget on the KBS**
+
+`KBS_i`, with its verifier and the contract service, checks:
+
+* **Hardware and TCB.** The hardware signature chain is valid, the TCB version is acceptable, debug mode is off, and the CCR image and init-data measurements match the owner's reference values. GPU runs include composite CPU and GPU evidence.
+* **Binding and freshness.** The report data matches the expected binding, and the nonce has not been used.
+* **Policy and contract.** The owner's release policy holds: approved contract hash, active contract, unexpired terms, and, for the model owner, the approved pipeline and output types.
+* **Privacy budget.** When a budget applies, `KBS_i` reserves it in the same transaction as the release.
+
+**3. Wrapped key, receipt, and log**
+
+* When the checks pass, `KBS_i` wraps the DEKs to `pk_ccr` with HPKE, returns the wrapped keys and a signed release receipt, and appends the receipt to the transparency log.
+* Owners can use different backends in one run, for example Trustee for one owner and Azure or GCP for another. The CCR uses one key-release client. Each owner still applies their own policy to the verified claims.
+
+#### Why this shape
+
+* **No cross-owner trust.** A data owner is not on the model-key path. The model owner is not on a data-key path.
+* **Fail closed.** If a KBS is down, a policy fails, or a contract is revoked during the run, keys are not released and leases are not renewed, so output stays blocked.
+* **Zeroized on exit.** Keys stay in TEE memory for the run and are wiped at teardown.
+
+The CCR calls one owner SDK per owner. The module is `backend/sdk/owner-kbs.js`. `MockOwnerKbs` is the local broker. `HttpOwnerKbsClient` posts `POST {endpoint}/nonce` and `POST {endpoint}/release` to an owner's process. `orchestrateRelease` runs those calls in parallel. If one owner refuses or does not answer, every wrapped key from that round is dropped and the job stays unreleased. `POST /api/can/jcs/jobs/{jobId}/orchestrate` uses the job's clean-room public key and does not return key bytes.
+
+#### Datasets, models, and the clean room
+
+A signed contract is the list the clean room works from. The training data consumer selects one to three datasets and a base model, and names the tech service provider who hosts the room. The orchestrator then asks the owner of each of those assets for a key. The provider hosts the room. The provider does not hold the data key or the model key.
+
+| Asset | Who owns it | Key the broker releases | Who the clean room asks |
+|---|---|---|---|
+| Dataset | The training data provider on the dataset's `ownerId` | DEK, the data encryption key for that dataset | That provider's Key Broker |
+| Base model | The training data consumer who published the model | MEK, the model encryption key | That consumer's Key Broker |
+| Clean-room session | Created for this job. The tech service provider hosts it | One-run `sk_ccr` / `pk_ccr` | No broker. This is the room the brokers attest |
+
+`POST /api/can/jcs/jobs` with `contractId` and `ccrProvider` opens the job and a clean-room session in `REQUESTED`. Escrow starts `OPEN` and expires about 10 minutes later. The session id is stored on the job. The attestation bundle and the one-run public key belong to that session. Locally the report stays simulated. On the default path the HPKE private key stays in the API process under that session id. The API opens a wrapped key only to check the binding, then zeroes those bytes.
+
+The catalog and the contract name the assets. They do not name a broker. `encryption_key_id` and `attestation_policy` on a dataset, and `kmsConfigs` on the contract, are references stored with the row. `POST /api/can/jcs/jobs/{jobId}/orchestrate` does not read `datasetSelections`, `aiModelIds`, or those fields. The caller supplies `owners`:
+
+* One `{ ownerId, keyType: "DEK", endpoint }` for each dataset owner.
+* One `{ ownerId, keyType: "MEK", endpoint }` for the model owner.
+
+`endpoint` is `mock` for the local broker, or the base URL of that owner's process (`POST /nonce`, `POST /release`, `POST /lease`). Two datasets from one provider are one data-key owner. Two datasets from two providers are two data-key owners, and each broker is called on its own. The model owner is a separate call.
+
+The job records one data-key time and one model-key time. The orchestrator records those signals only after every owner in the request has returned a key wrapped to `pk_ccr`. One refusal drops the wrapped keys from that round and leaves escrow unchanged. The first accepted data-key signal and the first accepted model-key signal move the job to `BOTH_READY` and the session to `READY`. `POST /api/can/jcs/jobs/{jobId}/release` then moves the job to `RELEASED` and the session to `RUNNING`.
+
+Dataset files stay on the API host. When `DATASET_STORAGE_BACKEND` is `azure-blob`, `aws-s3`, `gcp-gcs`, or `oci-object`, the same upload also copies each file with that cloud's CLI. A missing CLI, account, or bucket fails the upload. A later local training job downloads those objects when the host copy is gone. A training Job on AKS or GKE requests `nvidia.com/gpu` when the contract sets `gpuCount`. A confidential GPU also requires a node labeled `can.gpu/mode=confidential`. Local Docker refuses a confidential GPU. The attestation report stays simulated until a verified SEV-SNP quote is accepted.
+
+An owner who keeps the key in Azure Key Vault has that owner's broker present the room's Azure Attestation token. Key Vault returns an encrypted blob. `POST /api/can/jcs/jobs/{jobId}/azure-key-release` records that release when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The blob is not decrypted and is not wrapped again. Portal **Start training** does not create this job and does not call the brokers. It reads the artifacts on the host.
+
+#### What each party sets up
+
+The Key Orchestrator is the CAN API method `orchestrateOwners`. The CCRP does not install a second orchestrator service. Portal **Start training** does not call it. A caller creates the job, then posts the owner list. The procedure for each broker is the next section.
+
+**Training Data Provider.** Run your own data-key broker. `ownerId` is the dataset `ownerId`. `keyType` is `DEK`. The process serves `POST /nonce`, `POST /release`, and `POST /lease` on the base URL you give the caller as `endpoint`. Two of your datasets are one broker. The SDK sample is [backend/sdk/OWNER_KBS.md](../../backend/sdk/OWNER_KBS.md). Mount those three routes on that base URL. `MockOwnerKbs` is the local broker and holds the data key in that process. For guest decrypt, put the raw 32-byte key in `CAN_GUEST_KEY_DIR` as `encodeURIComponent(ownerId)__DEK`. `encryption_key_id` on the dataset row is stored with the row. It is not this URL. `ProductionOwnerKbs` is the production broker. It refuses a mock quote, checks your verifier, then seals. `CAN_KEY_RELEASE_PROFILE=production` refuses the mock broker.
+
+**Training Data Consumer.** Run the same kind of process for the model key. `keyType` is `MEK`. The guest-decrypt file suffix is `__MEK`. This broker is separate from every dataset owner's broker.
+
+**CCRP.** Run this CAN API and the training job. You host the clean-room session. You do not hold the data key or the model key.
+
+1. `POST /api/can/jcs/jobs` with `contractId` and `ccrProvider`. Escrow opens for about 10 minutes. The attestation report on this path stays simulated, and the one-run private key stays in the API process.
+2. `POST /api/can/jcs/jobs/{jobId}/orchestrate` with `owners`. Pass one `{ ownerId, keyType: "DEK", endpoint }` for each dataset owner and one `{ ownerId, keyType: "MEK", endpoint }` for the model publisher. `endpoint` is `mock` when that broker is the local mock on this API, or the owner's base URL.
+3. One refusal leaves escrow unchanged. When every owner has released, the job is `BOTH_READY`. `POST /api/can/jcs/jobs/{jobId}/release` moves it to `RELEASED`.
+4. Contract `kmsConfigs` names a vault. On Azure, `CONTRACT_KMS_ENFORCE=true` checks that vault before the Job is submitted. That check does not select a Key Broker.
+
+#### How a principal configures the broker and how a key is released
+
+Each principal runs a broker beside their own key service. The CAN API does not create that key, and it does not store the key bytes.
+
+**Training Data Provider, data key (DEK).**
+
+1. Keep the dataset key in your own KMS or HSM. The catalog field `encryption_key_id` is a label on the dataset row. It is not the address the orchestrator calls.
+2. Run a process that implements `issueNonce()`, `release({ nonce, pkCcr, contract, evidence, budget })`, and `renewLease({ leaseId })`. Mount them as `POST /nonce`, `POST /release`, and `POST /lease` on one base URL. The sample is [backend/sdk/OWNER_KBS.md](../../backend/sdk/OWNER_KBS.md). If you mount the sample under `/kbs`, the `endpoint` you give the caller is that base URL including `/kbs`.
+3. Set `ownerId` to the dataset `ownerId` and `keyType` to `DEK`. Two of your datasets share this one broker. A second provider is a second broker.
+4. For a local guest run, put the raw 32-byte key in `CAN_GUEST_KEY_DIR` as `encodeURIComponent(ownerId)__DEK`. For any other caller, give them the base URL as `endpoint`.
+5. `ProductionOwnerKbs` is the production process. It refuses a mock quote, runs `verifyOwnerEvidence`, then seals the key to `pk_ccr` with HPKE. `CAN_KEY_RELEASE_PROFILE=production` refuses `MockOwnerKbs`.
+
+**Training Data Consumer, model key (MEK).** Use the same three routes with `keyType` `MEK` and a different process from every dataset broker. The local guest file suffix is `__MEK`.
+
+**Release, one owner at a time.** `POST /api/can/jcs/jobs/{jobId}/orchestrate` runs these calls. The HTTP response to that caller has the receipt and no key bytes.
+
+| Step | Request | What must succeed |
+|---|---|---|
+| 1. Nonce | `POST {endpoint}/nonce` with `{ ownerId, keyType }` | A single-use nonce, valid for two minutes |
+| 2. Release | `POST {endpoint}/release` with that nonce, `pkCcr`, `contract`, `evidence`, and `budget` | The quote check for a production broker, then an HPKE seal of the DEK or MEK to `pkCcr`, a signed receipt, and a one-minute lease |
+| 3. Lease | `POST {endpoint}/lease` with `{ ownerId, keyType, leaseId }` | A renewal while the lease is still valid. A refusal blocks sealed output |
+
+The orchestrator calls every owner in the `owners` list in parallel. One refusal or a broker that does not answer drops every sealed key from that round and leaves escrow unchanged. When every owner has sealed a key, the job records one `dekReceivedAt` and one `mekReceivedAt` and moves to `BOTH_READY`. `POST /api/can/jcs/jobs/{jobId}/release` is accepted only in that state. It moves the job to `RELEASED` and the session to `RUNNING`.
+
+On the path that runs now, `pk_ccr` is an X25519 public key in the API process and the attestation report stays simulated. A local mock broker can seal without a hardware quote. A production broker refuses that quote.
+
+#### Contract fields, the broker address, and the file copy
+
+The contract names the assets and a vault. It does not carry the broker URL, and it does not carry an owner object URL. The Key Orchestrator cannot discover either value by reading the contract.
+
+| Field | Where it is written | What the orchestrator does with it | What the file copy does with it |
+|---|---|---|---|
+| `datasetSelections` | Contract. The wizard stores the datasets the Training Data Consumer picked | Not read. The caller copies each dataset `ownerId` into `owners[]` as a DEK entry | The training job copies those dataset ids into the job directory |
+| `aiModelIds` | Contract. The selected base model | Not read. The caller adds the model publisher as the MEK entry | The job record lists the model id. There is no model object URL on the model row, and the job does not download a model from the publisher's store |
+| `encryption_key_id`, `attestation_policy` | Dataset row | Not read | Not read |
+| `environmentSpecs.kms` and `kmsConfigs` | Contract. The wizard copies `provider`, `keyId`, `algorithm`, `rotationPeriod`, `keyName`, and `region`. An OCI contract stores `provider: OCI_VAULT`, `vaultOcid`, and `masterKeyOcid` | Not read. On Azure, `CONTRACT_KMS_ENFORCE=true` requires `kmsConfigs.vaultUrl` and `kmsConfigs.keyId` before an AKS Job is submitted. The wizard default does not set `vaultUrl` | Not read |
+| `owners[].endpoint` | Body of `POST /api/can/jcs/jobs/{jobId}/orchestrate`. `mock`, or the owner's base URL | This is the only broker address the release uses | Not used for files |
+
+`POST /api/can/jcs/jobs` takes `contractId` and `ccrProvider`. That creates the job and the clean-room session. It does not contact a broker and it does not copy files.
+
+**Dataset files today.** A Training Data Provider upload is saved at `backend/uploads/datasets/<datasetId>/`. When `DATASET_STORAGE_BACKEND` is `azure-blob`, `aws-s3`, `gcp-gcs`, or `oci-object`, the same upload copies each file into that one deployment store. A local training job then copies the host directory into `backend/local-training/runs/<jobId>/inputs/datasets/<datasetId>/` and mounts it at `/inputs/datasets/<datasetId>`. If the host directory is missing, the job downloads the objects recorded on the dataset row from that same deployment store. A missing CLI, account, or object fails the copy. An AKS or GKE Job uses the cluster the TSP already saved. It does not read a per-owner bucket from the contract.
+
+**Model files today.** The contract's model id is metadata on the job. The trainer does not fetch a model object from a URL on the contract.
+
+**Owner-hosted ciphertext** is the review item in [CAN_GAP_DECISION_MEMO.md](../features/can/CAN_GAP_DECISION_MEMO.md). The DEPA training pages keep the encrypted dataset at a URL the Training Data Provider hosts and the initial model at a location the Training Data Consumer controls. That URL is not a field the orchestrator reads yet.
+
+`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves the one-run private key into the training container. The steps are in the next section. Rebuild `contractmanagement/local-trainer:latest` before that run.
+
+#### Local guest in the training container
+
+`CAN_GUEST_DECRYPT=true` together with `CAN_LOCAL_TRAINING_MODE=docker` is the path that decrypts inside the training container. The container is the guest. It is not a hardware TEE, and `reportFormat` stays `SIMULATED`.
+
+1. The image entry is `guest_entry.py`. Rebuild `contractmanagement/local-trainer:latest` after this change. Without `GUEST_DECRYPT=1` that entry starts `train.py`, so portal **Start training** is unchanged.
+2. With the flag, the container generates `sk_ccr` in its own memory and writes only `pk_ccr` to `/outputs/guest-public.json`.
+3. The API drops its copy of the private key, then asks each owner broker to seal to that guest public key. It does not open the wrap. The HTTP orchestrate route still returns no key bytes. The docker executor writes the sealed keys to `/inputs/guest/sealed-release.json` for this container only.
+4. The guest opens the seals, decrypts `CANSEAL1` files into `/tmp/guest-plain` (not the host mount), zeroes the keys, and starts `train.py` on those files.
+
+A dataset or model file must be a `CANSEAL1` envelope: the line `CANSEAL1`, one JSON line (`alg` `AES-256-GCM`, `nonce`, `keyType`, `ownerId`), then the AES-256-GCM ciphertext. A directory with no envelope stops the job with `GUEST_CIPHERTEXT_REQUIRED`. A mock broker with no key file stops the job with `GUEST_KEY_MISSING` and the container is stopped. Put the raw 32-byte owner key in `CAN_GUEST_KEY_DIR` as `encodeURIComponent(ownerId)__DEK` or `__MEK`. A remote broker uses `CAN_DATASET_KBS_URL` or `CAN_MODEL_KBS_URL`, or `kbsEndpoint` on the row. `CAN_KEY_RELEASE_PROFILE=production` still refuses the mock broker.
+
+
 ## 🎯 Overview
 
 The Key Management system provides secure generation, storage, and management of digital signing keys for the Contract Management System. It integrates with HashiCorp Vault for secure key storage, Keycloak for authentication and authorization, and supports multiple cryptographic algorithms for different security requirements.
 
-### Scope note (Portal signing keys vs CAN principal keys)
+### Scope note (this part is portal signing keys)
 
-This document covers **portal/user signing keys** (e.g., for contract signing and SCITT CCF signatures) managed via **Keycloak-authenticated** backend APIs and stored in Vault.
+This part covers portal signing keys for contract signatures and SCITT records. Those keys are created at registration and managed through the Keycloak-authenticated APIs.
 
-It does **not** describe **CAN principal-owned DEK/MEK custody**. The guide for operators is [Key Orchestrator](../USER_GUIDE.md#key-orchestrator). How a dataset, a model, and the clean-room session join that handshake is [Datasets, models, and the clean room](../USER_GUIDE.md#datasets-models-and-the-clean-room). The release path in code is `backend/services/keyReleaseClient.js` and `backend/services/keyReleasePolicy.js`. Local and dev stay on the mock (`signals` or `mock`, namespace `can-mock`). `CAN_KEY_RELEASE_PROFILE=production` refuses the mock. The policy also refuses a revoked or expired contract, a replayed nonce, an unbound report, and an exhausted release budget. Training waits until both owner keys are released. `azure-skr` stays off unless selected. Trustee, Confidential Space, and Nitro stay off unless selected. Each returns ciphertext after its quote check, or fails closed when the endpoint or quote is missing. For CAN, the system is explicitly designed so the platform **must not generate, hold, or receive** principal-owned encryption keys or plaintext assets; see:
-- `ARCHITECTURE.md` (CAN section)
-- `CAN_GAP_DECISION_MEMO.md`
-- `CAN_QUICKSTART.md`
+Principal-owned data keys and model keys are [Part 1](#principal-owned-dek-and-mek). The platform does not generate those keys. The release path in code is `backend/services/keyReleaseClient.js`, `backend/services/keyReleasePolicy.js`, and `backend/sdk/owner-kbs.js`.
 
 ### Key Features
 - **Multi-Algorithm Support**: ECDSA-P256, RSA-2048, RSA-4096
@@ -53,49 +304,21 @@ It does **not** describe **CAN principal-owned DEK/MEK custody**. The guide for 
 ## 🏗️ Architecture
 
 ### System Components
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │   Backend       │    │   HashiCorp     │
-│   Key UI        │◄──►│   Key Service   │◄──►│   Vault         │
-│                │    │                │    │                │
-│ - Key Gen      │    │ - Key Gen      │    │ - Private Keys  │
-│ - Key Import   │    │ - Key Import   │    │ - Key Metadata  │
-│ - Key Export   │    │ - Key Export   │    │ - Encryption    │
-│ - Key List     │    │ - Key List     │    │ - Access Control│
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                                │
-                                ▼
-                    ┌─────────────────┐
-                    │   Database      │
-                    │   (Metadata)    │
-                    │                │
-                    │ - Key IDs      │
-                    │ - Key Status   │
-                    │ - Key History  │
-                    │ - User Mapping │
-                    └─────────────────┘
-                                │
-                                ▼
-                    ┌─────────────────┐
-                    │   Keycloak      │
-                    │   (Auth)        │
-                    │                │
-                    │ - User Auth    │
-                    │ - Role Check   │
-                    │ - Permission   │
-                    │   Validation   │
-                    └─────────────────┘
-                                │
-                                ▼
-                    ┌─────────────────┐
-                    │   SCITT CCF     │
-                    │   (Ledger)      │
-                    │                │
-                    │ - Signature    │
-                    │   Storage      │
-                    │ - Receipts     │
-                    │ - Verification │
-                    └─────────────────┘
+
+Portal signing keys only. This is not the DEK or MEK path in Part 1. The API is the only component that talks to Vault, the database, Keycloak, and the ledger. The browser receives key metadata.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, system-ui, sans-serif', 'fontSize': '15px', 'primaryColor': '#E7EEF6', 'primaryTextColor': '#1C2834', 'primaryBorderColor': '#1F3A5F', 'lineColor': '#5C6B7A', 'secondaryColor': '#F3EFE6', 'tertiaryColor': '#F7F8FA'}}}%%
+flowchart TB
+  UI["Portal<br/>Generate, import, list"]
+  API["Signing-key API"]
+
+  UI -->|"Session, metadata only"| API
+
+  API --> KC["Keycloak<br/>User and role"]
+  API --> Vault["HashiCorp Vault<br/>Private key"]
+  API --> DB["Database<br/>Key id, status, public key"]
+  API --> Ledger["SCITT CCF<br/>Signature receipt"]
 ```
 
 ### Key Management Service Architecture
@@ -1519,65 +1742,71 @@ router.post('/keys/generate', authenticateToken, async (req, res) => {
 ## 🔄 Key Lifecycle Management
 
 ### 1. Key Generation
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant UI as Frontend UI
-    participant API as Key API
-    participant KS as Key Service
-    participant DB as Database
-    participant KC as Keycloak
 
-    U->>UI: Request Key Generation
-    UI->>API: POST /api/signing/keys/generate
-    API->>KC: Validate Authentication
-    KC->>API: Return User Info
-    API->>KS: generateKeyPair(options)
-    KS->>KS: Generate Key Pair
-    KS->>KS: Encrypt Private Key
-    KS->>DB: Store Key Data
-    DB->>KS: Confirm Storage
-    KS->>API: Return Key Metadata
-    API->>UI: Return Success Response
-    UI->>U: Display Key Information
+The private key is stored in Vault. The database row keeps the key id, the status, and the public key. The response to the browser is metadata.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, system-ui, sans-serif', 'fontSize': '15px', 'actorBkg': '#E7EEF6', 'actorBorder': '#1F3A5F', 'actorTextColor': '#1C2834', 'signalColor': '#1F3A5F', 'signalTextColor': '#1C2834', 'noteBkgColor': '#F3EFE6', 'noteBorderColor': '#1F3A5F'}}}%%
+sequenceDiagram
+  autonumber
+  actor User
+  participant UI as Portal
+  participant API as Signing-key API
+  participant KC as Keycloak
+  participant Vault as Vault
+  participant DB as Database
+
+  User->>UI: Generate signing key
+  UI->>API: POST /api/signing/keys/generate
+  API->>KC: Validate session
+  KC-->>API: User and role
+  API->>API: Generate key pair
+  API->>Vault: Store private key
+  API->>DB: Store key id, status, public key
+  API-->>UI: Metadata only
+  UI-->>User: Key id and status
 ```
 
 ### 2. Key Access
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant UI as Frontend UI
-    participant API as Key API
-    participant KS as Key Service
-    participant DB as Database
 
-    U->>UI: Request Key Access
-    UI->>API: GET /api/signing/keys
-    API->>KS: getUserKeys(userId)
-    KS->>DB: Query User Keys
-    DB->>KS: Return Key List
-    KS->>API: Return Key Metadata
-    API->>UI: Return Key List
-    UI->>U: Display Keys
+A list request returns metadata. The private key stays in Vault.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, system-ui, sans-serif', 'fontSize': '15px', 'actorBkg': '#E7EEF6', 'actorBorder': '#1F3A5F', 'actorTextColor': '#1C2834', 'signalColor': '#1F3A5F', 'signalTextColor': '#1C2834'}}}%%
+sequenceDiagram
+  autonumber
+  actor User
+  participant UI as Portal
+  participant API as Signing-key API
+  participant DB as Database
+
+  User->>UI: Open key list
+  UI->>API: GET /api/signing/keys
+  API->>DB: Read key id, status, public key
+  DB-->>API: Metadata rows
+  API-->>UI: Metadata only
+  UI-->>User: Key list
 ```
 
 ### 3. Key Revocation
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant UI as Frontend UI
-    participant API as Key API
-    participant KS as Key Service
-    participant DB as Database
 
-    U->>UI: Request Key Revocation
-    UI->>API: DELETE /api/signing/keys/:keyId
-    API->>KS: revokeKey(keyId)
-    KS->>DB: Update Key Status
-    DB->>KS: Confirm Update
-    KS->>API: Return Success
-    API->>UI: Return Success Response
-    UI->>U: Confirm Revocation
+Revocation changes the status on the database row. A later signature check rejects that key.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'ui-sans-serif, system-ui, sans-serif', 'fontSize': '15px', 'actorBkg': '#E7EEF6', 'actorBorder': '#1F3A5F', 'actorTextColor': '#1C2834', 'signalColor': '#1F3A5F', 'signalTextColor': '#1C2834'}}}%%
+sequenceDiagram
+  autonumber
+  actor User
+  participant UI as Portal
+  participant API as Signing-key API
+  participant DB as Database
+
+  User->>UI: Revoke key
+  UI->>API: DELETE /api/signing/keys/:keyId
+  API->>DB: Set key status to revoked
+  DB-->>API: Status saved
+  API-->>UI: Success
+  UI-->>User: Key revoked
 ```
 
 ---

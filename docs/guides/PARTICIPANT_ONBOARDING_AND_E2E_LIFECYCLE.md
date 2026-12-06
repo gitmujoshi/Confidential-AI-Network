@@ -365,11 +365,11 @@ Exact enum also includes `PENDING_TDC` and multi-TDP statuses — see `backend/m
 6. `POST .../seal-output` records sealed ciphertext and `outputSha256` while the escrow deadline is still open.
 7. Escrow deadline missed → **EXPIRED** / CCR **DESTROYED**. A later release or seal is refused.
 
-The API rejects raw key bytes. Local mode is the mock KMS (`CAN_PRINCIPAL_KEY_MODE=signals` or `mock`). See [CAN_QUICKSTART.md](../features/can/CAN_QUICKSTART.md) and the [Key Orchestrator](../USER_GUIDE.md#key-orchestrator) in the user guide.
+The API rejects raw key bytes. Local mode is the mock KMS (`CAN_PRINCIPAL_KEY_MODE=signals` or `mock`). See [CAN_QUICKSTART.md](../features/can/CAN_QUICKSTART.md) and the [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator) in the key management design.
 
 ### 9.4 Key Orchestrator
 
-Party setup for the data-key broker, the model-key broker, and the CAN API that hosts the room is [What each party sets up](../USER_GUIDE.md#what-each-party-sets-up).
+Party setup for the data-key broker, the model-key broker, and the CAN API that hosts the room is [What each party sets up](../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The release calls, the contract fields the orchestrator reads, and the file copy into the job directory are [How a principal configures the broker](../security/KEY_MANAGEMENT_DESIGN.md#how-a-principal-configures-the-broker-and-how-a-key-is-released) and [Contract fields, the broker address, and the file copy](../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 
 The **Key Orchestrator** runs inside the CCR TEE. It validates contracts, generates a one-run keypair in protected memory, talks to each owner's Key Broker Service independently, and starts training only after every required owner has released a key. It does not decide trust. Each data owner and the model owner judge the CCR with their own KBS and verifier.
 
@@ -401,9 +401,9 @@ A data owner is not on the model-key path, and the model owner is not on a data-
 
 An Azure owner presents an Azure Attestation token from that owner's broker. `POST .../azure-key-release` records the encrypted Key Vault blob when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The API does not decrypt it. Portal **Start training** does not open this job.
 
-`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves `sk_ccr` into the training container. The container publishes `pk_ccr`, the API drops its private key, and the brokers seal to the guest. The guest decrypts `CANSEAL1` files in container memory and then runs `train.py`. The report stays simulated. This container is not a hardware TEE. Plaintext inputs and a mock broker with no key file fail the job. Rebuild `contractmanagement/local-trainer:latest` so the image contains `guest_entry.py`. The walk is in the [user guide](../USER_GUIDE.md#local-guest-in-the-training-container).
+`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves `sk_ccr` into the training container. The container publishes `pk_ccr`, the API drops its private key, and the brokers seal to the guest. The guest decrypts `CANSEAL1` files in container memory and then runs `train.py`. The report stays simulated. This container is not a hardware TEE. Plaintext inputs and a mock broker with no key file fail the job. Rebuild `contractmanagement/local-trainer:latest` so the image contains `guest_entry.py`. The walk is in the [key management design](../security/KEY_MANAGEMENT_DESIGN.md#local-guest-in-the-training-container).
 
-The same explanation is in the [user guide](../USER_GUIDE.md#datasets-models-and-the-clean-room).
+The same explanation is in the [key management design](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room).
 
 ### 9.3 Target clean-room decrypt-and-train sequence
 
@@ -587,7 +587,7 @@ The screen walk is the [Auditor user guide](role-user-guides/AUDITOR_USER_GUIDE.
 | Mock KMS (`signals` / `mock`) and release policy | **Shipped** for local and dev. Production profile refuses the mock |
 | Both-owner barrier and sealed-output record | **Shipped**. The escrow deadline and an expired owner lease both block output |
 | Azure Key Vault release (`azure-skr`) | **Shipped, off by default**. Returns an encrypted blob |
-| Key Orchestrator, owner KBS SDK, HPKE seal, signed receipt, renewable lease | **Shipped** for local mock and the owner SDK. The caller passes each dataset owner as a DEK and the model publisher as the MEK. The API does not read those owners from the catalog. The HPKE private key is in the API process. See [user guide](../USER_GUIDE.md#datasets-models-and-the-clean-room) |
+| Key Orchestrator, owner KBS SDK, HPKE seal, signed receipt, renewable lease | **Shipped** for local mock and the owner SDK. The caller passes each dataset owner as a DEK and the model publisher as the MEK. The API does not read those owners from the catalog. The HPKE private key is in the API process. See [key management design](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) |
 | Trustee, GCP Confidential Space, AWS Nitro key release | **Shipped, fail closed.** Each mode calls its endpoint after the quote check. Missing configuration or a rejected quote returns no key. |
 | Simulated attestation / key-release signals | **MVP** |
 | TDP local encrypt-before-upload UI | **Design / partial** |

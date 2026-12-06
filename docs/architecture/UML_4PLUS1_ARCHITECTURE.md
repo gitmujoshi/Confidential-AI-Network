@@ -9,7 +9,7 @@
 
 Kruchten [4+1](https://en.wikipedia.org/wiki/4%2B1_architectural_view_model) for **Confidential AI Network (CAN)**: logical, process, development, physical, and scenarios.
 
-**Related:** [docs/ARCHITECTURE.md](../ARCHITECTURE.md) · [Datasets, models, and the clean room](../USER_GUIDE.md#datasets-models-and-the-clean-room) · [Ricardian contracts](../contracts/RICARDIAN_CONTRACT_GUIDE.md) · [Azure security](../production/AZURE_SECURITY_ARCHITECTURE.md) · [Multi-cloud patterns](../production/MULTI_CLOUD_SECURITY_ARCHITECTURE_PATTERNS.md) · [NIST/CIS/OWASP map](../compliance/SECURITY_CONTROLS_NIST_CIS_MAPPING.md)
+**Related:** [docs/ARCHITECTURE.md](../ARCHITECTURE.md) · [Datasets, models, and the clean room](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) · [Ricardian contracts](../contracts/RICARDIAN_CONTRACT_GUIDE.md) · [Azure security](../production/AZURE_SECURITY_ARCHITECTURE.md) · [Multi-cloud patterns](../production/MULTI_CLOUD_SECURITY_ARCHITECTURE_PATTERNS.md) · [NIST/CIS/OWASP map](../compliance/SECURITY_CONTROLS_NIST_CIS_MAPPING.md)
 
 ---
 

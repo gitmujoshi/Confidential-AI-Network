@@ -1,6 +1,6 @@
 # Azure Confidential Computing Integration with Third-Party KMS
 
-> This note is a target integration sketch. The running path is the [Key Orchestrator](../USER_GUIDE.md#datasets-models-and-the-clean-room). An Azure owner uses `POST /api/can/jcs/jobs/{jobId}/azure-key-release` only when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The API verifies an Azure Attestation JWT and returns the encrypted Key Vault blob. It does not decrypt the blob. A simulated report is refused. The Python KMS factory under `docs/contracts/kms_providers/` is not the API the orchestrator calls.
+> This note is a target integration sketch. The running path is the [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room). An Azure owner uses `POST /api/can/jcs/jobs/{jobId}/azure-key-release` only when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The API verifies an Azure Attestation JWT and returns the encrypted Key Vault blob. It does not decrypt the blob. A simulated report is refused. The Python KMS factory under `docs/contracts/kms_providers/` is not the API the orchestrator calls.
 
 ## Overview
 

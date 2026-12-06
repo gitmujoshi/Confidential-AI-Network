@@ -4,7 +4,7 @@
 **Last Updated:** December 2024  
 **Status:** Earlier design. Not the running key-release path.
 
-> Current release is the [Key Orchestrator](../USER_GUIDE.md#key-orchestrator) and [What each party sets up](../USER_GUIDE.md#what-each-party-sets-up). A dataset owner holds the data key and a model publisher holds the model key. Each runs their own Key Broker. The CCRP runs the CAN API and does not hold those keys. Local and dev use `MockOwnerKbs`. A production profile refuses that mock. Azure Secure Key Release returns an encrypted blob only when `CAN_PRINCIPAL_KEY_MODE=azure-skr` and an Azure Attestation token verifies. The sample tenant vault URLs below are illustrations from this 2024 note. They are not configured brokers.
+> Current release is the [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator) and [What each party sets up](../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). A dataset owner holds the data key and a model publisher holds the model key. Each runs their own Key Broker. The CCRP runs the CAN API and does not hold those keys. Local and dev use `MockOwnerKbs`. A production profile refuses that mock. Azure Secure Key Release returns an encrypted blob only when `CAN_PRINCIPAL_KEY_MODE=azure-skr` and an Azure Attestation token verifies. The sample tenant vault URLs below are illustrations from this 2024 note. They are not configured brokers.
 
 ## 🎯 Overview
 

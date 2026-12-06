@@ -158,7 +158,7 @@ Training still uses the TSP named on the contract. Deploy is your choice.
 
 Full operator variables are in [TDC training runtime](../../training/TDC_TRAINING_RUNTIME.md).
 
-Signing, dataset encryption, and CAN key release are in [Before a new TSP or TDC starts](../../USER_GUIDE.md#before-a-new-tsp-or-tdc-starts) and the signing and release sections that follow it. Run a model-key broker (`keyType` `MEK`) separate from each dataset owner's data-key broker. The tech service provider hosts the room and does not hold either key. The setup is [What each party sets up](../../USER_GUIDE.md#what-each-party-sets-up).
+Signing, dataset encryption, and CAN key release are in [Before a new TSP or TDC starts](../../USER_GUIDE.md#before-a-new-tsp-or-tdc-starts) and the signing and release sections that follow it. Run a model-key broker (`keyType` `MEK`) separate from each dataset owner's data-key broker. The tech service provider hosts the room and does not hold either key. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 
 ## Related docs
 

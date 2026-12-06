@@ -1,6 +1,6 @@
 # 🤖 TDC Encrypted AI Model Upload & TEE-Based Decryption Flow
 
-> The running handshake is [Datasets, models, and the clean room](../USER_GUIDE.md#datasets-models-and-the-clean-room). This note is the target model-upload flow. The model publisher is the model-key owner. The clean room asks that owner's broker. The tech service provider hosts the room and does not hold the model key.
+> The running handshake is [Datasets, models, and the clean room](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room). This note is the target model-upload flow. The model publisher is the model-key owner. The clean room asks that owner's broker. The tech service provider hosts the room and does not hold the model key.
 
 ## 📋 Overview
 

@@ -106,7 +106,7 @@ Watch for signature requests and dataset access events here.
 
 ## Signing and data keys
 
-Your party signing key is created at registration (**ECDSA-P256** unless you choose RSA). Sign the contract with that key. A dataset row can record AES-256-GCM and an optional `encryption_key_id`. That catalog id is not your Key Broker. Run a data-key broker (`keyType` `DEK`) that serves `/nonce`, `/release`, and `/lease`, and give the caller that base URL. The model publisher runs a separate broker. The setup is [What each party sets up](../../USER_GUIDE.md#what-each-party-sets-up).
+Your party signing key is created at registration (**ECDSA-P256** unless you choose RSA). Sign the contract with that key. A dataset row can record AES-256-GCM and an optional `encryption_key_id`. That catalog id is not your Key Broker. Run a data-key broker (`keyType` `DEK`) that serves `/nonce`, `/release`, and `/lease`, and give the caller that base URL. The model publisher runs a separate broker. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 
 ## Related docs
 

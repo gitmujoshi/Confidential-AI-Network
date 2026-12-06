@@ -5,7 +5,7 @@
 **Date:** December 2024  
 **Author:** Contract Management System Team
 
-> Current key release is the [Key Orchestrator](../USER_GUIDE.md#key-orchestrator) and [What each party sets up](../USER_GUIDE.md#what-each-party-sets-up). A dataset owner runs the data-key broker, the model publisher runs the model-key broker, and the CCRP runs the CAN API that hosts the room. Local and dev use the mock broker. Contract `kmsConfigs` names a vault and does not select a broker. This December 2024 note describes an earlier centralized KMS design.
+> Current key release is the [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator) and [What each party sets up](../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). A dataset owner runs the data-key broker, the model publisher runs the model-key broker, and the CCRP runs the CAN API that hosts the room. Local and dev use the mock broker. Contract `kmsConfigs` names a vault and does not select a broker. This December 2024 note describes an earlier centralized KMS design.
 
 ---
 

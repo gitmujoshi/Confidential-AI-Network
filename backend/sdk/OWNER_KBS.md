@@ -1,6 +1,6 @@
 # Owner Key Broker SDK
 
-The CCR Key Orchestrator calls this SDK once per owner. The broker decides whether to release. The orchestrator does not. Who runs which process is [What each party sets up](../../docs/USER_GUIDE.md#what-each-party-sets-up). The Training Data Provider uses `keyType: "DEK"`. The Training Data Consumer uses `keyType: "MEK"`. The CCRP runs the CAN API and does not install a second orchestrator.
+The CCR Key Orchestrator calls this SDK once per owner. The broker decides whether to release. The orchestrator does not. Who runs which process is [What each party sets up](../../docs/security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The release calls and the contract fields the orchestrator reads are [How a principal configures the broker](../../docs/security/KEY_MANAGEMENT_DESIGN.md#how-a-principal-configures-the-broker-and-how-a-key-is-released). The Training Data Provider uses `keyType: "DEK"`. The Training Data Consumer uses `keyType: "MEK"`. The CCRP runs the CAN API and does not install a second orchestrator.
 
 Module: `backend/sdk/owner-kbs.js`.
 
@@ -47,4 +47,4 @@ The caller builds `owners` from the contract. The SDK does not read the dataset 
 
 `encryption_key_id`, `attestation_policy`, and contract `kmsConfigs` are stored references. They are not `endpoint`. `endpoint` is `mock` for this local broker, or the owner process that serves `/nonce`, `/release`, and `/lease`. The job records one DEK time and one MEK time, and only after every owner in the request has returned a wrapped key.
 
-`CANJcsService.releaseToGuest` passes the public key generated inside the training container as `pkCcr`. The API does not open that wrap. `MockOwnerKbs.holdKey` is how a local file becomes the sealed key. With no held key, `wrappedKey` is null and the guest job fails closed. The container that opens the seal is documented in the [user guide](../../docs/USER_GUIDE.md#local-guest-in-the-training-container). It is not a hardware TEE.
+`CANJcsService.releaseToGuest` passes the public key generated inside the training container as `pkCcr`. The API does not open that wrap. `MockOwnerKbs.holdKey` is how a local file becomes the sealed key. With no held key, `wrappedKey` is null and the guest job fails closed. The container that opens the seal is documented in the [user guide](../../docs/security/KEY_MANAGEMENT_DESIGN.md#local-guest-in-the-training-container). It is not a hardware TEE.

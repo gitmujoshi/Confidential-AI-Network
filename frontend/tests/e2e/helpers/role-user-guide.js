@@ -191,7 +191,7 @@ The public form at \`/register\` lists **TDP**, **TDC**, and **TSP** only. An op
 const ROLE_SETUP = {
   TDP: `## Signing and data keys
 
-Your party signing key is created at registration (**ECDSA-P256** unless you choose RSA). Sign the contract with that key. A dataset row can record AES-256-GCM and an optional \`encryption_key_id\`. That catalog id is not your Key Broker. Run a data-key broker (\`keyType\` \`DEK\`) that serves \`/nonce\`, \`/release\`, and \`/lease\`, and give the caller that base URL. The model publisher runs a separate broker. The setup is [What each party sets up](../../USER_GUIDE.md#what-each-party-sets-up).
+Your party signing key is created at registration (**ECDSA-P256** unless you choose RSA). Sign the contract with that key. A dataset row can record AES-256-GCM and an optional \`encryption_key_id\`. That catalog id is not your Key Broker. Run a data-key broker (\`keyType\` \`DEK\`) that serves \`/nonce\`, \`/release\`, and \`/lease\`, and give the caller that base URL. The model publisher runs a separate broker. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 `,
   TDC: `## Before you train or deploy
 
@@ -221,7 +221,7 @@ Training still uses the TSP named on the contract. Deploy is your choice.
 
 Full operator variables are in [TDC training runtime](../../training/TDC_TRAINING_RUNTIME.md).
 
-Signing, dataset encryption, and CAN key release are in [Before a new TSP or TDC starts](../../USER_GUIDE.md#before-a-new-tsp-or-tdc-starts) and the signing and release sections that follow it. Run a model-key broker (\`keyType\` \`MEK\`) separate from each dataset owner's data-key broker. The tech service provider hosts the room and does not hold either key. The setup is [What each party sets up](../../USER_GUIDE.md#what-each-party-sets-up).
+Signing, dataset encryption, and CAN key release are in [Before a new TSP or TDC starts](../../USER_GUIDE.md#before-a-new-tsp-or-tdc-starts) and the signing and release sections that follow it. Run a model-key broker (\`keyType\` \`MEK\`) separate from each dataset owner's data-key broker. The tech service provider hosts the room and does not hold either key. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 `,
   TSP: `## Before you host a job
 
@@ -248,7 +248,7 @@ docker build -t contractmanagement/local-trainer:latest \\
 
 Full operator variables are in [TDC training runtime](../../training/TDC_TRAINING_RUNTIME.md).
 
-Your party signing key is created when you register. Contract KMS fields name a vault. They do not release a data key or a model key, and they do not select a Key Broker. You run the CAN API and the training job. The Key Orchestrator is that API. You do not install a second orchestrator, and you do not hold either key. Portal **Start training** does not call the brokers. The setup is [What each party sets up](../../USER_GUIDE.md#what-each-party-sets-up).
+Your party signing key is created when you register. Contract KMS fields name a vault. They do not release a data key or a model key, and they do not select a Key Broker. You run the CAN API and the training job. The Key Orchestrator is that API. You do not install a second orchestrator, and you do not hold either key. Portal **Start training** does not call the brokers. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 `,
   Auditor: `## Review sequence
 
