@@ -64,6 +64,9 @@ permalink: /notes/
   <p>
     One control surface, three trust planes: people, cloud APIs, and peer workloads.
     Contracts bind the commercial agreement; confidential compute and cryptography enforce the technical one.
+    The design for owner-held keys and attestation-gated release is
+    <a href="{% post_url 2026-12-08-multi-party-key-management-ccr %}">Multi-party key management for the confidential clean room</a>.
+    That note is the design. The repository page for what runs is the key-management design, Part 1.
   </p>
   <p>
     Shared control objectives across Azure, AWS, GCP, and OCI:

@@ -2,7 +2,7 @@
 
 Two key systems are documented here. They are not the same key.
 
-**Part 1. Principal-owned DEK and MEK.** The dataset owner holds the data key. The model publisher holds the model key. The Key Orchestrator coordinates release into the clean room and does not decide trust. Start at [Principal-owned DEK and MEK](#principal-owned-dek-and-mek).
+**Part 1. Principal-owned DEK and MEK.** The dataset owner holds the data key. The model publisher holds the model key. The Key Orchestrator coordinates release into the clean room and does not decide trust. Start at [Principal-owned DEK and MEK](#principal-owned-dek-and-mek). The longer design, including the threat model, owner storage, and the control matrix, is [Multi-party key management for the confidential clean room](https://blog.dpi-apps.space/security/2026/12/08/multi-party-key-management-ccr/). That note is the design. Part 1 is what this repository runs.
 
 **Part 2. Portal signing keys.** These are the keys a party uses to sign a contract. They are created at registration. Start at [Overview](#overview).
 
