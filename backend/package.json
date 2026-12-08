@@ -44,10 +44,12 @@
     "db:purge-local-depa-reseed": "node scripts/dev/purge-local-depa-reseed.js",
     "db:purge-local-depa-reseed:dry": "node scripts/dev/purge-local-depa-reseed.js --dry-run",
     "db:purge-legacy-depa-reseed": "node scripts/dev/purge-legacy-depa-reseed.js",
-    "db:purge-legacy-depa-reseed:dry": "node scripts/dev/purge-legacy-depa-reseed.js --dry-run"
+    "db:purge-legacy-depa-reseed:dry": "node scripts/dev/purge-legacy-depa-reseed.js --dry-run",
+    "build:pqc": "npx --yes esbuild node_modules/@noble/post-quantum/ml-kem.js --bundle --format=cjs --platform=node --banner:js='/* Generated from @noble/post-quantum@0.8.0 ml-kem.js. Rebuild with npm run build:pqc. */' --outfile=services/vendor/ml-kem.js && npx --yes esbuild node_modules/@noble/post-quantum/ml-dsa.js --bundle --format=cjs --platform=node --banner:js='/* Generated from @noble/post-quantum@0.8.0 ml-dsa.js. Rebuild with npm run build:pqc. */' --outfile=services/vendor/ml-dsa.js"
   },
   "dependencies": {
     "@contract-management/value-objects": "file:../shared/valueObjects",
+    "@noble/post-quantum": "^0.8.0",
     "axios": "^1.11.0",
     "bcryptjs": "^2.4.3",
     "colors": "^1.4.0",

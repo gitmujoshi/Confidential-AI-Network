@@ -75,7 +75,7 @@
 <main class="container py-5" style="max-width: 860px;">
 <h1 class="display-5 fw-bold">Security</h1>
 <p>People sign in through Keycloak. API calls carry that bearer token. Roles limit who can publish, train, release a key, or audit.</p>
-<p>Start training asks each owner's broker to seal the data key or the model key to the clean-room public key. The API keeps the receipt and the time. It does not keep the key bytes. On the local profile the report stays simulated. Broker HTTP checks <code>X-CAN-Kbs-Caller</code> when <code>CAN_KBS_CALLER_TOKEN</code> is set.</p>
+<p>Start training asks each owner's broker to seal the data key or the model key to the clean-room public key. The default seal is hybrid X25519 and ML-KEM-768. Opening it needs both private keys. <code>CAN_PQC_MODE=classical</code> keeps the X25519 wrap. The receipt keeps Ed25519 and adds ML-DSA-65. The API keeps the receipt and the time. It does not keep the key bytes. On the local profile the report stays simulated. Broker HTTP checks <code>X-CAN-Kbs-Caller</code> when <code>CAN_KBS_CALLER_TOKEN</code> is set. Keycloak sign-in stays RS256. A SEV-SNP quote stays an ECDSA-P384 report.</p>
 <p>A SEV-SNP guest report is accepted only when it verifies against the pinned ARK. A production profile launches the runner after that quote. Until then the job’s attestation mode is simulated. A missing kubeconfig path fails a cloud job. It does not fall back to a fake success.</p>
 <p class="mt-4 mb-0">Full write-up: <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/security/README.md">security documentation</a>.</p>
 </main>

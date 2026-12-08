@@ -18,6 +18,7 @@ Two key systems are documented here. They are not the same key.
 - [How a principal configures the broker and how a key is released](#how-a-principal-configures-the-broker-and-how-a-key-is-released)
 - [Contract fields, the broker address, and the file copy](#contract-fields-the-broker-address-and-the-file-copy)
 - [Local guest in the training container](#local-guest-in-the-training-container)
+- [Post-quantum readiness](#post-quantum-readiness)
 
 **Portal signing keys**
 
@@ -125,7 +126,7 @@ The **Key Orchestrator** is the coordination engine running **inside** the Confi
 
 The **Key Orchestrator does not make trust or release decisions on its own**. Each data owner and model owner runs or configures their own KBS and verifier, and that service decides whether this CCR is trustworthy for their data or model.
 
-**What runs today.** Local and dev stay on the mock KMS (`signals` or `mock`). The API records the release time and stores no key bytes. The clean-room HPKE key is an X25519 key in the API process. The attestation bundle stays **simulated** until a verified SEV-SNP guest report is stored. `MockOwnerKbs` seals to `pk_ccr` with HPKE (RFC 9180, X25519, HKDF-SHA256, AES-128-GCM) when the key is `hpke1.`, and still accepts the older RSA-OAEP wrap. It signs a release receipt, issues a one-minute lease, and renews that lease only while it is still valid. An expired lease blocks sealed output. The receipt is appended to SCITT only when `SCITT_CCF_ENABLED=true` and the ledger returns a claim id. Otherwise the signature stays on the job event and no claim id is invented. `ProductionOwnerKbs` is the owner process. It refuses a mock quote, checks the owner verifier, then seals. `azure-skr`, `trustee`, `confidential-space`, and `nitro-enclave` call their endpoints only after the attestation check and return an encrypted blob. They do not decrypt it. A missing endpoint, root certificate, or quote fails closed. `attested-tls` accepts an HPKE-wrapped key only after `verifySevSnpQuote` succeeds. A GPU measurement string is not a quote. A signed GPU token is verified against the owner's reference.
+**What runs today.** Local and dev stay on the mock KMS (`signals` or `mock`). The API records the release time and stores no key bytes. The clean-room session key is an X25519 key plus an ML-KEM-768 key in the API process. The default seal is `hybrid1.` and needs both private keys to open. `CAN_PQC_MODE=classical` keeps the X25519 HPKE seal. The attestation bundle stays **simulated** until a verified SEV-SNP guest report is stored. `MockOwnerKbs` seals to a `hybrid1.pk` key with that hybrid wrap, seals to an `hpke1.` key with HPKE (RFC 9180, X25519, HKDF-SHA256, AES-128-GCM), and still accepts the older RSA-OAEP wrap. The receipt is Ed25519 and, for this SDK, also ML-DSA-65. It issues a one-minute lease, and renews that lease only while it is still valid. An expired lease blocks sealed output. The receipt is appended to SCITT only when `SCITT_CCF_ENABLED=true` and the ledger returns a claim id. Otherwise the signature stays on the job event and no claim id is invented. `ProductionOwnerKbs` is the owner process. It refuses a mock quote, checks the owner verifier, then seals. `azure-skr`, `trustee`, `confidential-space`, and `nitro-enclave` call their endpoints only after the attestation check and return an encrypted blob. They do not decrypt it. A missing endpoint, root certificate, or quote fails closed. `attested-tls` accepts an HPKE-wrapped key only after `verifySevSnpQuote` succeeds. A GPU measurement string is not a quote. A signed GPU token is verified against the owner's reference. The inventory is [Post-quantum readiness](#post-quantum-readiness).
 
 The running orchestrator is the CAN API method `orchestrateOwners`. The CCRP does not install a second orchestrator service.
 
@@ -181,7 +182,7 @@ A signed contract is the list the clean room works from. The training data consu
 | Base model | The training data consumer who published the model | MEK, the model encryption key | That consumer's Key Broker |
 | Clean-room session | Created for this job. The tech service provider hosts it | One-run `sk_ccr` / `pk_ccr` | No broker. This is the room the brokers attest |
 
-`POST /api/can/jcs/jobs` with `contractId` and `ccrProvider` opens the job and a clean-room session in `REQUESTED`. Escrow starts `OPEN` and expires about 10 minutes later. The session id is stored on the job. The attestation bundle and the one-run public key belong to that session. Locally the report stays simulated. On the default path the HPKE private key stays in the API process under that session id. The API opens a wrapped key only to check the binding, then zeroes those bytes.
+`POST /api/can/jcs/jobs` with `contractId` and `ccrProvider` opens the job and a clean-room session in `REQUESTED`. Escrow starts `OPEN` and expires about 10 minutes later. The session id is stored on the job. The attestation bundle and the one-run public key belong to that session. Locally the report stays simulated. On the default path the X25519 private key and the ML-KEM-768 private key stay in the API process under that session id. The API opens a wrapped key only to check the binding, then zeroes those bytes.
 
 The catalog and the contract name the assets. They do not name a broker. `encryption_key_id` and `attestation_policy` on a dataset, and `kmsConfigs` on the contract, are references stored with the row. `POST /api/can/jcs/jobs/{jobId}/orchestrate` does not read `datasetSelections`, `aiModelIds`, or those fields. The caller supplies `owners`:
 
@@ -230,12 +231,12 @@ Each principal runs a broker beside their own key service. The CAN API does not 
 | Step | Request | What must succeed |
 |---|---|---|
 | 1. Nonce | `POST {endpoint}/nonce` with `{ ownerId, keyType }` | A single-use nonce, valid for two minutes |
-| 2. Release | `POST {endpoint}/release` with that nonce, `pkCcr`, `contract`, `evidence`, and `budget` | The quote check for a production broker, then an HPKE seal of the DEK or MEK to `pkCcr`, a signed receipt, and a one-minute lease |
+| 2. Release | `POST {endpoint}/release` with that nonce, `pkCcr`, `contract`, `evidence`, and `budget` | The quote check for a production broker, then a hybrid seal of the DEK or MEK when `pkCcr` is `hybrid1.pk`, or an HPKE seal when it is `hpke1.`, a signed receipt, and a one-minute lease |
 | 3. Lease | `POST {endpoint}/lease` with `{ ownerId, keyType, leaseId }` | A renewal while the lease is still valid. A refusal blocks sealed output |
 
 The orchestrator calls every owner in the `owners` list in parallel. One refusal or a broker that does not answer drops every sealed key from that round and leaves escrow unchanged. When every owner has sealed a key, the job records one `dekReceivedAt` and one `mekReceivedAt` and moves to `BOTH_READY`. `POST /api/can/jcs/jobs/{jobId}/release` is accepted only in that state. It moves the job to `RELEASED` and the session to `RUNNING`.
 
-On the path that runs now, `pk_ccr` is an X25519 public key in the API process and the attestation report stays simulated. A local mock broker can seal without a hardware quote. A production broker refuses that quote.
+On the path that runs now, `pk_ccr` is a `hybrid1.pk` key in the API process unless `CAN_PQC_MODE=classical`, and the attestation report stays simulated. A local mock broker can seal without a hardware quote. A production broker refuses that quote.
 
 #### Contract fields, the broker address, and the file copy
 
@@ -257,7 +258,24 @@ The contract names the assets and a vault. It does not carry the broker URL, and
 
 **Owner-hosted ciphertext.** A dataset may store `metadata.ownerObjectUrl`. Training downloads that https object into the job directory and deletes the staged copy when a local Docker job finishes. `CAN_REQUIRE_OWNER_STORAGE=true` refuses a start that is missing the dataset URL or the model output URL. Chunked AEAD, a signed object manifest, and a per-run storage grant are not built. The local container remains a process on the API host, and the attestation report stays simulated until a verified quote is accepted. The earlier review note is [CAN_GAP_DECISION_MEMO.md](../features/can/CAN_GAP_DECISION_MEMO.md).
 
-`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves the one-run private key into the training container. The steps are in the next section. Rebuild `contractmanagement/local-trainer:latest` before that run.
+`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves the one-run private key into the training container. The steps are in the next section. Rebuild `contractmanagement/local-trainer:latest` before that run. That guest key is X25519. It does not carry the ML-KEM half.
+
+## Post-quantum readiness
+
+On 3 December 2026, [RSA said](https://www.rsa.com/news/statements/rsa-statement-on-the-transition-to-post-quantum-cryptography/) it will adopt the NIST post-quantum standards ahead of the published timeline, keep a cryptographic inventory, and avoid a rushed cutover. The same day, [NIST said](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) ML-KEM and ML-DSA remain the standards to deploy, and that a lattice-research report does not change that. [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) (October 2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST guidance after 2035. Larger RSA or elliptic-curve keys are not a substitute.
+
+The clean-room session now publishes an X25519 key and an ML-KEM-768 key. The owner broker seals the data key or model key so that opening it needs both private keys. The seal is `hybrid1.`. The receipt keeps its Ed25519 signature and adds an ML-DSA-65 signature. `CAN_PQC_MODE=classical` leaves the seal on X25519 HPKE. The default is `hybrid`.
+
+These paths stay on their current algorithms:
+
+- The older `key-released` call still accepts an RSA-OAEP wrap to `tlsPublicKey`.
+- Keycloak sign-in stays RS256.
+- Contract signing stays in the database, or in Azure Key Vault when that backend is selected.
+- A SEV-SNP quote stays an ECDSA-P384 report. The AMD signature is the hardware evidence. This repository does not relabel it as ML-DSA.
+- The local training guest still generates an X25519 key. It does not decapsulate ML-KEM.
+- AES-256-GCM protects the hybrid seal. The older HPKE seal still uses AES-128-GCM.
+
+National-security profiles that require ML-KEM-1024 and ML-DSA-87 are not what this service claims. The inventory and the hybrid path are [PQC readiness](PQC_READINESS.md).
 
 #### Local guest in the training container
 

@@ -67,6 +67,8 @@ permalink: /notes/
     The design for owner-held keys and attestation-gated release is
     <a href="{% post_url 2026-12-08-multi-party-key-management-ccr %}">Multi-party key management for the confidential clean room</a>.
     That note is the design. The repository page for what runs is the key-management design, Part 1.
+    The clean-room seal in that path is hybrid X25519 and ML-KEM-768.
+    The inventory is <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/security/PQC_READINESS.md">PQC readiness</a>.
   </p>
   <p>
     Shared control objectives across Azure, AWS, GCP, and OCI:

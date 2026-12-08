@@ -6,7 +6,7 @@ Module: `backend/sdk/owner-kbs.js`.
 
 ## Local broker
 
-`MockOwnerKbs` is the local and dev broker. `holdKey` keeps the owner key in that process. `issueNonce` returns a single-use nonce. `release` checks the nonce, the contract, the bound report data, and the release budget, then seals the key to an `hpke1.` public key with HPKE and zeroes the local copy. An older RSA public key still uses RSA-OAEP. The response includes a signed receipt and a one-minute lease. `renewLease` extends that lease only while it is still valid. `keyStored` is `false`. A production profile refuses this broker.
+`MockOwnerKbs` is the local and dev broker. `holdKey` keeps the owner key in that process. `issueNonce` returns a single-use nonce. `release` checks the nonce, the contract, the bound report data, and the release budget, then seals the key. A `hybrid1.pk` public key uses ML-KEM-768 and X25519. An `hpke1.` public key uses HPKE. An older RSA public key still uses RSA-OAEP. The response includes an Ed25519 receipt, an ML-DSA-65 signature, and a one-minute lease. `renewLease` extends that lease only while it is still valid. `keyStored` is `false`. A production profile refuses this broker. `CAN_PQC_MODE=classical` skips the ML-DSA signature and the hybrid seal.
 
 `ProductionOwnerKbs` is the owner process. It refuses a mock quote. After `verifyOwnerEvidence` accepts the quote, its provider returns the key and the broker seals it with HPKE. A provider may instead return an already encrypted cloud blob. That blob is not decrypted.
 

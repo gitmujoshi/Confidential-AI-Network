@@ -13,7 +13,7 @@ Do not run `scripts/deploy/deploy-production.sh` or `deploy/production/deploy-tr
 | API and UI | The Express API and the React app. Azure can place them on the AKS cluster from `deployment/azure/terraform/` |
 | Identity | Microsoft Entra ID on the Azure cluster, unless `identity_mode=keycloak`. Google Cloud Identity on GCP, Amazon Cognito on AWS, OCI IAM on OCI. Keycloak is the local stack, including `./deployment/deploy-azure.sh vm -y` |
 | Training | The cluster already named on the contract and on the tech service provider Cloud Provider card. A missing kubeconfig fails the job. No subscription, project, or cluster is created for a job |
-| Keys | [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator). `CAN_KEY_RELEASE_PROFILE=production` refuses the mock broker at startup |
+| Keys | [Key Orchestrator](../security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator). The default seal is hybrid X25519 and ML-KEM-768. `CAN_PQC_MODE=classical` keeps X25519 HPKE. `CAN_KEY_RELEASE_PROFILE=production` refuses the mock broker at startup. The inventory is [PQC readiness](../security/PQC_READINESS.md) |
 | Evidence | Auditor Merkle tree in this database. A SCITT receipt is written only when `SCITT_CCF_ENABLED=true` |
 
 The local guest (`CAN_GUEST_DECRYPT=true`) decrypts inside the training container on this machine. That container is not a hardware guest. The attestation report stays simulated until a verified SEV-SNP quote is accepted. Set `SEV_SNP_ARK_PEM` on the API host before that quote can succeed. The screen walk for reviewers is the [Auditor user guide](../guides/role-user-guides/AUDITOR_USER_GUIDE.md).

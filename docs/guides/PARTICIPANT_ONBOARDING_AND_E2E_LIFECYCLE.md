@@ -37,7 +37,7 @@ This document **unifies** material previously spread across user guides, flow sp
 | **Portal / CMS** | `/api/*` + Keycloak UI | Human SSO; optional **platform-managed** encryption; local Docker training | Stakeholder demos, day-to-day portal |
 | **CAN / JCS** | `/api/can/jcs/*`, `/api/can/ccr/*` | **Principal-owned** DEK/MEK; escrow gating; attested key delivery (**target**) | Confidential clean-room job coordination |
 
-The CAN path records one data-key time and one model-key time. The Key Orchestrator asks each dataset owner's broker and the model publisher's broker. Locally that broker is the mock, the attestation bundle is simulated, and the HPKE private key stays in the API process. Azure Secure Key Release and attested TLS into a hardware TEE stay off unless selected ([CAN_GAP_DECISION_MEMO.md](../features/can/CAN_GAP_DECISION_MEMO.md)).
+The CAN path records one data-key time and one model-key time. The Key Orchestrator asks each dataset owner's broker and the model publisher's broker. Locally that broker is the mock, the attestation bundle is simulated, and the X25519 and ML-KEM-768 private keys stay in the API process. `CAN_PQC_MODE=classical` keeps only the X25519 key. Azure Secure Key Release and attested TLS into a hardware TEE stay off unless selected ([CAN_GAP_DECISION_MEMO.md](../features/can/CAN_GAP_DECISION_MEMO.md)). The algorithm inventory is [PQC readiness](../security/PQC_READINESS.md).
 
 ### 1.3 End-to-end at a glance
 
@@ -373,7 +373,7 @@ Party setup for the data-key broker, the model-key broker, and the CAN API that 
 
 The **Key Orchestrator** runs inside the CCR TEE. It validates contracts, generates a one-run keypair in protected memory, talks to each owner's Key Broker Service independently, and starts training only after every required owner has released a key. It does not decide trust. Each data owner and the model owner judge the CCR with their own KBS and verifier.
 
-**What runs today.** The mock broker seals with HPKE to an X25519 key that lives in the API process. That key is not a hardware TEE key, and the attestation bundle stays simulated until a verified SEV-SNP report is stored. The broker signs the receipt and issues a renewable lease. SCITT records the receipt only when the ledger is enabled. `azure-skr`, Trustee, Confidential Space, and Nitro call their configured endpoints after the quote check and return ciphertext. They do not decrypt it. A missing endpoint or quote fails closed.
+**What runs today.** The mock broker seals a data key or a model key to the clean-room session. The default seal is hybrid X25519 and ML-KEM-768. `CAN_PQC_MODE=classical` uses X25519 HPKE. That key is not a hardware TEE key, and the attestation bundle stays simulated until a verified SEV-SNP report is stored. The broker signs the receipt with Ed25519 and adds ML-DSA-65, and issues a renewable lease. SCITT records the receipt only when the ledger is enabled. `azure-skr`, Trustee, Confidential Space, and Nitro call their configured endpoints after the quote check and return ciphertext. They do not decrypt it. A missing endpoint or quote fails closed. The inventory is [PQC readiness](../security/PQC_READINESS.md).
 
 The orchestrator:
 
@@ -587,7 +587,7 @@ The screen walk is the [Auditor user guide](role-user-guides/AUDITOR_USER_GUIDE.
 | Mock KMS (`signals` / `mock`) and release policy | **Shipped** for local and dev. Production profile refuses the mock |
 | Both-owner barrier and sealed-output record | **Shipped**. The escrow deadline and an expired owner lease both block output |
 | Azure Key Vault release (`azure-skr`) | **Shipped, off by default**. Returns an encrypted blob |
-| Key Orchestrator, owner KBS SDK, HPKE seal, signed receipt, renewable lease | **Shipped**. Portal **Start training** reads each dataset owner and the model publisher from `metadata.kbsEndpoint`. The local profile uses the mock when that URL is missing and records a simulated report. Production waits for a verified SEV-SNP quote. The HPKE private key is in the API process. See [key management design](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) |
+| Key Orchestrator, owner KBS SDK, hybrid seal, signed receipt, renewable lease | **Shipped**. Portal **Start training** reads each dataset owner and the model publisher from `metadata.kbsEndpoint`. The default seal is hybrid X25519 and ML-KEM-768. `CAN_PQC_MODE=classical` uses X25519 HPKE. The local profile uses the mock when that URL is missing and records a simulated report. Production waits for a verified SEV-SNP quote. The private keys stay in the API process. See [PQC readiness](../security/PQC_READINESS.md) and [key management design](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) |
 | Trustee, GCP Confidential Space, AWS Nitro key release | **Shipped, fail closed.** Each mode calls its endpoint after the quote check. Missing configuration or a rejected quote returns no key. |
 | Simulated attestation / key-release signals | **MVP** |
 | TDP local encrypt-before-upload UI | **Design / partial** |

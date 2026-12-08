@@ -3,7 +3,7 @@
 This repo now includes a **parallel** Confidential AI Network (CAN) MVP path under `/api/can/*`.
 
 ## What this is (and isn’t)
-- **Is**: a Job Coordination Service, a clean-room session, escrow, and the Key Orchestrator. Portal **Start training** reads each dataset owner as a DEK broker and the model publisher as the MEK broker from `metadata.kbsEndpoint`. The local profile uses `MockOwnerKbs`, HPKE, a signed receipt, and a short lease, and records a simulated report. The HPKE private key stays in the API process. Production waits for a verified SEV-SNP quote.
+- **Is**: a Job Coordination Service, a clean-room session, escrow, and the Key Orchestrator. Portal **Start training** reads each dataset owner as a DEK broker and the model publisher as the MEK broker from `metadata.kbsEndpoint`. The local profile uses `MockOwnerKbs`, a hybrid X25519 and ML-KEM-768 seal, an Ed25519 receipt plus ML-DSA-65, and a short lease, and records a simulated report. `CAN_PQC_MODE=classical` keeps the X25519 HPKE seal. The private keys stay in the API process. Production waits for a verified SEV-SNP quote. The inventory is [PQC readiness](../../security/PQC_READINESS.md).
 - **Is not**: a hardware TEE, a guest quote on the default path, or principal certificate auth. `azure-skr` and the other cloud brokers stay off unless selected and fail closed without a quote. See [CAN_GAP_DECISION_MEMO.md](CAN_GAP_DECISION_MEMO.md) and [Datasets, models, and the clean room](../../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room).
 
 ## API namespaces

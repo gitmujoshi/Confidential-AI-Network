@@ -129,7 +129,7 @@
                 <div class="col-md-6"><div class="bg-white p-4 rounded h-100"><h2 class="h5 fw-bold">Portal</h2><p class="text-muted mb-0">React on port 3000. People sign in with Keycloak and work in a role dashboard.</p></div></div>
                 <div class="col-md-6"><div class="bg-white p-4 rounded h-100"><h2 class="h5 fw-bold">API</h2><p class="text-muted mb-0">Express on port 5001. Contracts, training, consent, and audit live here. PostgreSQL stores the records.</p></div></div>
                 <div class="col-md-6"><div class="bg-white p-4 rounded h-100"><h2 class="h5 fw-bold">DEPA /v1</h2><p class="text-muted mb-0">The gateway on port 8000 maps <code>/v1</code> calls onto the same API. Organization credentials, a SEV-SNP quote, and consent offers are checked on that surface.</p></div></div>
-                <div class="col-md-6"><div class="bg-white p-4 rounded h-100"><h2 class="h5 fw-bold">Identity</h2><p class="text-muted mb-0">Local sign-in is Keycloak at <code>https://localhost:8443</code>. A job’s attestation report stays simulated until a SEV-SNP guest report verifies against the pinned ARK.</p></div></div>
+                <div class="col-md-6"><div class="bg-white p-4 rounded h-100"><h2 class="h5 fw-bold">Identity</h2><p class="text-muted mb-0">Local sign-in is Keycloak at <code>https://localhost:8443</code>. The clean-room seal is hybrid X25519 and ML-KEM-768. A job’s attestation report stays simulated until a SEV-SNP guest report verifies against the pinned ARK.</p></div></div>
             </div>
             <p class="mt-4 mb-0">Details are in the <a href="docs/architecture-guide.html">architecture guide</a> and the <a href="docs/api-reference.html">API reference</a>.</p>
         </div>

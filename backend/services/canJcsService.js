@@ -10,6 +10,7 @@ const {
   openWrappedKey,
 } = require('./canKeyDelivery');
 const { generateHpkeKeyPair, open: openHpke } = require('./hpke');
+const { pqcMode, generateMlKem768, hybridPublicKey, hybridOpen } = require('./pqc');
 const { assertOutputGate, assertReleaseBarrier } = require('./outputReleaseGate');
 
 const ephemeralPrivateKeys = new Map();
@@ -233,7 +234,9 @@ class CANJcsService {
       throw err;
     }
     const material = ephemeralPrivateKeys.get(job.ccrSessionId);
-    const pkCcr = material && material.hpkePublic ? material.hpkePublic : attestation.tlsPublicKey;
+    const pkCcr = material && material.hpkePublic && material.mlkemPublic && pqcMode() === 'hybrid'
+      ? hybridPublicKey(material.hpkePublic, material.mlkemPublic)
+      : (material && material.hpkePublic ? material.hpkePublic : attestation.tlsPublicKey);
     const outcome = await orchestrateRelease({
       owners,
       pkCcr,
@@ -307,10 +310,15 @@ class CANJcsService {
     if (material && material.hpkePrivate) {
       material.hpkePrivate.fill(0);
     }
+    if (material && material.mlkemPrivate) {
+      material.mlkemPrivate.fill(0);
+    }
     ephemeralPrivateKeys.set(job.ccrSessionId, {
       rsa: material && material.rsa,
       hpkePrivate: null,
       hpkePublic: guestPublicKey,
+      mlkemPrivate: null,
+      mlkemPublic: null,
     });
     const attestation = await db.CANJcsAttestation.findOne({ where: { jobId } });
     if (attestation && attestation.attestationReport) {
@@ -324,6 +332,8 @@ class CANJcsService {
         report = {};
       }
       report.hpkePublicKey = guestPublicKey;
+      report.mlKemPublicKey = null;
+      report.mlKemAlgorithm = null;
       report.guestHeld = true;
       report.format = 'SIMULATED';
       await attestation.update({
@@ -508,10 +518,13 @@ class CANJcsService {
     const expiresAt = new Date(generatedAt.getTime() + 90 * 24 * 60 * 60 * 1000);
     const { publicKeyPem, privateKeyPem } = generateEphemeralRsaKeyPair();
     const hpke = generateHpkeKeyPair();
+    const mlkem = pqcMode() === 'hybrid' ? await generateMlKem768() : null;
     ephemeralPrivateKeys.set(job.ccrSessionId, {
       rsa: privateKeyPem,
       hpkePrivate: hpke.privateKey,
       hpkePublic: hpke.publicKey,
+      mlkemPrivate: mlkem ? mlkem.secretKey : null,
+      mlkemPublic: mlkem ? mlkem.publicKey : null,
     });
     const tlsPublicKeyPem = publicKeyPem;
     const report = Buffer.from(JSON.stringify({
@@ -519,7 +532,9 @@ class CANJcsService {
       ccrSessionId: job.ccrSessionId,
       measurement: crypto.randomBytes(32).toString('hex'),
       reportData: crypto.createHash('sha256').update(tlsPublicKeyPem).digest('hex'),
-      hpkePublicKey: hpke.publicKey
+      hpkePublicKey: hpke.publicKey,
+      mlKemAlgorithm: mlkem ? 'ML-KEM-768' : null,
+      mlKemPublicKey: mlkem ? mlkem.publicKey.toString('base64url') : null,
     }));
 
     const attestationBundle = {
@@ -530,7 +545,8 @@ class CANJcsService {
       tlsPublicKey: tlsPublicKeyPem,
       enclaveMeasurements: {
         mrtD: crypto.randomBytes(32).toString('hex'),
-        rtmr: [crypto.randomBytes(32).toString('hex')]
+        rtmr: [crypto.randomBytes(32).toString('hex')],
+        pqc: mlkem ? { kem: 'ML-KEM-768', signature: 'ML-DSA-65' } : { kem: null, signature: null },
       },
       keyDeliveryEndpoint: `/api/can/ccr/${job.ccrSessionId}/keys`,
       platformSignature: this._signBundle({
@@ -667,9 +683,15 @@ class CANJcsService {
       err.code = 'CCR_KEY_UNAVAILABLE';
       throw err;
     }
-    const plaintext = String(wrappedKey).startsWith('hpke1.')
-      ? openHpke({ recipientPrivateKey: material.hpkePrivate, encapsulated: wrappedKey })
-      : openWrappedKey(privateKeyPem, wrappedKey);
+    const plaintext = String(wrappedKey).startsWith('hybrid1.')
+      ? await hybridOpen({
+        recipientPrivateKey: material.hpkePrivate,
+        mlkemSecretKey: material.mlkemPrivate,
+        encapsulated: wrappedKey,
+      })
+      : String(wrappedKey).startsWith('hpke1.')
+        ? openHpke({ recipientPrivateKey: material.hpkePrivate, encapsulated: wrappedKey })
+        : openWrappedKey(privateKeyPem, wrappedKey);
     plaintext.fill(0);
   }
 

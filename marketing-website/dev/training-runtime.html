@@ -74,7 +74,7 @@
 
 <main class="container py-5" style="max-width: 860px;">
 <h1 class="display-5 fw-bold">Training runtime</h1>
-<p>Start training only on a signed contract. That action creates the clean-room job and asks each dataset owner's broker and the model broker. The broker URL is stored on the dataset and the model. The local profile records a simulated report and uses the in-process mock when a URL is missing. A production profile stays pending until a verified SEV-SNP quote is posted and every owner has a broker URL.</p>
+<p>Start training only on a signed contract. That action creates the clean-room job and asks each dataset owner's broker and the model broker. The broker URL is stored on the dataset and the model. The default seal is hybrid X25519 and ML-KEM-768. <code>CAN_PQC_MODE=classical</code> keeps the X25519 wrap. The local profile records a simulated report and uses the in-process mock when a URL is missing. A production profile stays pending until a verified SEV-SNP quote is posted and every owner has a broker URL.</p>
 <p>Local runs on this machine, using <code>TRAINING_EXECUTION_MODE</code> of <code>local-docker</code>, <code>local-native</code>, or <code>local-mlx</code>. Any other mode on a Local contract still uses local Docker.</p>
 <p>Azure and Google Cloud ignore that variable and submit to the cluster already recorded for that provider. The Oracle runner records the job and does not submit a Kubernetes Job. AWS training returns 501 and does not write a job.</p>
 <p>When differential privacy is enabled, an epsilon above the saved budget cap is rejected. The Docker runner receives that cap.</p>

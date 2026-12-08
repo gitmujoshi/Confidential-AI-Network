@@ -335,7 +335,7 @@ sequenceDiagram
         Note over API: VCEK chain must match the pinned ARK. REPORT_UNBOUND does not start the runner.
     end
     API->>CCR: create session REQUESTED
-    API->>API: store pk_ccr. Report stays SIMULATED until the quote verifies.
+    API->>API: store hybrid pk_ccr. Report stays SIMULATED until the quote verifies.
     par Each dataset provider
         API->>DataKbs: POST /nonce
         DataKbs-->>API: single-use nonce
@@ -357,8 +357,8 @@ sequenceDiagram
 
 Order of work:
 
-1. Portal **Start training** opens the CAN job in `OPEN` and a clean-room session in `REQUESTED`. The attestation bundle and the one-run public key belong to that session. On the local profile the report is simulated and the HPKE private key stays in the API process. On the production profile the training runner stays unlaunched until a verified SEV-SNP quote is posted and every owner has a broker URL. A direct `POST /api/can/jcs/jobs` remains available.
-2. `orchestrateOwners` asks every dataset owner and the model publisher in parallel. Each call is nonce, then release. Broker HTTP checks `X-CAN-Kbs-Caller` when `CAN_KBS_CALLER_TOKEN` is set. Two datasets from one provider are one data-key owner. Two providers are two data-key owners.
+1. Portal **Start training** opens the CAN job in `OPEN` and a clean-room session in `REQUESTED`. The attestation bundle and the one-run public key belong to that session. On the local profile the report is simulated and the X25519 and ML-KEM-768 private keys stay in the API process. `CAN_PQC_MODE=classical` keeps only the X25519 key. On the production profile the training runner stays unlaunched until a verified SEV-SNP quote is posted and every owner has a broker URL. A direct `POST /api/can/jcs/jobs` remains available.
+2. `orchestrateOwners` asks every dataset owner and the model publisher in parallel. Each call is nonce, then release. The session key is hybrid X25519 and ML-KEM-768 unless `CAN_PQC_MODE=classical`. Broker HTTP checks `X-CAN-Kbs-Caller` when `CAN_KBS_CALLER_TOKEN` is set. Two datasets from one provider are one data-key owner. Two providers are two data-key owners. The algorithm inventory is [PQC readiness](../security/PQC_READINESS.md).
 3. The job stores one `dekReceivedAt` and one `mekReceivedAt`, and only after every owner in that request returned a key wrapped to `pk_ccr`. The session moves to `READY`.
 4. `POST .../release` is accepted only in `BOTH_READY`. The job becomes `RELEASED` and the session becomes `RUNNING`.
 5. `POST .../seal-output` records ciphertext and a sha256 while the escrow deadline and the owner leases are open. `POST .../renew-leases` extends each lease. One owner who will not renew blocks sealed output.
@@ -560,7 +560,7 @@ Humans     → cloud IdP (or Keycloak local)
 Cloud APIs → workload identity / WI / instance principal
 Peers      → SPIFFE/SPIRE where enabled (scaffold / opt-in)
 Evidence   → ScittClaim rows + optional CCF node; Auditor Merkle roots
-Keys       → each owner's Key Broker; the clean-room session holds pk_ccr for the run
+Keys       → each owner's Key Broker; the clean-room session holds a hybrid X25519 and ML-KEM-768 key for the run
 ```
 
 SPIFFE/SPIRE covers workload identity. The Key Orchestrator asks dataset brokers and the model broker. Azure Secure Key Release returns an encrypted blob after an Azure Attestation token verifies ([AZURE_SPIFFE_SPIRE_WIF.md](../deployment/AZURE_SPIFFE_SPIRE_WIF.md), [AZURE_SECURITY_ARCHITECTURE.md](../production/AZURE_SECURITY_ARCHITECTURE.md)). A simulated report is not that token.
@@ -599,7 +599,7 @@ SPIFFE/SPIRE covers workload identity. The Key Orchestrator asks dataset brokers
 ### S5 — Dataset, model, and clean-room key release
 
 1. The signed contract names one to three datasets, a base model, and the tech service provider who will host the room. Each dataset and the model may store a broker URL and an https object URL.
-2. Portal **Start training** creates the job (`OPEN`) and the clean-room session (`REQUESTED`), with `pk_ccr`. The local profile stores a simulated report and launches. The production profile waits for a verified SEV-SNP quote.
+2. Portal **Start training** creates the job (`OPEN`) and the clean-room session (`REQUESTED`), with a hybrid `pk_ccr` unless `CAN_PQC_MODE=classical`. The local profile stores a simulated report and launches. The production profile waits for a verified SEV-SNP quote.
 3. `orchestrateOwners` sends one DEK owner per dataset provider and one MEK owner for the model publisher. Each broker receives a nonce, then the evidence, `pk_ccr`, and the contract.
 4. Every broker returns a wrapped key, a signed receipt, and a lease. The job records `dekReceivedAt` and `mekReceivedAt`. The session becomes `READY`.
 5. `POST .../release` moves the job to `RELEASED` and the session to `RUNNING`.

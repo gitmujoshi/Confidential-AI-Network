@@ -1,10 +1,10 @@
 # Contract Management System — User Guide
 
-Last updated: 2026-12-05
+Last updated: 2026-12-08
 
 This guide is the order of work for a Training Data Provider (TDP), a Training Data Consumer (TDC), and a Confidential Clean Room Provider (CCRP, also called the TSP).
 
-There are two flows. Do the portal flow first. Portal **Start training** now creates the CAN job and asks the brokers. On the local profile a missing broker URL uses the in-process mock and the job records a simulated report. `CAN_KEY_RELEASE_PROFILE=production` leaves the job pending until a verified SEV-SNP quote is posted and every owner has a broker URL.
+There are two flows. Do the portal flow first. Portal **Start training** now creates the CAN job and asks the brokers. On the local profile a missing broker URL uses the in-process mock and the job records a simulated report. The clean-room seal is hybrid X25519 and ML-KEM-768 unless `CAN_PQC_MODE=classical`. `CAN_KEY_RELEASE_PROFILE=production` leaves the job pending until a verified SEV-SNP quote is posted and every owner has a broker URL. The algorithm inventory is [PQC readiness](security/PQC_READINESS.md).
 
 1. **Configure.** Bring up the stack, create the signing key, save the TSP cluster, and, when a principal holds the key, run that principal's broker.
 2. **Portal flow.** Publish a dataset, write the contract, sign, start training on the saved cluster, then deploy.
@@ -289,7 +289,8 @@ Read that part after the contract is signed, when each owner holds their own key
 2. [Key Orchestrator](security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator) — who decides trust, and what runs today.
 3. [What each party sets up](security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up) and [How a principal configures the broker](security/KEY_MANAGEMENT_DESIGN.md#how-a-principal-configures-the-broker-and-how-a-key-is-released).
 4. [Contract fields, the broker address, and the file copy](security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
-5. [Local guest in the training container](security/KEY_MANAGEMENT_DESIGN.md#local-guest-in-the-training-container).
+5. [Local guest in the training container](security/KEY_MANAGEMENT_DESIGN.md#local-guest-in-the-training-container). That guest key stays X25519.
+6. [Post-quantum readiness](security/KEY_MANAGEMENT_DESIGN.md#post-quantum-readiness) — the hybrid seal, and the algorithms that stay classical.
 
 ## 5. Review, security, and support
 

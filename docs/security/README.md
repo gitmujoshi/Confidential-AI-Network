@@ -9,6 +9,7 @@ Canonical security & identity docs. Prefer these over archive copies.
 | IAM integration design | [IAM_INTEGRATION_DESIGN.md](IAM_INTEGRATION_DESIGN.md) |
 | IAM specifications | [IAM_SPECIFICATIONS.md](IAM_SPECIFICATIONS.md) |
 | Key management design | [KEY_MANAGEMENT_DESIGN.md](KEY_MANAGEMENT_DESIGN.md) |
+| Post-quantum inventory | [PQC_READINESS.md](PQC_READINESS.md) |
 | Secrets management | [SECRETS_MANAGEMENT.md](SECRETS_MANAGEMENT.md) |
 | User auth architecture | [USER_AUTH_ARCHITECTURE.md](USER_AUTH_ARCHITECTURE.md) |
 | Production security (app layer) | [../production/SECURITY_GUIDE.md](../production/SECURITY_GUIDE.md) |

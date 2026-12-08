@@ -100,7 +100,7 @@ The **Confidential AI Network (CAN)** is a **parallel “CAN path”** implement
 **Backend services**
 - `backend/services/canJcsService.js` — escrow state machine, clean-room session, and the Key Orchestrator
 - `backend/sdk/owner-kbs.js` — owner Key Broker the orchestrator calls (`MockOwnerKbs`, `ProductionOwnerKbs`, `HttpOwnerKbsClient`)
-- `backend/services/keyReleaseClient.js`, `keyReleasePolicy.js`, `hpke.js`, `azureKeyRelease.js`, `cloudKeyRelease.js` — mock release, policy, HPKE, and cloud brokers that fail closed
+- `backend/services/keyReleaseClient.js`, `keyReleasePolicy.js`, `hpke.js`, `pqc.js`, `azureKeyRelease.js`, `cloudKeyRelease.js` — mock release, policy, HPKE, the ML-KEM-768 hybrid seal, and cloud brokers that fail closed
 - `backend/services/canEscrowSweeper.js` — background sweeper for overdue jobs
 - `backend/services/canProvenanceService.js` — append-only hash-chain events
 - `backend/services/canWebhookDispatcher.js` — best-effort event webhooks (HMAC signed)
@@ -117,7 +117,7 @@ The **Confidential AI Network (CAN)** is a **parallel “CAN path”** implement
 
 The sequence, including a refused broker and Azure Secure Key Release, is in [UML 4+1 §2.3–2.6](architecture/UML_4PLUS1_ARCHITECTURE.md). In short:
 
-1. `POST /api/can/jcs/jobs` opens the job and a clean-room session in `REQUESTED`. The attestation bundle is simulated unless a verified guest report is stored.
+1. `POST /api/can/jcs/jobs` opens the job and a clean-room session in `REQUESTED`. The session key is hybrid X25519 and ML-KEM-768 unless `CAN_PQC_MODE=classical`. The attestation bundle is simulated unless a verified guest report is stored.
 2. Portal **Start training** calls `orchestrateOwners`. It asks each dataset owner's Key Broker for the DEK and the model publisher's broker for the MEK, using `metadata.kbsEndpoint`. One refusal drops the round. A direct caller can still post `owners`.
 3. When every owner returns a key wrapped to `pk_ccr`, the job records `dekReceivedAt` and `mekReceivedAt` and the session becomes `READY`.
 4. `POST .../release` moves the job to `RELEASED` and the session to `RUNNING`. A local provider may then link a training job.

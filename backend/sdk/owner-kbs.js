@@ -12,6 +12,12 @@ const { assertKeyReleaseProfile, keyReleaseProfile } = require('../services/keyR
 const { verifyOwnerEvidence } = require('../services/ownerVerifier');
 const { KeyLeaseTable } = require('../services/keyLease');
 const { signReceipt, verifyReceipt, appendReleaseReceipt } = require('../services/releaseReceipt');
+const {
+  pqcMode,
+  hybridSeal,
+  generateMlDsa65,
+  verifyMlDsa65,
+} = require('../services/pqc');
 
 const NONCE_TTL_MS = 2 * 60 * 1000;
 
@@ -43,18 +49,26 @@ class MockOwnerKbs {
     this.signer = crypto.generateKeyPairSync('ed25519');
   }
 
-  wrapHeld(pkCcr) {
+  async wrapHeld(pkCcr) {
     if (!this.held) return null;
-    const wrappedKey = String(pkCcr).startsWith('hpke1.')
-      ? seal({ recipientPublicKey: pkCcr, plaintext: this.held })
-      : wrapKeyToPublicPem(pkCcr, this.held);
+    const text = String(pkCcr);
+    const wrappedKey = text.startsWith('hybrid1.pk.')
+      ? await hybridSeal({ recipientPublicKey: text, plaintext: this.held })
+      : text.startsWith('hpke1.')
+        ? seal({ recipientPublicKey: pkCcr, plaintext: this.held })
+        : wrapKeyToPublicPem(pkCcr, this.held);
     this.held.fill(0);
     this.held = null;
     return wrappedKey;
   }
 
+  async ensurePqcSigner() {
+    if (pqcMode() === 'classical' || this.pqcSigner) return;
+    this.pqcSigner = await generateMlDsa65();
+  }
+
   signedReceipt({ nonce, contractHash, lease }) {
-    return signReceipt({
+    const signed = signReceipt({
       ownerId: this.ownerId,
       keyType: this.keyType,
       namespace: this.namespace,
@@ -64,6 +78,14 @@ class MockOwnerKbs {
       teeType: this.profile === 'production' ? 'owner' : 'mock',
       keyStored: false,
     }, this.signer.privateKey);
+    if (!this.pqcSigner) return signed;
+    const signature = this.pqcSigner.sign(Buffer.from(signed.body));
+    return {
+      ...signed,
+      pqcAlgorithm: 'ML-DSA-65',
+      pqcPublicKey: this.pqcSigner.publicKey.toString('base64url'),
+      pqcSignature: signature.toString('base64url'),
+    };
   }
 
   holdKey(keyBytes) {
@@ -116,7 +138,8 @@ class MockOwnerKbs {
       budget: reserved,
     });
     const lease = this.leases.issue({ ownerId: this.ownerId, keyType: this.keyType });
-    const wrappedKey = this.wrapHeld(pkCcr);
+    await this.ensurePqcSigner();
+    const wrappedKey = await this.wrapHeld(pkCcr);
     const signed = this.signedReceipt({ nonce, contractHash, lease });
     return {
       ok: true,
@@ -139,8 +162,18 @@ class MockOwnerKbs {
         signature: signed.signature,
         publicKey: signed.publicKey,
         body: signed.body,
+        pqcAlgorithm: signed.pqcAlgorithm || null,
+        pqcPublicKey: signed.pqcPublicKey || null,
+        pqcSignature: signed.pqcSignature || null,
       },
       signatureValid: verifyReceipt(signed),
+      pqcSignatureValid: signed.pqcSignature
+        ? await verifyMlDsa65({
+          message: signed.body,
+          signature: signed.pqcSignature,
+          publicKey: signed.pqcPublicKey,
+        })
+        : false,
     };
   }
 
@@ -184,6 +217,7 @@ class ProductionOwnerKbs extends MockOwnerKbs {
       }
       pending.used = true;
       const lease = this.leases.issue({ ownerId: this.ownerId, keyType: this.keyType });
+      await this.ensurePqcSigner();
       const receipt = this.signedReceipt({
         nonce: request.nonce,
         contractHash: request.contract && (request.contract.hash || request.contract.contractHash),

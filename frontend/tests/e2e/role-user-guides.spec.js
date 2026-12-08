@@ -227,7 +227,7 @@ test.describe('Role user guides (screenshot tours)', () => {
     steps.push({
       title: 'Local training execution',
       body: [
-        'On **Training**, click **Start training** for a **SIGNED** contract. A Local TSP follows `TRAINING_EXECUTION_MODE` (`local-docker`, `local-native`, or `local-mlx`). The job shows the key-release state. A local profile records a simulated report. A production profile stays pending until a verified SEV-SNP quote is posted.',
+        'On **Training**, click **Start training** for a **SIGNED** contract. A Local TSP follows `TRAINING_EXECUTION_MODE` (`local-docker`, `local-native`, or `local-mlx`). The job shows the key-release state. A local profile records a simulated report. A production profile stays pending until a verified SEV-SNP quote is posted. The clean-room seal is hybrid X25519 and ML-KEM-768. The inventory is [PQC readiness](../../security/PQC_READINESS.md).',
         'An Azure or GCP TSP submits to that TSP’s existing cluster (`azure-ccr` or `gcp-ccr`). Without a kubeconfig path the job is **FAILED** and no cluster is created. Completed local jobs show progress, privacy metrics when differential privacy is enabled, and artifact actions.',
       ].join('\n'),
       ...(await captureShot(page, roleKey, '11-training-completed.png')),

@@ -14,7 +14,7 @@ Shipped on the CAN path:
 
 - Job, clean-room session, escrow deadline, and the both-owner barrier. One data-key time and one model-key time. Training stays blocked until both are recorded.
 - The Key Orchestrator calls each dataset owner's broker and the model publisher's broker. Portal **Start training** builds that list from `metadata.kbsEndpoint`. The catalog key id and contract `kmsConfigs` do not select a broker. The tech service provider hosts the session and does not hold either key.
-- Local broker `MockOwnerKbs` seals to `pk_ccr` with HPKE, signs a receipt, and issues a one-minute lease. The HPKE private key stays in the API process. The attestation bundle stays simulated until a verified SEV-SNP guest report is stored. `CAN_KEY_RELEASE_PROFILE=production` refuses the mock.
+- Local broker `MockOwnerKbs` seals to `pk_ccr`. The default seal is hybrid X25519 and ML-KEM-768. `CAN_PQC_MODE=classical` uses X25519 HPKE. The receipt is Ed25519 plus ML-DSA-65, and the broker issues a one-minute lease. The private keys stay in the API process. The attestation bundle stays simulated until a verified SEV-SNP guest report is stored. `CAN_KEY_RELEASE_PROFILE=production` refuses the mock. The inventory is [PQC readiness](../../security/PQC_READINESS.md).
 - `azure-skr`, Trustee, Confidential Space, and Nitro call their endpoints after the quote check and return ciphertext. They fail closed when the endpoint or quote is missing. `azure-skr` is off unless `CAN_PRINCIPAL_KEY_MODE=azure-skr`.
 - `attested-tls` accepts an HPKE-wrapped key only after `verifySevSnpQuote` succeeds. That private key is not inside a hardware TEE.
 - Release policy refuses a revoked or expired contract, a replayed nonce, an unbound report, and an exhausted budget.
