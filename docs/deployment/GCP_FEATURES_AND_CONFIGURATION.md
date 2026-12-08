@@ -299,7 +299,7 @@ SCITT_DEPLOYMENT=gke
 7. Confidential Space attestation for DEK/MEK  
 8. Cloud Armor + API Gateway / IAP  
 9. SCITT on GKE; E2E against staging
-10. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
+10. **Owner-hosted dataset and model storage** — an https object URL on the dataset and an https output URL on the model. A missing URL fails the job when `CAN_REQUIRE_OWNER_STORAGE=true`. Chunked encryption and storage grants are still open. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
 
 ---
 

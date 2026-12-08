@@ -486,6 +486,26 @@ const TDCModelUpload = () => {
                 />
               </Grid>
               <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="Key broker URL"
+                  value={modelData.kbsEndpoint || ''}
+                  onChange={(e) => setModelData(prev => ({ ...prev, kbsEndpoint: e.target.value }))}
+                  placeholder="https://owner.example/kbs"
+                  helperText="Optional. Your broker for this model. A production key-release profile will not start training without it."
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="Output object URL"
+                  value={modelData.outputObjectUrl || ''}
+                  onChange={(e) => setModelData(prev => ({ ...prev, outputObjectUrl: e.target.value }))}
+                  placeholder="https://owner.example/models/trained.bin"
+                  helperText="Optional. When set, a finished local Docker job uploads model.bin here over https and fails if the upload is refused."
+                />
+              </Grid>
+              <Grid item xs={12}>
                 <FormControlLabel
                   control={
                     <Switch

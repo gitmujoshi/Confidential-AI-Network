@@ -13,7 +13,7 @@ Updated 2026-11-24. The parallel CAN path is in the repo. Portal encryption is s
 Shipped on the CAN path:
 
 - Job, clean-room session, escrow deadline, and the both-owner barrier. One data-key time and one model-key time. Training stays blocked until both are recorded.
-- The Key Orchestrator calls each dataset owner's broker and the model publisher's broker. The caller passes `owners`. The catalog key id and contract `kmsConfigs` do not select a broker. The tech service provider hosts the session and does not hold either key.
+- The Key Orchestrator calls each dataset owner's broker and the model publisher's broker. Portal **Start training** builds that list from `metadata.kbsEndpoint`. The catalog key id and contract `kmsConfigs` do not select a broker. The tech service provider hosts the session and does not hold either key.
 - Local broker `MockOwnerKbs` seals to `pk_ccr` with HPKE, signs a receipt, and issues a one-minute lease. The HPKE private key stays in the API process. The attestation bundle stays simulated until a verified SEV-SNP guest report is stored. `CAN_KEY_RELEASE_PROFILE=production` refuses the mock.
 - `azure-skr`, Trustee, Confidential Space, and Nitro call their endpoints after the quote check and return ciphertext. They fail closed when the endpoint or quote is missing. `azure-skr` is off unless `CAN_PRINCIPAL_KEY_MODE=azure-skr`.
 - `attested-tls` accepts an HPKE-wrapped key only after `verifySevSnpQuote` succeeds. That private key is not inside a hardware TEE.
@@ -123,18 +123,16 @@ Exit criteria:
 
 ### Owner-hosted dataset and model storage
 
-Recorded 2026-11-27. Review before implementation. The DEPA Training specs keep the encrypted dataset at a URL the Training Data Provider hosts and the initial model at a location the Training Data Consumer controls. The clean room may cache ciphertext for that one job. The trained model is encrypted and released only to the Training Data Consumer. Keys stay in each owner's key service.
+Recorded 2026-11-27. The first slice shipped with the training start path. A dataset stores `metadata.ownerObjectUrl` and `metadata.kbsEndpoint`. A model stores `metadata.kbsEndpoint` and `metadata.outputObjectUrl`. The add-dataset form and the model upload form collect those fields. A local job downloads an https owner URL and fails if the download fails. A finished local Docker job deletes that staged copy and PUTs `model.bin` to the output URL. `CAN_REQUIRE_OWNER_STORAGE=true` refuses a start that is missing either URL.
 
-Today a Training Data Provider upload is saved under `backend/uploads/datasets/<datasetId>/` and copied to the single store named by `DATASET_STORAGE_BACKEND`. A model row has a DEPA id and no storage location. A job reads the host copy, and downloads the deployment-store objects only when that copy is missing. `seal-output` stores a sha256 and the ciphertext length. The trained files stay with the job.
+Uploads that leave the owner URL blank still save under `backend/uploads/datasets/<datasetId>/` and copy to the single store named by `DATASET_STORAGE_BACKEND`.
 
-When this is picked up:
+Still open:
 
-- A dataset reference records the owner's cloud, account, and object URL. The API stores the reference.
-- A model row records the Training Data Consumer's object URL the same way.
-- The job pulls those objects into the job directory and removes that directory when the job ends.
-- The trained model is written to the Training Data Consumer's named location. The API keeps the hash and the ciphertext length.
-- A missing credential, CLI, or object fails the job.
-- This places the files in the owners' stores. The local container remains a process on the API host, and the attestation report stays simulated until a verified quote is accepted.
+- Chunked AEAD, a signed object manifest, and a KBS-issued storage grant.
+- A measured guest that generates `pk_ccr` and binds report data to the nonce, the contract, the owner, and the run. The posted SEV-SNP quote is verified, and `expectedReportData` must match when the caller sends it. The quote is posted before the broker issues the nonce, so the report cannot yet contain that nonce.
+- Owner HSM unwrap on the portal path. `CAN_PRINCIPAL_KEY_MODE=azure-skr` still records a blob only when that mode is selected.
+- Contract compilation of image digest, policy hash, budget, and broker. The contract still does not store the broker URL.
 
 ## Open Risks
 - The repo contains multiple overlapping implementations (TEE, encryption, training). We must avoid “accidental mixing” of CAN and legacy paths.

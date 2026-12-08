@@ -192,6 +192,59 @@ async function finalizeLocalDockerJobFromDisk(jobId, { exitCode = 0 } = {}) {
   const code = exitCode;
 
   if (code === 0) {
+    const release = meta.ownerRelease || {};
+    if (Array.isArray(release.httpOwners) && release.httpOwners.length > 0) {
+      try {
+        const { renewTrainingLeases } = require('./ownerReleaseGate');
+        await renewTrainingLeases(release.httpOwners);
+      } catch (error) {
+        await updateJob(jobId, {
+          status: 'FAILED',
+          failedAt: new Date(),
+          errorMessage: error.message,
+          metadata: {
+            executionMode: 'local-docker',
+            progress: meta.progress || 0,
+            containerSpec,
+            results,
+            phases: [
+              ...(Array.isArray(meta.phases) ? meta.phases : []),
+              { name: 'FAILED', at: new Date().toISOString(), error: error.message },
+            ],
+            local: localMeta,
+          },
+        });
+        return true;
+      }
+    }
+    if (release.ownerHosted) {
+      const staged = path.join(runsRoot(), jobId, 'inputs', 'datasets');
+      fs.rmSync(staged, { recursive: true, force: true });
+    }
+    const outputUrl = meta.inputs && meta.inputs.models && meta.inputs.models[0]
+      && meta.inputs.models[0].metadata
+      && meta.inputs.models[0].metadata.outputObjectUrl;
+    if (outputUrl) {
+      try {
+        const { deliverOwnerOutput } = require('./ownerReleaseGate');
+        await deliverOwnerOutput(outputUrl, path.join(outDir, 'model.bin'));
+      } catch (error) {
+        await updateJob(jobId, {
+          status: 'FAILED',
+          failedAt: new Date(),
+          errorMessage: error.message,
+          metadata: {
+            executionMode: 'local-docker',
+            local: localMeta,
+            phases: [
+              ...(Array.isArray(meta.phases) ? meta.phases : []),
+              { name: 'FAILED', at: new Date().toISOString(), error: error.message },
+            ],
+          },
+        });
+        return true;
+      }
+    }
     await updateJob(jobId, {
       status: 'COMPLETED',
       completedAt: new Date(),

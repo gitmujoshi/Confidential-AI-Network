@@ -10,6 +10,7 @@ const TdcTrainingExecutionService = require('./tdcTrainingExecutionService');
 const fs = require('fs');
 const db = require('../backend/models');
 const { verifySevSnpQuote } = require('../backend/services/sevSnpQuote');
+const { reportDataMatches } = require('./ownerReleaseGate');
 const { verifyGuestQuoteToken } = require('./guestQuoteToken');
 
 const service = new TdcTrainingExecutionService();
@@ -21,6 +22,7 @@ function handleError(res, err) {
     success: false,
     error: err.message || 'Internal error',
   };
+  if (err.code) payload.code = err.code;
   if (err.details?.governance) {
     payload.governance = err.details.governance;
   }
@@ -355,12 +357,25 @@ router.post('/jobs/:jobId/sev-snp-quote', authorizeQuote, async (req, res) => {
     if (!result.ok) {
       return res.status(400).json({ success: false, error: result.error, code: result.code });
     }
-    const metadata = { ...(row.metadata || {}), sevSnp: result.quote };
-    await row.update({ metadata });
+    if (!reportDataMatches(result.quote, req.body && req.body.expectedReportData)) {
+      return res.status(400).json({
+        success: false,
+        error: 'SEV-SNP report data is not bound to this release.',
+        code: 'REPORT_UNBOUND',
+      });
+    }
+    const body = req.body || {};
+    const job = await service.launchAfterVerifiedQuote(req.params.jobId, {
+      ...result.quote,
+      report: body.report || body.attestationReport || null,
+      vcekPem: body.vcekPem || null,
+      askPem: body.askPem || null,
+    });
     return res.json({
       success: true,
       ccrInstanceId: req.params.jobId,
       attestation: { mode: 'sev-snp', verified: true, quote: result.quote },
+      ownerRelease: job.ownerRelease || null,
     });
   } catch (err) {
     return handleError(res, err);

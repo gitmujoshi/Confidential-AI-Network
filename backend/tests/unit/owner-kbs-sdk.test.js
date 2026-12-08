@@ -206,4 +206,25 @@ describe('production owner KBS', () => {
     expect(open({ recipientPrivateKey: recipient.privateKey, encapsulated: released.wrappedKey }).toString()).toBe('owner-dek');
     expect(logs[0].keyStored).toBe(false);
   });
+
+  test('production broker HTTP refuses a caller when the token is missing', () => {
+    const { assertKbsCaller } = require('../../sdk/owner-kbs');
+    expect(() => assertKbsCaller(
+      { headers: {} },
+      { CAN_KEY_RELEASE_PROFILE: 'production' }
+    )).toThrow(/CAN_KBS_CALLER_TOKEN/);
+  });
+
+  test('a local broker accepts a call when no caller token is set', () => {
+    const { assertKbsCaller } = require('../../sdk/owner-kbs');
+    expect(() => assertKbsCaller({ headers: {} }, { CAN_KEY_RELEASE_PROFILE: 'local' })).not.toThrow();
+  });
+
+  test('a broker rejects a caller token that does not match', () => {
+    const { assertKbsCaller } = require('../../sdk/owner-kbs');
+    expect(() => assertKbsCaller(
+      { headers: { 'x-can-kbs-caller': 'nope' } },
+      { CAN_KBS_CALLER_TOKEN: 'secret', CAN_KEY_RELEASE_PROFILE: 'local' }
+    )).toThrow(/not accepted/);
+  });
 });

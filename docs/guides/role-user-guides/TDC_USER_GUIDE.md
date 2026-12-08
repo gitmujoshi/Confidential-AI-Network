@@ -99,7 +99,7 @@ Only signed contracts can start training.
 
 ### 11. Local training execution
 
-On **Training**, click **Start training** for a **SIGNED** contract. A Local TSP follows `TRAINING_EXECUTION_MODE` (`local-docker`, `local-native`, or `local-mlx`).
+On **Training**, click **Start training** for a **SIGNED** contract. A Local TSP follows `TRAINING_EXECUTION_MODE` (`local-docker`, `local-native`, or `local-mlx`). The job shows the key-release state. A local profile records a simulated report. A production profile stays pending until a verified SEV-SNP quote is posted.
 An Azure or GCP TSP submits to that TSP’s existing cluster (`azure-ccr` or `gcp-ccr`). Without a kubeconfig path the job is **FAILED** and no cluster is created. Completed local jobs show progress, privacy metrics when differential privacy is enabled, and artifact actions.
 
 ![Local training execution](screenshots/tdc/11-training-completed.png)

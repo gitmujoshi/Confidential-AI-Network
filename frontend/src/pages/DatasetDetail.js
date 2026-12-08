@@ -249,7 +249,9 @@ function DatasetDetail() {
                   Ready for training. Files:{' '}
                   {dataset.artifactFileCount ?? 0},{' '}
                   {(Number(dataset.artifactTotalBytes || 0) / (1024 * 1024)).toFixed(2)} MB.
-                  {' '}Stored on the API host
+                  {dataset.metadata?.ownerObjectUrl
+                    ? ` Owner URL ${dataset.metadata.ownerObjectUrl}.`
+                    : ' Stored on the API host'}
                   {datasetStorageLabel(datasetStorageBackend(dataset))
                     ? ` and copied to ${datasetStorageLabel(datasetStorageBackend(dataset))}`
                     : ''}

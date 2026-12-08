@@ -210,7 +210,7 @@ See [PHASE_A_LOCAL_ARTIFACTS.md](../training/PHASE_A_LOCAL_ARTIFACTS.md).
 
 **Clean-room rule (target):** ciphertext may be staged in object storage or pulled into CCR; **plaintext and DEK exist only inside the attested TEE** for the job window.
 
-The dataset's `ownerId` is the data-key owner the clean room asks. `encryption_key_id` and `attestation_policy` are stored on the row. They are not a Key Broker address. When a contract selects this dataset, the caller of `POST /api/can/jcs/jobs/{jobId}/orchestrate` passes that owner as `{ ownerId, keyType: "DEK", endpoint }`. Two datasets from the same provider are one DEK owner. Two providers are two DEK owners, each with their own broker. The join with the model and the clean-room session is in [§9.4](#94-key-orchestrator).
+The dataset's `ownerId` is the data-key owner the clean room asks. `encryption_key_id` and `attestation_policy` are stored on the row. They are not a Key Broker address. Portal **Start training** reads `metadata.kbsEndpoint` and sends that owner as `{ ownerId, keyType: "DEK", endpoint }`. Two datasets from the same provider are one DEK owner. Two providers are two DEK owners, each with their own broker. The join with the model and the clean-room session is in [§9.4](#94-key-orchestrator).
 
 ---
 
@@ -235,7 +235,7 @@ The dataset's `ownerId` is the data-key owner the clean room asks. `encryption_k
 Optional path (`ai-models-upload`): upload weights + metadata; may use platform encryption.  
 **CAN target:** TDC encrypts with **MEK** locally; only ciphertext enters the platform/CCR; MEK released to attested CCR after escrow.
 
-The publisher of the model is the model-key owner. The orchestrator asks that owner's Key Broker with `{ ownerId, keyType: "MEK", endpoint }`. The model row does not store the broker URL. Portal **Start training** reads the artifact on this host and does not make that call. Details of the target upload flow: [TDC_ENCRYPTED_AI_MODEL_TEE_FLOW.md](../flows/TDC_ENCRYPTED_AI_MODEL_TEE_FLOW.md). The running handshake is [§9.4](#94-key-orchestrator).
+The publisher of the model is the model-key owner. The orchestrator asks that owner's Key Broker with `{ ownerId, keyType: "MEK", endpoint }`. The model row stores that broker URL in `metadata.kbsEndpoint` and may store `metadata.outputObjectUrl`. Portal **Start training** makes that call. On the local profile a missing URL uses the mock broker. Details of the target upload flow: [TDC_ENCRYPTED_AI_MODEL_TEE_FLOW.md](../flows/TDC_ENCRYPTED_AI_MODEL_TEE_FLOW.md). The running handshake is [§9.4](#94-key-orchestrator).
 
 ---
 
@@ -397,9 +397,9 @@ A data owner is not on the model-key path, and the model owner is not on a data-
 
 `POST /api/can/jcs/jobs` with `contractId` and `ccrProvider` creates the job and the session. Escrow opens as `OPEN` for about 10 minutes. The attestation bundle is stored on the job. Locally that report is simulated, and the HPKE private key for the session stays in the API process.
 
-`POST .../orchestrate` does not look up brokers from `datasetSelections`, `aiModelIds`, `encryption_key_id`, `attestation_policy`, or `kmsConfigs`. The caller passes `owners`. `endpoint` is `mock` locally, or the owner's `/nonce`, `/release`, and `/lease` base URL. Every owner in that request must return a key wrapped to `pk_ccr` before the job records the DEK and MEK signals. One refusal drops the wrapped keys and leaves escrow where it was. `POST .../release` is accepted only in `BOTH_READY`.
+`POST .../orchestrate` does not look up brokers from `datasetSelections`, `aiModelIds`, `encryption_key_id`, `attestation_policy`, or `kmsConfigs`. Portal **Start training** reads `metadata.kbsEndpoint`. A direct caller can still pass `owners`. `endpoint` is `mock` locally, or the owner's `/nonce`, `/release`, and `/lease` base URL. Every owner in that request must return a key wrapped to `pk_ccr` before the job records the DEK and MEK signals. One refusal drops the wrapped keys and leaves escrow where it was. `POST .../release` is accepted only in `BOTH_READY`.
 
-An Azure owner presents an Azure Attestation token from that owner's broker. `POST .../azure-key-release` records the encrypted Key Vault blob when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The API does not decrypt it. Portal **Start training** does not open this job.
+An Azure owner presents an Azure Attestation token from that owner's broker. `POST .../azure-key-release` records the encrypted Key Vault blob when `CAN_PRINCIPAL_KEY_MODE=azure-skr`. The API does not decrypt it. Portal **Start training** calls the brokers registered on the dataset and the model. It does not open an Azure Key Vault release unless that mode is selected.
 
 `CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves `sk_ccr` into the training container. The container publishes `pk_ccr`, the API drops its private key, and the brokers seal to the guest. The guest decrypts `CANSEAL1` files in container memory and then runs `train.py`. The report stays simulated. This container is not a hardware TEE. Plaintext inputs and a mock broker with no key file fail the job. Rebuild `contractmanagement/local-trainer:latest` so the image contains `guest_entry.py`. The walk is in the [key management design](../security/KEY_MANAGEMENT_DESIGN.md#local-guest-in-the-training-container).
 
@@ -587,7 +587,7 @@ The screen walk is the [Auditor user guide](role-user-guides/AUDITOR_USER_GUIDE.
 | Mock KMS (`signals` / `mock`) and release policy | **Shipped** for local and dev. Production profile refuses the mock |
 | Both-owner barrier and sealed-output record | **Shipped**. The escrow deadline and an expired owner lease both block output |
 | Azure Key Vault release (`azure-skr`) | **Shipped, off by default**. Returns an encrypted blob |
-| Key Orchestrator, owner KBS SDK, HPKE seal, signed receipt, renewable lease | **Shipped** for local mock and the owner SDK. The caller passes each dataset owner as a DEK and the model publisher as the MEK. The API does not read those owners from the catalog. The HPKE private key is in the API process. See [key management design](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) |
+| Key Orchestrator, owner KBS SDK, HPKE seal, signed receipt, renewable lease | **Shipped**. Portal **Start training** reads each dataset owner and the model publisher from `metadata.kbsEndpoint`. The local profile uses the mock when that URL is missing and records a simulated report. Production waits for a verified SEV-SNP quote. The HPKE private key is in the API process. See [key management design](../security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) |
 | Trustee, GCP Confidential Space, AWS Nitro key release | **Shipped, fail closed.** Each mode calls its endpoint after the quote check. Missing configuration or a rejected quote returns no key. |
 | Simulated attestation / key-release signals | **MVP** |
 | TDP local encrypt-before-upload UI | **Design / partial** |

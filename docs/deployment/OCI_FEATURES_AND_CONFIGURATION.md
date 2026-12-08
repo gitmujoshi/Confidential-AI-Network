@@ -313,7 +313,7 @@ SCITT_DEPLOYMENT=oke
 10. Attested DEK/MEK release on OCI confidential compute  
 11. WAF + API Gateway + Cloud Gate Terraform  
 12. SCITT on OKE; E2E against staging Identity Domain users
-13. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
+13. **Owner-hosted dataset and model storage** — an https object URL on the dataset and an https output URL on the model. A missing URL fails the job when `CAN_REQUIRE_OWNER_STORAGE=true`. Chunked encryption and storage grants are still open. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).  
 
 ---
 

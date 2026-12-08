@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const { wrapKeyToPublicPem } = require('../services/canKeyDelivery');
 const { seal } = require('../services/hpke');
 const { evaluateReleasePolicy, reserveReleaseBudget } = require('../services/keyReleasePolicy');
-const { assertKeyReleaseProfile } = require('../services/keyReleaseClient');
+const { assertKeyReleaseProfile, keyReleaseProfile } = require('../services/keyReleaseClient');
 const { verifyOwnerEvidence } = require('../services/ownerVerifier');
 const { KeyLeaseTable } = require('../services/keyLease');
 const { signReceipt, verifyReceipt, appendReleaseReceipt } = require('../services/releaseReceipt');
@@ -264,14 +264,37 @@ class HttpOwnerKbsClient {
   }
 }
 
-async function defaultHttp(url, body, timeoutMs) {
-  const axios = require('axios');
-  return axios.post(url, body, { timeout: timeoutMs, validateStatus: (status) => status >= 200 && status < 300 });
+function assertKbsCaller(req, env = process.env) {
+  const token = String(env.CAN_KBS_CALLER_TOKEN || '');
+  const profile = keyReleaseProfile(env);
+  if (!token) {
+    if (profile === 'production') {
+      throw kbsError('Production owner KBS requires CAN_KBS_CALLER_TOKEN.', 'KBS_CALLER_REQUIRED', 503);
+    }
+    return;
+  }
+  const header = req && req.headers ? String(req.headers['x-can-kbs-caller'] || '') : '';
+  if (header !== token) {
+    throw kbsError('Owner KBS caller was not accepted.', 'KBS_CALLER_REJECTED', 401);
+  }
 }
 
-function ownerKbsHandlers(kbs) {
-  async function send(res, work) {
+async function defaultHttp(url, body, timeoutMs, env = process.env) {
+  const axios = require('axios');
+  const headers = {};
+  const token = String(env.CAN_KBS_CALLER_TOKEN || '');
+  if (token) headers['X-CAN-Kbs-Caller'] = token;
+  return axios.post(url, body, {
+    timeout: timeoutMs,
+    headers,
+    validateStatus: (status) => status >= 200 && status < 300,
+  });
+}
+
+function ownerKbsHandlers(kbs, env = process.env) {
+  async function send(req, res, work) {
     try {
+      assertKbsCaller(req, env);
       const result = await work();
       res.status(200).json({ success: true, keyStored: false, ...result });
     } catch (error) {
@@ -283,9 +306,9 @@ function ownerKbsHandlers(kbs) {
     }
   }
   return {
-    nonce: (req, res) => send(res, () => kbs.issueNonce(req.body || {})),
-    release: (req, res) => send(res, () => kbs.release(req.body || {})),
-    lease: (req, res) => send(res, () => kbs.renewLease(req.body || {})),
+    nonce: (req, res) => send(req, res, () => kbs.issueNonce(req.body || {})),
+    release: (req, res) => send(req, res, () => kbs.release(req.body || {})),
+    lease: (req, res) => send(req, res, () => kbs.renewLease(req.body || {})),
   };
 }
 
@@ -386,4 +409,5 @@ module.exports = {
   orchestrateRenew,
   bindReportData,
   verifyReceipt,
+  assertKbsCaller,
 };

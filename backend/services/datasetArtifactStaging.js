@@ -18,6 +18,41 @@ function runsRoot() {
  * @param {object} shapedInputs - output of shapeInputsForLocalTrainerContainer
  * @returns {Promise<object>}
  */
+function ownerObjectError(message, code) {
+  const err = new Error(message);
+  err.code = code;
+  err.statusCode = 409;
+  return err;
+}
+
+async function downloadOwnerObject(url, destDir, datasetId) {
+  if (!/^https:\/\//i.test(String(url || ''))) {
+    throw ownerObjectError(
+      `Dataset ${datasetId} owner object URL must be https. Training was not started.`,
+      'OWNER_URL_UNSUPPORTED'
+    );
+  }
+  let response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  } catch (error) {
+    throw ownerObjectError(
+      `Dataset ${datasetId} owner object URL could not be read. Training was not started.`,
+      'OWNER_STORAGE_UNAVAILABLE'
+    );
+  }
+  if (!response.ok) {
+    throw ownerObjectError(
+      `Dataset ${datasetId} owner object URL returned ${response.status}. Training was not started.`,
+      'OWNER_STORAGE_UNAVAILABLE'
+    );
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const name = path.basename(new URL(url).pathname) || 'object.bin';
+  await fs.mkdir(destDir, { recursive: true });
+  await fs.writeFile(path.join(destDir, name), bytes);
+}
+
 async function stageDatasetsForLocalJob(jobId, shapedInputs) {
   const inputs = JSON.parse(JSON.stringify(shapedInputs));
   const datasets = inputs.datasets || [];
@@ -26,6 +61,20 @@ async function stageDatasetsForLocalJob(jobId, shapedInputs) {
 
   for (const d of datasets) {
     const id = d.datasetId;
+    const ownerUrl = d.metadata && String(d.metadata.ownerObjectUrl || '').trim();
+    if (id && ownerUrl) {
+      const dest = path.join(destBase, id);
+      await fs.rm(dest, { recursive: true, force: true }).catch(() => {});
+      await downloadOwnerObject(ownerUrl, dest, id);
+      d.containerDataPath = `/inputs/datasets/${id}`;
+      d.dataFormat =
+        (d.contentFormat && String(d.contentFormat)) ||
+        inferFormatFromCategory(d.category) ||
+        'csv';
+      d.stagedForTraining = true;
+      d.ownerHosted = true;
+      continue;
+    }
     const count = d.artifactFileCount ?? 0;
     if (!id || count <= 0) continue;
 

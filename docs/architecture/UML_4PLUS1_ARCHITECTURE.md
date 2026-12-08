@@ -139,7 +139,7 @@ classDiagram
     OwnerKbs ..> CanCcrSession : attests pk_ccr
 ```
 
-`encryption_key_id`, `attestation_policy`, and `kmsConfigs` are stored references. They are not a Key Broker address. The caller of `POST /api/can/jcs/jobs/{jobId}/orchestrate` passes each dataset owner as `{ ownerId, keyType: "DEK", endpoint }` and the model publisher as `{ ownerId, keyType: "MEK", endpoint }`. The tech service provider hosts `CanCcrSession` and does not hold either key.
+`encryption_key_id`, `attestation_policy`, and `kmsConfigs` are stored references. They are not a Key Broker address. Portal **Start training** builds one DEK owner per dataset `ownerId` from `Dataset.metadata.kbsEndpoint`, and one MEK owner for the contract TDC from `AiModel.metadata.kbsEndpoint`. A direct caller of `POST /api/can/jcs/jobs/{jobId}/orchestrate` can still pass that same `{ ownerId, keyType, endpoint }` list. The tech service provider hosts `CanCcrSession` and does not hold either key. `Dataset.metadata.ownerObjectUrl` and `AiModel.metadata.outputObjectUrl` are the https locations for that run.
 
 **Contract status (primary):** `PENDING_TDP(_APPROVAL)` → `PENDING_TSP(_APPROVAL)` → **`SIGNED`** → `EXECUTING` → `COMPLETED` | `FAILED` | `REJECTED`. Legacy DB values `PENDING_CCRP*` map to TSP states.
 
@@ -210,7 +210,7 @@ flowchart TB
 | `/api/contracts` | Ricardian create, party sign, lifecycle | Live |
 | `/api/signing` | Party signing keys / enterprise KMS hooks | Live (crypto verify often Phase target) |
 | `/api/datasets`, `/api/ai-models` | Catalog | Live |
-| `/api/tdc/training` | Start train, jobs, register-model | Live |
+| `/api/tdc/training` | Start train, jobs, SEV-SNP quote, register-model | Live. Start calls the brokers. Production waits for a verified quote |
 | `/api/tdc/inference` | Deploy + predict | Live |
 | `/api/tdp`, `/api/tdc`, `/api/tsp`, `/api/admin`, `/api/auditor` | Role APIs | Live |
 | `/api/scitt-ccf` | Ledger client + local claims | Live (local node) |
@@ -236,8 +236,8 @@ sequenceDiagram
     participant TDC
     participant API as Backend API
     participant OPA as Open-GMASE OPA
-    participant CP as CompliancePulse
-    participant Trainer as local-docker trainer
+    participant KBS as Owner Key Brokers
+    participant Trainer as Training runner
     participant SCITT as ScittClaim / CCF
 
     TDC->>API: POST /api/contracts/ricardian
@@ -247,14 +247,20 @@ sequenceDiagram
 
     TDC->>API: POST /api/tdc/training/contracts/:id/start
     API->>OPA: authorize start_training
-    OPA-->>API: allow/deny
-    API-->>CP: GMASE_TOOL_DECISION (optional ingest)
-    alt allow and SIGNED
-        API->>Trainer: TRAINING_EXECUTION_MODE
-        Trainer-->>API: job + artifact
-        TDC->>API: POST .../jobs/:jobId/register-model
-        API->>SCITT: provenance claim (local / ledger)
+    OPA-->>API: allow or deny
+    alt local profile
+        API->>API: create CAN job, report SIMULATED
+        API->>KBS: orchestrateOwners from metadata.kbsEndpoint
+        API->>Trainer: launch executionMode
+    else production profile
+        API-->>TDC: PENDING, WAITING_FOR_QUOTE, report SIMULATED
+        TDC->>API: POST .../jobs/:jobId/sev-snp-quote
+        API->>KBS: orchestrateOwners with the verified report
+        API->>Trainer: launch executionMode
     end
+    Trainer-->>API: artifact
+    TDC->>API: POST .../jobs/:jobId/register-model
+    API->>SCITT: provenance claim when the ledger is enabled
 
     TDC->>API: POST /api/tdc/inference/models/:id/deploy
     API->>OPA: deploy_inference
@@ -269,7 +275,7 @@ sequenceDiagram
 | OPA | `OPA_URL` (default `http://localhost:8181`), package `open_gmase/can_contracts` | |
 | CP forward | `COMPLIANCEPULSE_INGEST_URL` (default `http://localhost:3001`; `false` disables) | |
 
-Training modes: `TRAINING_EXECUTION_MODE=local-docker` (default) | `local-native` | `local-mlx`. Cloud Job runners (e.g. OKE) exist as providers; confidential TEE pools remain **Design**. This portal sequence does not create a CAN job and does not call an owner Key Broker. The clean-room handshake is §2.3.
+Training modes: `TRAINING_EXECUTION_MODE=local-docker` (default) | `local-native` | `local-mlx`. Cloud Job runners (e.g. OKE) exist as providers; confidential TEE pools remain **Design**. Portal **Start training** creates a CAN job and calls the owner brokers. The local profile records a simulated report. A production profile does not launch until a verified SEV-SNP quote is stored. The clean-room handshake is §2.3.
 
 ### 2.2 Auditor Merkle verification
 
@@ -308,24 +314,28 @@ Auditor APIs: `/api/auditor/*`. Legacy `/api/provenance` is unmounted. The scree
 
 ### 2.3 Clean room: dataset owners, model owner, session, brokers
 
-This path runs beside the portal training path. The contract must already name the datasets, the base model, and the tech service provider. The provider hosts the room and does not hold the data key or the model key. Principals call the API with `X-CAN-Principal-Id`.
+Portal **Start training** runs this path after the contract is signed. The contract names the datasets, the base model, and the tech service provider. The provider hosts the room and does not hold the data key or the model key. A direct CAN caller still uses `X-CAN-Principal-Id`.
 
-The catalog does not select a broker. `encryption_key_id`, `attestation_policy`, and `kmsConfigs` stay on the row. The caller of `orchestrate` passes `owners`.
+The catalog key id does not select a broker. `encryption_key_id`, `attestation_policy`, and `kmsConfigs` stay on the row. Start training reads `metadata.kbsEndpoint` on each dataset and on the model. A direct `orchestrate` call can still pass `owners`.
 
 ```mermaid
 sequenceDiagram
-    participant Caller
+    participant TDC
     participant API as Key Orchestrator
     participant CCR as CCR session
     participant DataKbs as Dataset owner KBS
     participant ModelKbs as Model owner KBS
+    participant Trainer as Training runner
 
-    Caller->>API: POST /api/can/jcs/jobs
+    TDC->>API: POST /api/tdc/training/contracts/:id/start
+    API->>API: read metadata.kbsEndpoint and ownerObjectUrl
+    alt production profile and no verified SEV-SNP quote
+        API-->>TDC: TrainingJob PENDING, report SIMULATED
+        TDC->>API: POST .../sev-snp-quote
+        Note over API: VCEK chain must match the pinned ARK. REPORT_UNBOUND does not start the runner.
+    end
     API->>CCR: create session REQUESTED
-    API->>API: store simulated attestation and pk_ccr
-    API-->>Caller: job OPEN, about 10 minutes
-
-    Caller->>API: POST .../orchestrate owners
+    API->>API: store pk_ccr. Report stays SIMULATED until the quote verifies.
     par Each dataset provider
         API->>DataKbs: POST /nonce
         DataKbs-->>API: single-use nonce
@@ -337,27 +347,24 @@ sequenceDiagram
         API->>ModelKbs: POST /release pk_ccr, contract, evidence
         ModelKbs-->>API: MEK wrapped to pk_ccr, receipt, lease
     end
-
     Note over API: Every owner must return a wrapped key. One refusal drops the round.
     API->>API: record dekReceivedAt and mekReceivedAt
-    API->>CCR: READY
-    Caller->>API: POST .../release
-    API->>CCR: RUNNING
-    Caller->>API: POST .../seal-output
-    API->>DataKbs: POST /lease
-    API->>ModelKbs: POST /lease
+    API->>CCR: READY then RUNNING
+    API->>Trainer: launch the stored executionMode
+    Trainer->>DataKbs: POST /lease for each http broker
+    Trainer->>Trainer: delete staged owner objects and PUT model.bin
 ```
 
 Order of work:
 
-1. `POST /api/can/jcs/jobs` with `contractId` and `ccrProvider` opens the job in `OPEN` and a clean-room session in `REQUESTED`. The attestation bundle and the one-run public key belong to that session. Locally the report is simulated and the HPKE private key stays in the API process.
-2. `POST /api/can/jcs/jobs/{jobId}/orchestrate` asks every dataset owner and the model publisher in parallel. Each call is nonce, then release. Two datasets from one provider are one data-key owner. Two providers are two data-key owners.
+1. Portal **Start training** opens the CAN job in `OPEN` and a clean-room session in `REQUESTED`. The attestation bundle and the one-run public key belong to that session. On the local profile the report is simulated and the HPKE private key stays in the API process. On the production profile the training runner stays unlaunched until a verified SEV-SNP quote is posted and every owner has a broker URL. A direct `POST /api/can/jcs/jobs` remains available.
+2. `orchestrateOwners` asks every dataset owner and the model publisher in parallel. Each call is nonce, then release. Broker HTTP checks `X-CAN-Kbs-Caller` when `CAN_KBS_CALLER_TOKEN` is set. Two datasets from one provider are one data-key owner. Two providers are two data-key owners.
 3. The job stores one `dekReceivedAt` and one `mekReceivedAt`, and only after every owner in that request returned a key wrapped to `pk_ccr`. The session moves to `READY`.
 4. `POST .../release` is accepted only in `BOTH_READY`. The job becomes `RELEASED` and the session becomes `RUNNING`.
 5. `POST .../seal-output` records ciphertext and a sha256 while the escrow deadline and the owner leases are open. `POST .../renew-leases` extends each lease. One owner who will not renew blocks sealed output.
 6. After the deadline the job is `EXPIRED` or `CANCELLED` and the session is destroyed. A later release is refused.
 
-`POST .../key-released` is the older direct signal. The dataset owner and the model owner each wrap a key to `tlsPublicKey`. The same two timestamps move the job. Portal **Start training** does not use either call.
+`POST .../key-released` is the older direct signal. The dataset owner and the model owner each wrap a key to `tlsPublicKey`. The same two timestamps move the job. Portal **Start training** calls `orchestrateOwners`. It does not use `key-released`.
 
 When `CAN_GUEST_DECRYPT=true` and the CAN executor is in docker mode, the training container generates `sk_ccr` and publishes `pk_ccr`. `releaseToGuest` drops the API private key, asks the same brokers to seal to that guest public key, and writes the sealed keys onto the container input mount. The guest opens them, decrypts `CANSEAL1` files in container memory, and then runs `train.py`. `reportFormat` stays `SIMULATED`. The container is not a hardware TEE.
 
@@ -571,8 +578,9 @@ SPIFFE/SPIRE covers workload identity. The Key Orchestrator asks dataset brokers
 ### S2 — Governed local training
 
 1. Preconditions: `SIGNED`; OPA reachable when gates are enabled.
-2. `POST /api/tdc/training/contracts/:contractId/start`.
-3. Job completes under `TRAINING_EXECUTION_MODE`; register model; local SCITT claim written.
+2. `POST /api/tdc/training/contracts/:contractId/start` creates the CAN job and calls the brokers named on the dataset and the model.
+3. The local profile launches the runner and records a simulated report. The production profile stays `WAITING_FOR_QUOTE` until `POST .../sev-snp-quote` verifies a report.
+4. Job completes under the stored execution mode. A local Docker job renews http leases, deletes a staged owner copy, and PUTs `model.bin` when an output URL is set. Register model. A SCITT claim is written when the ledger is enabled.
 
 ### S3 — Governed inference
 
@@ -590,9 +598,9 @@ SPIFFE/SPIRE covers workload identity. The Key Orchestrator asks dataset brokers
 
 ### S5 — Dataset, model, and clean-room key release
 
-1. The signed contract names one to three datasets, a base model, and the tech service provider who will host the room.
-2. `POST /api/can/jcs/jobs` creates the job (`OPEN`) and the clean-room session (`REQUESTED`), with a simulated attestation and `pk_ccr`.
-3. `POST .../orchestrate` sends one DEK owner per dataset provider and one MEK owner for the model publisher. Each broker receives a nonce, then the evidence, `pk_ccr`, and the contract.
+1. The signed contract names one to three datasets, a base model, and the tech service provider who will host the room. Each dataset and the model may store a broker URL and an https object URL.
+2. Portal **Start training** creates the job (`OPEN`) and the clean-room session (`REQUESTED`), with `pk_ccr`. The local profile stores a simulated report and launches. The production profile waits for a verified SEV-SNP quote.
+3. `orchestrateOwners` sends one DEK owner per dataset provider and one MEK owner for the model publisher. Each broker receives a nonce, then the evidence, `pk_ccr`, and the contract.
 4. Every broker returns a wrapped key, a signed receipt, and a lease. The job records `dekReceivedAt` and `mekReceivedAt`. The session becomes `READY`.
 5. `POST .../release` moves the job to `RELEASED` and the session to `RUNNING`.
 6. `POST .../seal-output` records sealed ciphertext while the deadline and the leases are open. `POST .../renew-leases` extends those leases.

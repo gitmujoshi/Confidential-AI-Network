@@ -100,6 +100,8 @@ function AddDataset() {
     recordCount: '',
     format: '',
     source: '',
+    ownerObjectUrl: '',
+    kbsEndpoint: '',
     collectionMethod: '',
     updateFrequency: '',
     retentionPeriod: '',
@@ -283,6 +285,8 @@ function AddDataset() {
         metadata: {
           format: formData.format,
           source: formData.source,
+          ownerObjectUrl: formData.ownerObjectUrl.trim(),
+          kbsEndpoint: formData.kbsEndpoint.trim(),
           collectionMethod: formData.collectionMethod,
           updateFrequency: formData.updateFrequency,
           retentionPeriod: formData.retentionPeriod,
@@ -486,6 +490,26 @@ function AddDataset() {
                 value={formData.source}
                 onChange={(e) => handleInputChange('source', e.target.value)}
                 placeholder="e.g., Internal database, External API, Manual collection"
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Owner object URL"
+                value={formData.ownerObjectUrl}
+                onChange={(e) => handleInputChange('ownerObjectUrl', e.target.value)}
+                placeholder="https://owner.example/datasets/object.bin"
+                helperText="Optional. When set, training reads this https URL and fails if it cannot. Leave blank to use the uploaded files."
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Key broker URL"
+                value={formData.kbsEndpoint}
+                onChange={(e) => handleInputChange('kbsEndpoint', e.target.value)}
+                placeholder="https://owner-broker.example/kbs"
+                helperText="Optional. Your broker for this dataset. A production key-release profile will not start training without it."
               />
             </Grid>
             <Grid item xs={12} sm={6}>

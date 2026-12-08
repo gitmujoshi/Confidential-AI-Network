@@ -248,7 +248,7 @@ docker build -t contractmanagement/local-trainer:latest \\
 
 Full operator variables are in [TDC training runtime](../../training/TDC_TRAINING_RUNTIME.md).
 
-Your party signing key is created when you register. Contract KMS fields name a vault. They do not release a data key or a model key, and they do not select a Key Broker. You run the CAN API and the training job. The Key Orchestrator is that API. You do not install a second orchestrator, and you do not hold either key. Portal **Start training** does not call the brokers. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
+Your party signing key is created when you register. Contract KMS fields name a vault. They do not release a data key or a model key, and they do not select a Key Broker. You run the CAN API and the training job. The Key Orchestrator is that API. You do not install a second orchestrator, and you do not hold either key. Portal **Start training** calls the brokers stored on the dataset and the model. A local profile records a simulated report. A production profile waits for a verified SEV-SNP quote. The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 `,
   Auditor: `## Review sequence
 

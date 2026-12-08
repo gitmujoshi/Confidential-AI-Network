@@ -33,6 +33,10 @@ const { resolveTrainingExecution } = require('./trainingExecutionRouter');
 const { resolveTspCloudAccount } = require('../shared/services/tspCloudAccount');
 const { provisionAzureCcr } = require('./azureCcrRunner');
 const { provisionGcpCcr } = require('./gcpCcrRunner');
+const {
+  assertOwnerObjects,
+  orchestrateTrainingRelease,
+} = require('./ownerReleaseGate');
 
 function assertTdcOwnsContract(contract, userId) {
   if (!contract) {
@@ -232,6 +236,8 @@ class TdcTrainingExecutionService {
     const jobId = `job-${contract.contractId}-${Date.now()}`;
     const containerSpec = buildContainerSpec(contract);
     const inputs = shapeInputsForLocalTrainerContainer(await expandContractTrainingInputs(contract));
+    assertOwnerObjects(inputs);
+    const release = await orchestrateTrainingRelease({ contract, inputs });
     const jobDepaId = depaIdService.generateTrainingJobDEPAId();
     await db.TrainingJob.create({
       jobId,
@@ -255,9 +261,14 @@ class TdcTrainingExecutionService {
         executionMode: decision.executionMode,
         inputs,
         governance,
+        ownerRelease: release.summary,
       },
       createdBy: userId,
     });
+
+    if (release.deferred) {
+      return withGovernance(jobId);
+    }
 
     if (decision.provider === 'Azure' || decision.provider === 'GCP') {
       const result = decision.provider === 'Azure'
@@ -419,7 +430,9 @@ class TdcTrainingExecutionService {
       const jobId = `job-${contract.contractId}-${Date.now()}`;
       const containerSpec = buildContainerSpec(contract);
       let inputs = shapeInputsForLocalTrainerContainer(await expandContractTrainingInputs(contract));
+      assertOwnerObjects(inputs);
       inputs = await stageDatasetsForLocalJob(jobId, inputs);
+      const release = await orchestrateTrainingRelease({ contract, inputs });
 
       const jobDepaId = depaIdService.generateTrainingJobDEPAId();
       await db.TrainingJob.create({
@@ -442,9 +455,14 @@ class TdcTrainingExecutionService {
           phases: [{ name: 'PENDING', at: new Date().toISOString() }],
           executionMode: 'local-native',
           inputs,
+          ownerRelease: release.summary,
         },
         createdBy: userId,
       });
+
+      if (release.deferred) {
+        return withGovernance(jobId);
+      }
 
       setImmediate(() => {
         runLocalNativeTraining({
@@ -480,7 +498,9 @@ class TdcTrainingExecutionService {
       const jobId = `job-${contract.contractId}-${Date.now()}`;
       const containerSpec = buildContainerSpec(contract);
       let inputs = shapeInputsForLocalTrainerContainer(await expandContractTrainingInputs(contract));
+      assertOwnerObjects(inputs);
       inputs = await stageDatasetsForLocalJob(jobId, inputs);
+      const release = await orchestrateTrainingRelease({ contract, inputs });
 
       const jobDepaId = depaIdService.generateTrainingJobDEPAId();
       await db.TrainingJob.create({
@@ -503,9 +523,14 @@ class TdcTrainingExecutionService {
           phases: [{ name: 'PENDING', at: new Date().toISOString() }],
           executionMode: 'local-mlx',
           inputs,
+          ownerRelease: release.summary,
         },
         createdBy: userId,
       });
+
+      if (release.deferred) {
+        return withGovernance(jobId);
+      }
 
       setImmediate(() => {
         runLocalMlxTraining({
@@ -524,7 +549,9 @@ class TdcTrainingExecutionService {
       const jobId = `job-${contract.contractId}-${Date.now()}`;
       const containerSpec = buildContainerSpec(contract);
       let inputs = shapeInputsForLocalTrainerContainer(await expandContractTrainingInputs(contract));
+      assertOwnerObjects(inputs);
       inputs = await stageDatasetsForLocalJob(jobId, inputs);
+      const release = await orchestrateTrainingRelease({ contract, inputs });
 
       const jobDepaId = depaIdService.generateTrainingJobDEPAId();
       await db.TrainingJob.create({
@@ -547,9 +574,14 @@ class TdcTrainingExecutionService {
           phases: [{ name: 'PENDING', at: new Date().toISOString() }],
           executionMode: 'local-docker',
           inputs,
+          ownerRelease: release.summary,
         },
         createdBy: userId,
       });
+
+      if (release.deferred) {
+        return withGovernance(jobId);
+      }
 
       const { runLocalDockerTraining } = require('./localDockerTrainingRunner');
       setImmediate(() => {
@@ -704,6 +736,116 @@ class TdcTrainingExecutionService {
     };
   }
 
+  async launchAfterVerifiedQuote(jobId, quote) {
+    const job = await db.TrainingJob.findOne({ where: { jobId } });
+    if (!job) {
+      const err = new Error('Training job not found');
+      err.statusCode = 404;
+      throw err;
+    }
+    const meta = {
+      ...(job.metadata || {}),
+      sevSnp: {
+        reportData: quote.reportData || null,
+        measurement: quote.measurement || null,
+        verified: true,
+      },
+    };
+    const waiting = meta.ownerRelease && meta.ownerRelease.state === 'WAITING_FOR_QUOTE';
+    if (!waiting) {
+      await job.update({ metadata: meta });
+      return this.serializeJob(job);
+    }
+    const contract = await loadContractForTraining(job.contractId);
+    await hydrateContractDatasetsForTraining(contract);
+    const inputs = shapeInputsForLocalTrainerContainer(await expandContractTrainingInputs(contract));
+    const release = await orchestrateTrainingRelease({
+      contract,
+      inputs,
+      evidence: {
+        format: 'SEV_SNP',
+        verified: true,
+        report: quote.report,
+        vcekPem: quote.vcekPem,
+        askPem: quote.askPem,
+        reportData: quote.reportData,
+        measurement: quote.measurement,
+      },
+    });
+    if (release.deferred) {
+      const err = new Error('An owner broker URL is missing. Training was not started.');
+      err.statusCode = 409;
+      err.code = 'OWNER_KBS_REQUIRED';
+      throw err;
+    }
+    meta.ownerRelease = release.summary;
+    await job.update({ metadata: meta, status: 'PENDING', errorMessage: null });
+    await this.launchPreparedJob(await job.reload(), contract);
+    return this.serializeJob(await job.reload());
+  }
+
+  async launchPreparedJob(job, contract) {
+    const plain = job.get ? job.get({ plain: true }) : job;
+    const meta = plain.metadata || {};
+    const mode = meta.executionMode;
+    const containerSpec = meta.containerSpec;
+    const trainingParams = plain.trainingConfig;
+    const jobId = plain.jobId;
+    if (mode === 'local-native') {
+      const { runLocalNativeTraining } = require('./localNativeTrainingRunner');
+      setImmediate(() => {
+        runLocalNativeTraining({ jobId, contractId: contract.contractId, containerSpec, trainingParams });
+      });
+      return;
+    }
+    if (mode === 'local-mlx') {
+      const { runLocalMlxTraining } = require('./localMlxTrainingRunner');
+      setImmediate(() => {
+        runLocalMlxTraining({ jobId, contractId: contract.contractId, containerSpec, trainingParams });
+      });
+      return;
+    }
+    if (mode === 'local-docker') {
+      const { runLocalDockerTraining } = require('./localDockerTrainingRunner');
+      setImmediate(() => {
+        runLocalDockerTraining({ jobId, contractId: contract.contractId, containerSpec, trainingParams });
+      });
+      return;
+    }
+    if (mode === 'oci-oke-job') {
+      const { runOkeJobTraining } = require('./okeJobTrainingRunner');
+      setImmediate(() => {
+        runOkeJobTraining({
+          jobId,
+          contractId: contract.contractId,
+          containerSpec,
+          trainingParams,
+          inputs: meta.inputs,
+        }).catch((err) => {
+          console.error(`[oci-ccr] ${jobId}:`, err.message);
+        });
+      });
+      return;
+    }
+    if (mode === 'azure-ccr' || mode === 'gcp-ccr') {
+      const decision = resolveTrainingExecution(contract);
+      const account = await resolveTspCloudAccount(db, contract, decision.provider);
+      if (!account) {
+        const err = new Error(`${decision.provider} TSP has no cloud account. Training was not started.`);
+        err.statusCode = 400;
+        throw err;
+      }
+      const result = mode === 'azure-ccr'
+        ? await provisionAzureCcr({ jobId, contract, account, containerSpec })
+        : await provisionGcpCcr({ jobId, contract, account, containerSpec });
+      if (!result.submitted) {
+        const err = new Error(result.error || 'The cluster did not accept the job.');
+        err.statusCode = 502;
+        throw err;
+      }
+    }
+  }
+
   async serializeJob(job) {
     const plain = job.get ? job.get({ plain: true }) : job;
     const meta = plain.metadata || {};
@@ -782,6 +924,7 @@ class TdcTrainingExecutionService {
       provenanceReportUrl,
       phases: meta.phases || [],
       simulation: meta.simulation === true,
+      ownerRelease: meta.ownerRelease || null,
       inference: meta.inference || null,
       registeredModelId: meta.registeredModelId || null,
       inferenceDeployment,

@@ -306,7 +306,15 @@ router.post('/upload',
         securityConfig: securityConfig,
         status: 'UPLOADED',
         isPublic: modelData.isPublic || false,
-        requiresApproval: modelData.requiresApproval !== false
+        requiresApproval: modelData.requiresApproval !== false,
+        metadata: {
+          ...(String(modelData.kbsEndpoint || '').trim()
+            ? { kbsEndpoint: String(modelData.kbsEndpoint).trim() }
+            : {}),
+          ...(String(modelData.outputObjectUrl || '').trim()
+            ? { outputObjectUrl: String(modelData.outputObjectUrl).trim() }
+            : {}),
+        },
       });
 
       // Create SCITT CCF claim for model upload

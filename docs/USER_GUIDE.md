@@ -4,7 +4,7 @@ Last updated: 2026-12-05
 
 This guide is the order of work for a Training Data Provider (TDP), a Training Data Consumer (TDC), and a Confidential Clean Room Provider (CCRP, also called the TSP).
 
-There are two flows. Do the portal flow first. The clean-room key release is a separate CAN API path. Portal **Start training** does not call it.
+There are two flows. Do the portal flow first. Portal **Start training** now creates the CAN job and asks the brokers. On the local profile a missing broker URL uses the in-process mock and the job records a simulated report. `CAN_KEY_RELEASE_PROFILE=production` leaves the job pending until a verified SEV-SNP quote is posted and every owner has a broker URL.
 
 1. **Configure.** Bring up the stack, create the signing key, save the TSP cluster, and, when a principal holds the key, run that principal's broker.
 2. **Portal flow.** Publish a dataset, write the contract, sign, start training on the saved cluster, then deploy.
@@ -145,7 +145,7 @@ Set this when the dataset is published. It is separate from the signing key and 
 | Upload through platform encryption | The platform generates and holds the data key | The platform, for demo uploads. This is not a principal-held clean-room key |
 | Contract KMS fields | Provider, key id, algorithm, and rotation recorded on the contract | A reference. Filling the form does not release key material into the trainer |
 
-A TDP-held data key (DEK) and a TDC-held model key (MEK) that exist only inside an attested job are the clean-room target. The portal does not accept those key bytes. Local training reads the artifact on this host.
+A TDP-held data key (DEK) and a TDC-held model key (MEK) that exist only inside an attested job are the clean-room target. The portal does not accept those key bytes. Local training reads the artifact on this host, or the https URL stored on the dataset.
 
 ## 3. Publish, contract, sign, train, and deploy
 
@@ -233,12 +233,12 @@ The kubeconfig path is a file on the TSP host. The contract stores the cluster n
 
 1. The dataset owner (TDP) signs, then the TSP signs. The contract status becomes **SIGNED**.
 2. Open **Training** and click **Start training** on that contract.
-3. A Local TSP runs here. Azure and GCP submit a job to the named cluster. The job detail shows `azure-ccr` or `gcp-ccr`.
+3. A Local TSP runs here. Azure and GCP submit a job to the named cluster. The job detail shows `azure-ccr` or `gcp-ccr`. The same screen shows the key-release state and the report format. A simulated report is the local profile. A production profile stays at **WAITING_FOR_QUOTE** until a verified SEV-SNP quote is posted.
 4. If the kubeconfig path is missing, the start fails and the job is **FAILED**. No cluster is created.
 5. Cloud job attestation is marked **simulated** until a verified SEV-SNP quote is stored. A TDC, TSP, or AppAdmin submits the guest report, VCEK, and ASK to `POST /api/tdc/training/jobs/{jobId}/sev-snp-quote`. The API host must have `SEV_SNP_ARK_PEM` set. The gateway path is `POST /v1/ccr/{jobId}/attestation`.
 6. With the training policy gate enabled, the start is refused when the policy engine is unreachable. That refusal happens before any cluster submit.
 
-Portal **Start training** reads the artifacts on this host. It does not create a CAN job and it does not call the owner brokers.
+Portal **Start training** creates a CAN job and calls the owner brokers. It reads artifacts on this host unless the dataset stores an https owner object URL. The recorded report stays simulated until a verified SEV-SNP quote is posted.
 
 #### Deploy the trained model
 
@@ -283,7 +283,7 @@ Files are saved at `backend/uploads/datasets/<datasetId>/`. When `DATASET_STORAG
 
 Principal-owned data keys (DEK), model keys (MEK), the Key Orchestrator, and the owner Key Broker are documented in [Key management design](security/KEY_MANAGEMENT_DESIGN.md#principal-owned-dek-and-mek).
 
-Read that part after the contract is signed, when each owner holds their own key. Portal **Start training** does not run those calls. The order there is:
+Read that part after the contract is signed, when each owner holds their own key. Portal **Start training** runs those calls. The order there is:
 
 1. [Key release policy](security/KEY_MANAGEMENT_DESIGN.md#key-release-policy) — the escrow states.
 2. [Key Orchestrator](security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator) — who decides trust, and what runs today.

@@ -118,12 +118,12 @@ The **Confidential AI Network (CAN)** is a **parallel “CAN path”** implement
 The sequence, including a refused broker and Azure Secure Key Release, is in [UML 4+1 §2.3–2.6](architecture/UML_4PLUS1_ARCHITECTURE.md). In short:
 
 1. `POST /api/can/jcs/jobs` opens the job and a clean-room session in `REQUESTED`. The attestation bundle is simulated unless a verified guest report is stored.
-2. `POST .../orchestrate` asks each dataset owner's Key Broker for the DEK and the model publisher's broker for the MEK. The caller passes those owners. One refusal drops the round.
+2. Portal **Start training** calls `orchestrateOwners`. It asks each dataset owner's Key Broker for the DEK and the model publisher's broker for the MEK, using `metadata.kbsEndpoint`. One refusal drops the round. A direct caller can still post `owners`.
 3. When every owner returns a key wrapped to `pk_ccr`, the job records `dekReceivedAt` and `mekReceivedAt` and the session becomes `READY`.
 4. `POST .../release` moves the job to `RELEASED` and the session to `RUNNING`. A local provider may then link a training job.
 5. `POST .../key-released` remains the direct signal for one owner who wraps a key to `tlsPublicKey`. The API checks the wrap, zeroes the bytes, and stores the time.
 
-Portal **Start training** does not run this sequence.
+Portal **Start training** runs this sequence on the local profile and records a simulated report. A production profile waits for a verified SEV-SNP quote.
 
 ### Identity/Auth notes (MVP vs target)
 
@@ -669,7 +669,7 @@ Portal training does not create a cloud account or a cluster for a job. `resolve
 | OCI | `oci-oke-job` on the TSP’s existing OKE cluster | Contract OCI cluster and namespace |
 | AWS | HTTP 501. No `TrainingJob` row is written | — |
 
-The TDC wizard collects the Azure or GCP cluster fields. The kubeconfig path is saved on the TSP dashboard **Cloud Provider** card (`cloudAccount.<Provider>.kubeconfigPath`) or set as `AZURE_CCR_KUBECONFIG` / `GCP_CCR_KUBECONFIG` on the API host. It is not stored on the contract. A missing path returns the Job as **FAILED** (HTTP 502) and does not call `kubectl`. Attestation on the Azure and GCP submit path stays `simulated` until `POST /api/tdc/training/jobs/:jobId/sev-snp-quote` verifies a guest report against `SEV_SNP_ARK_PEM`. Key release is not collected. The confidential AKS pool in Terraform is opt-in and is not applied by training start. The DEPA `/v1` surface for that quote, organization credentials, and provenance tombstones is the gateway documented in [gateway/README.md](../gateway/README.md).
+The TDC wizard collects the Azure or GCP cluster fields. The kubeconfig path is saved on the TSP dashboard **Cloud Provider** card (`cloudAccount.<Provider>.kubeconfigPath`) or set as `AZURE_CCR_KUBECONFIG` / `GCP_CCR_KUBECONFIG` on the API host. It is not stored on the contract. A missing path returns the Job as **FAILED** (HTTP 502) and does not call `kubectl`. `POST /api/tdc/training/jobs/:jobId/sev-snp-quote` verifies a guest report against `SEV_SNP_ARK_PEM`. When the job is waiting for a quote, a verified report starts the stored runner and the owner brokers receive the same report, VCEK, and ASK. A report that does not match `expectedReportData` returns `REPORT_UNBOUND` and does not start the runner. Until that quote is accepted, the recorded report stays simulated. Key release is not collected as key bytes. The confidential AKS pool in Terraform is opt-in and is not applied by training start. The DEPA `/v1` surface for that quote, organization credentials, and provenance tombstones is the gateway documented in [gateway/README.md](../gateway/README.md).
 
 The diagram and provider samples below describe a target TEE-provisioning service. `/api/multi-cloud-tee` is not mounted. The live start path is `POST /api/tdc/training/contracts/:contractId/start`.
 

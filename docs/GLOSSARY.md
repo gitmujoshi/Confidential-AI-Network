@@ -106,7 +106,7 @@ Canonical definitions for terms used across CAN documentation, code, and UI. For
 | **CCR** | **Confidential Clean Room** — the session created with a CAN job. The TSP hosts it. Dataset and model brokers attest this session. They do not release a key to the TSP. |
 | **DEK / MEK** | **Data / Model Encryption Keys**. The dataset's `ownerId` holds the DEK. The model publisher holds the MEK. The job stores one release time for each. |
 | **Key Orchestrator** | Coordination inside the clean room. It validates contracts, creates a one-run keypair, and asks each dataset owner's broker and the model owner's broker for a release. It does not decide trust. See [Datasets, models, and the clean room](security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room). |
-| **KBS** | **Key Broker Service**. An owner's service that checks attestation and policy, then wraps that owner's DEK or MEK to the clean-room public key. The caller passes the broker URL. A catalog key id is not that URL. |
+| **KBS** | **Key Broker Service**. An owner's service that checks attestation and policy, then wraps that owner's DEK or MEK to the clean-room public key. Portal **Start training** reads that URL from `metadata.kbsEndpoint`. A catalog key id is not that URL. |
 
 ---
 

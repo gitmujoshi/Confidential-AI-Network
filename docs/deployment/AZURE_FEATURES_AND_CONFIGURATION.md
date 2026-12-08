@@ -398,7 +398,7 @@ Order matches engineering priority:
 8. ~~**Terraform modules**~~ — Key Vault, Front Door, APIM, confidential pool, and the External Secrets service account are in the stack. APIM, the pool, and External Secrets default off. SPIRE Helm is still installed by hand.
 9. **E2E against staging** — Entra users; `PLAYWRIGHT_BASE_URL` / API HTTPS.
 10. **Operator apply** — public DNS, SPIRE Helm, and a live `terraform apply` on a subscription.
-11. **Owner-hosted dataset and model storage** — review later. The dataset and the base model stay in the owner's store. The job caches ciphertext for that run and writes the trained model to the Training Data Consumer's location. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).
+11. **Owner-hosted dataset and model storage** — an https object URL on the dataset and an https output URL on the model. The job downloads that object for the run and writes `model.bin` to the output URL. Chunked encryption and storage grants are still open. See [Owner-hosted dataset and model storage](../features/can/CAN_GAP_DECISION_MEMO.md#owner-hosted-dataset-and-model-storage).
 
 ---
 

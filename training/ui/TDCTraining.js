@@ -383,6 +383,8 @@ export default function TDCTraining() {
         Run training for a <strong>signed</strong> contract. With{' '}
         <code>TRAINING_EXECUTION_MODE=local-docker</code> and uploaded dataset files, training uses your CSV data;
         otherwise the built-in trainer may fall back to demo datasets (see backend logs).
+        Start training asks each dataset owner's broker and the model broker. The local profile records a simulated report.
+        A production profile waits until a verified SEV-SNP quote is posted for the job.
       </Typography>
 
       <Alert severity="info" sx={{ mb: 2 }}>
@@ -513,6 +515,11 @@ export default function TDCTraining() {
                   </Typography>
                   <Typography variant="body2" sx={{ mb: 1 }}>
                     <strong>{liveJob.jobId}</strong> — {liveJob.status}
+                    {liveJob.ownerRelease && (
+                      <Typography variant="body2" color="text.secondary">
+                        Key release {liveJob.ownerRelease.state || 'recorded'} · report {liveJob.ownerRelease.reportFormat || 'SIMULATED'}
+                      </Typography>
+                    )}
                     {liveJob.simulation && (
                       <Chip size="small" label="Simulated" sx={{ ml: 1 }} />
                     )}
