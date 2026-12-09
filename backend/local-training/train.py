@@ -6,6 +6,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from ml_metadata import (
+    assert_dp_budget,
+    build_run_manifest,
+    evaluation_summary,
+    sha256_tree,
+    write_run_manifest,
+)
+
 
 def _env(name: str, default: str | None = None) -> str | None:
     v = os.environ.get(name)
@@ -16,6 +24,15 @@ def _env(name: str, default: str | None = None) -> str | None:
 
 def _now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _seed() -> int:
+    """Seed for data splits and model initialization. TRAINER_SEED overrides the default."""
+    raw = _env("TRAINER_SEED", "42")
+    try:
+        return int(str(raw))
+    except ValueError as e:
+        raise ValueError("TRAINER_SEED must be an integer, got " + repr(raw)) from e
 
 
 def _first_catalog_model(contract_inputs: Optional[dict]) -> Optional[dict]:
@@ -306,7 +323,7 @@ def train_tabular_csv_dir(out_dir: Path, data_dir: Path, epochs: int, fast: bool
         raise ValueError("Need at least 4 rows in CSV for train/test split")
 
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.25, random_state=42, stratify=y if len(set(y)) > 1 else None
+        X, y, test_size=0.25, random_state=_seed(), stratify=y if len(set(y)) > 1 else None
     )
 
     max_iter = 120 if fast else 400
@@ -317,6 +334,13 @@ def train_tabular_csv_dir(out_dir: Path, data_dir: Path, epochs: int, fast: bool
 
     acc = float(accuracy_score(y_test, preds))
     loss = float(log_loss(y_test, probs))
+    evaluation = evaluation_summary(
+        correct=int((preds == y_test).sum()),
+        n=int(len(y_test)),
+        split="held-out 25% stratified split of the first CSV file",
+        split_seed=_seed(),
+        loss=loss,
+    )
 
     artifact_path = out_dir / "model.bin"
     artifact_path.write_bytes(pickle.dumps(clf))
@@ -331,6 +355,7 @@ def train_tabular_csv_dir(out_dir: Path, data_dir: Path, epochs: int, fast: bool
             "dataset": path.name,
             "model": "logistic_regression_csv",
             "source": "artifact_csv",
+            "evaluation": evaluation,
         },
     )
 
@@ -347,7 +372,7 @@ def train_tabular_iris(
 
     data = load_iris()
     X_train, X_test, y_train, y_test = train_test_split(
-        data.data, data.target, test_size=0.25, random_state=42, stratify=data.target
+        data.data, data.target, test_size=0.25, random_state=_seed(), stratify=data.target
     )
 
     max_iter = 80 if fast else 200
@@ -360,6 +385,13 @@ def train_tabular_iris(
 
     acc = float(accuracy_score(y_test, preds))
     loss = float(log_loss(y_test, probs))
+    evaluation = evaluation_summary(
+        correct=int((preds == y_test).sum()),
+        n=int(len(y_test)),
+        split="held-out 25% stratified split of scikit-learn iris",
+        split_seed=_seed(),
+        loss=loss,
+    )
 
     artifact_path = out_dir / "model.bin"
     artifact_path.write_bytes(pickle.dumps(clf))
@@ -370,7 +402,13 @@ def train_tabular_iris(
         loss=loss,
         epochsCompleted=epochs,
         artifactUri=f"file://{artifact_path}",
-        extra={"taskType": "tabular", "dataset": "iris", "model": model_label, "source": "demo_iris"},
+        extra={
+            "taskType": "tabular",
+            "dataset": "iris",
+            "model": model_label,
+            "source": "demo_iris",
+            "evaluation": evaluation,
+        },
     )
 
 
@@ -435,7 +473,7 @@ def _run_vision_training(
 
     device = _resolve_torch_device(dp_enabled=False)
     print(f"[trainer] vision device={device}", flush=True)
-    torch.manual_seed(42)
+    torch.manual_seed(_seed())
 
     model, model_label, _ = _build_vision_model(architecture, num_classes, fast)
     model = model.to(device)
@@ -469,6 +507,13 @@ def _run_vision_training(
 
     acc = float(correct / max(1, total))
     avg_loss = float(sum(losses) / max(1, len(losses)))
+    evaluation = evaluation_summary(
+        correct=correct,
+        n=total,
+        split="validation loader supplied by the dataset path (not used for model selection)",
+        split_seed=_seed(),
+        loss=avg_loss,
+    )
 
     artifact_path = out_dir / "model.bin"
     torch.save(
@@ -487,6 +532,7 @@ def _run_vision_training(
             "model": model_label,
             "catalogArchitecture": architecture or None,
             "source": source,
+            "evaluation": evaluation,
         },
     )
 
@@ -521,7 +567,7 @@ def train_vision_image_folder(
         n_val = max(1, int(0.2 * len(train_ds)))
         n_train = len(train_ds) - n_val
         train_ds, val_ds = random_split(
-            train_ds, [n_train, n_val], generator=torch.Generator().manual_seed(42)
+            train_ds, [n_train, n_val], generator=torch.Generator().manual_seed(_seed())
         )
 
     if fast:
@@ -617,8 +663,31 @@ def train_vision_cifar10_small(out_dir: Path, epochs: int, fast: bool, architect
     )
 
 
+def _dp_number(dp: dict, keys: Tuple[str, ...], default: Optional[float], label: str) -> Optional[float]:
+    """Read a positive float from the first present key. Absent uses the default; invalid raises.
+
+    A silent fallback would train with a different epsilon than the contract asked for.
+    """
+    for key in keys:
+        raw = dp.get(key)
+        if raw is None or raw == "":
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError) as e:
+            raise ValueError(f"DP_CONFIG_INVALID: differentialPrivacy.{key} is not a number ({raw!r})") from e
+        if not (value > 0) or value != value or value == float("inf"):
+            raise ValueError(f"DP_CONFIG_INVALID: differentialPrivacy.{key} must be a finite number > 0 ({label})")
+        return value
+    return default
+
+
 def _resolve_dp_config(training_params: dict) -> Dict[str, Any]:
-    """Read differential-privacy settings from contract trainingParams."""
+    """Read differential-privacy settings from contract trainingParams.
+
+    Fails closed on a malformed value when DP is on. DP_BUDGET_CAP (set by the runner from
+    the saved contract) fills budgetCap when the params omit it.
+    """
     dp = training_params.get("differentialPrivacy")
     if not isinstance(dp, dict):
         dp = {}
@@ -627,31 +696,33 @@ def _resolve_dp_config(training_params: dict) -> Dict[str, Any]:
         pt = str(training_params.get("privacyTechnique") or "").lower()
         if "differential" in pt or pt in ("dp", "differential-privacy"):
             enabled = True
-    try:
-        epsilon = float(dp.get("epsilon", 1.0))
-    except (TypeError, ValueError):
-        epsilon = 1.0
-    try:
-        delta = float(dp.get("delta", 1e-5))
-    except (TypeError, ValueError):
-        delta = 1e-5
-    try:
-        max_grad_norm = float(dp.get("maxGradNorm") or dp.get("clipNorm") or 1.0)
-    except (TypeError, ValueError):
-        max_grad_norm = 1.0
-    if epsilon <= 0:
-        epsilon = 1.0
-    if delta <= 0:
-        delta = 1e-5
-    if max_grad_norm <= 0:
-        max_grad_norm = 1.0
+    if not enabled:
+        return {
+            "enabled": False,
+            "epsilon": 1.0,
+            "delta": 1e-5,
+            "max_grad_norm": 1.0,
+            "mechanism": "dp-sgd",
+            "target_epsilon": 1.0,
+            "budget_cap": None,
+        }
+    epsilon = _dp_number(dp, ("epsilon",), 1.0, "epsilon")
+    delta = _dp_number(dp, ("delta",), 1e-5, "delta")
+    max_grad_norm = _dp_number(dp, ("maxGradNorm", "clipNorm"), 1.0, "maxGradNorm")
+    cap_env = _env("DP_BUDGET_CAP")
+    budget_cap = _dp_number(dp, ("budgetCap",), None, "budgetCap")
+    if budget_cap is None and cap_env is not None:
+        budget_cap = _dp_number({"budgetCap": cap_env}, ("budgetCap",), None, "DP_BUDGET_CAP")
+    if delta >= 1.0:
+        raise ValueError("DP_CONFIG_INVALID: differentialPrivacy.delta must be below 1")
     return {
-        "enabled": enabled,
+        "enabled": True,
         "epsilon": epsilon,
         "delta": delta,
         "max_grad_norm": max_grad_norm,
         "mechanism": str(dp.get("mechanism") or "dp-sgd").lower(),
         "target_epsilon": epsilon,
+        "budget_cap": budget_cap,
     }
 
 
@@ -665,6 +736,16 @@ def _positive_int(value: Any, default: Optional[int] = None) -> Optional[int]:
     return n if n > 0 else default
 
 
+def _seeded_head(ds, n: int):
+    """First n rows after a seeded shuffle.
+
+    Taking the first n rows of an unshuffled Hub split is not a sample: the first 256 AG News
+    training rows contain only two of the four classes, and the first 2000 are skewed 338 to 777
+    between the rarest and most common class. A seeded shuffle keeps the subset reproducible.
+    """
+    return ds.shuffle(seed=_seed()).select(range(n))
+
+
 def _apply_text_subset(
     train_ds,
     test_ds,
@@ -673,21 +754,21 @@ def _apply_text_subset(
     train_subset_size: Optional[int],
     test_subset_size: Optional[int],
 ):
-    """Slice AG News (or other HF) splits for fast E2E vs quality demo profiles."""
+    """Subsample AG News (or other HF) splits for fast E2E vs quality demo profiles."""
     if fast:
         n_train = min(256, len(train_ds))
         n_test = min(256, len(test_ds))
-        print(f"[trainer] fastDevRun subset train={n_train} test={n_test}", flush=True)
-        return train_ds.select(range(n_train)), test_ds.select(range(n_test))
+        print(f"[trainer] fastDevRun subset train={n_train} test={n_test} (seeded shuffle)", flush=True)
+        return _seeded_head(train_ds, n_train), _seeded_head(test_ds, n_test)
 
     if train_subset_size is not None:
         n_train = min(int(train_subset_size), len(train_ds))
-        train_ds = train_ds.select(range(n_train))
-        print(f"[trainer] trainSubsetSize={n_train}", flush=True)
+        train_ds = _seeded_head(train_ds, n_train)
+        print(f"[trainer] trainSubsetSize={n_train} (seeded shuffle)", flush=True)
     if test_subset_size is not None:
         n_test = min(int(test_subset_size), len(test_ds))
-        test_ds = test_ds.select(range(n_test))
-        print(f"[trainer] testSubsetSize={n_test}", flush=True)
+        test_ds = _seeded_head(test_ds, n_test)
+        print(f"[trainer] testSubsetSize={n_test} (seeded shuffle)", flush=True)
     return train_ds, test_ds
 
 
@@ -708,7 +789,7 @@ def train_text_hf(
     dp = dp_config if isinstance(dp_config, dict) else {}
     dp_enabled = bool(dp.get("enabled"))
 
-    torch.manual_seed(42)
+    torch.manual_seed(_seed())
     device = _resolve_torch_device(dp_enabled=dp_enabled)
     print(f"[trainer] text device={device}", flush=True)
 
@@ -777,7 +858,10 @@ def train_text_hf(
     dp_target_delta = float(dp.get("delta", 1e-5))
     dp_target_epsilon = float(dp.get("target_epsilon", dp.get("epsilon", 1.0)))
     dp_max_grad_norm = float(dp.get("max_grad_norm", 1.0))
+    dp_budget_cap = dp.get("budget_cap")
     noise_multiplier = 1.0
+    sample_rate: Optional[float] = None
+    dp_noise_seed_policy: Optional[str] = None
 
     if dp_enabled:
         try:
@@ -790,7 +874,10 @@ def train_text_hf(
                 "Native Mac: run backend/local-training/scripts/setup-native-venv.sh"
             ) from e
 
-        sample_rate = 16 / max(1, len(train_enc))
+        # The DPDataLoader that Opacus builds samples each example with probability
+        # 1 / len(train_loader) per step and takes len(train_loader) steps per epoch, so the
+        # noise calibration must use exactly that rate.
+        sample_rate = 1.0 / max(1, len(train_loader))
         epochs_for_budget = max(1, int(epochs))
         try:
             noise_multiplier = get_noise_multiplier(
@@ -799,8 +886,14 @@ def train_text_hf(
                 sample_rate=sample_rate,
                 epochs=epochs_for_budget,
             )
-        except Exception:
-            noise_multiplier = 1.0
+        except Exception as e:
+            # No fallback multiplier: training with a guessed one would report an epsilon
+            # the run never calibrated for.
+            raise RuntimeError(
+                "DP_TARGET_UNACHIEVABLE: could not calibrate noise for "
+                f"epsilon={dp_target_epsilon} delta={dp_target_delta} "
+                f"sample_rate={sample_rate:.5f} epochs={epochs_for_budget}: {e}"
+            ) from e
 
     trainable = [p for p in model.parameters() if p.requires_grad]
     lr = float(learning_rate) if learning_rate and learning_rate > 0 else (2e-4 if dp_enabled else 5e-5)
@@ -810,6 +903,12 @@ def train_text_hf(
         from opacus import PrivacyEngine
 
         model.train()
+        # The global seed above fixes the split and the head initialization. DP noise must
+        # not be reproducible from a public constant, so reseed the default generator from
+        # OS entropy before Opacus draws any noise.
+        torch.seed()
+        dp_noise_seed_policy = "os-entropy"
+        # secure_mode=False: noise comes from the torch PRNG (OS-seeded above), not a CSPRNG.
         privacy_engine = PrivacyEngine(accountant="rdp", secure_mode=False)
         model, opt, train_loader = privacy_engine.make_private(
             module=model,
@@ -837,6 +936,18 @@ def train_text_hf(
             loss.backward()
             opt.step()
 
+    dp_verdict: Optional[Dict[str, Any]] = None
+    spent_epsilon: Optional[float] = None
+    if dp_enabled and privacy_engine is not None:
+        try:
+            spent_epsilon = float(privacy_engine.get_epsilon(dp_target_delta))
+        except Exception as e:
+            raise RuntimeError(f"DP_ACCOUNTANT_FAILED: could not read spent epsilon: {e}") from e
+        # Fail before model.bin is written so an over-budget artifact never leaves the trainer.
+        dp_verdict = assert_dp_budget(
+            spent=spent_epsilon, target=dp_target_epsilon, cap=dp_budget_cap
+        )
+
     model.eval()
     correct = 0
     total = 0
@@ -855,6 +966,13 @@ def train_text_hf(
 
     acc = float(correct / max(1, total))
     avg_loss = float(sum(losses) / max(1, len(losses)))
+    evaluation = evaluation_summary(
+        correct=correct,
+        n=total,
+        split=f"{repo_id}:{split_test} (subset={len(test_enc)})",
+        split_seed=_seed(),
+        loss=avg_loss,
+    )
 
     artifact_path = out_dir / "model.bin"
     torch.save(
@@ -882,23 +1000,33 @@ def train_text_hf(
         "model": hf_name,
         "catalogArchitecture": model_name,
         "source": spec.get("source") or "demo_ag_news",
-        "huggingfaceDataset": spec,
+        "huggingfaceDataset": {**spec, "revisionPinned": bool(revision)},
+        "evaluation": evaluation,
+        "dpNoiseSeedPolicy": dp_noise_seed_policy,
     }
 
-    if dp_enabled and privacy_engine is not None:
-        try:
-            spent_epsilon = float(privacy_engine.get_epsilon(dp_target_delta))
-        except Exception:
-            spent_epsilon = dp_target_epsilon
+    if dp_enabled and privacy_engine is not None and dp_verdict is not None:
         extra["privacyEnhancedTraining"] = True
         extra["privacyMetrics"] = {
             "technique": "differential-privacy",
             "mechanism": "dp-sgd",
             "epsilon": spent_epsilon,
+            "epsilonSource": "opacus-rdp-accountant",
             "delta": dp_target_delta,
             "targetEpsilon": dp_target_epsilon,
+            "budgetCap": dp_budget_cap,
+            "withinTarget": dp_verdict["withinTarget"],
+            "withinCap": dp_verdict["withinCap"],
             "maxGradNorm": dp_max_grad_norm,
-            "noiseMultiplier": float(noise_multiplier) if dp_enabled else None,
+            "noiseMultiplier": float(noise_multiplier),
+            "samplingRate": sample_rate,
+            "poissonSampling": True,
+            "accountant": "rdp",
+            "secureMode": False,
+            "noiseSource": "torch-prng-seeded-from-os-entropy",
+            # The guarantee covers the examples used to fit the classifier head. The frozen
+            # backbone's pre-training data is outside it.
+            "scope": "classifier-head-only",
         }
 
     return TrainResult(
@@ -974,6 +1102,19 @@ def main() -> int:
     staged_tabular = _find_staged_dataset(contract_inputs, ("csv", "tabular"))
     staged_vision = _find_staged_dataset(contract_inputs, ("image_folder", "images", "vision"))
 
+    # DP-SGD is implemented for the text classifier head only. A contract that asks for DP on
+    # any other path must fail here; training without it would complete with no privacy
+    # guarantee while the contract says there is one.
+    if dp_config.get("enabled") and (
+        staged_tabular is not None or staged_vision is not None or task != "text"
+    ):
+        raise RuntimeError(
+            "DP_UNSUPPORTED_PATH: differential privacy is implemented for the text task on "
+            "built-in or Hugging Face data only (task="
+            f"{task}, staged tabular={staged_tabular is not None}, "
+            f"staged vision={staged_vision is not None}). Turn DP off or use the text task."
+        )
+
     if staged_tabular is not None:
         res = train_tabular_csv_dir(
             out_dir=out_dir, data_dir=staged_tabular, epochs=max_epochs, fast=fast
@@ -1045,6 +1186,47 @@ def main() -> int:
     if res.extra and res.extra.get("privacyMetrics"):
         metrics["privacyMetrics"] = res.extra["privacyMetrics"]
         metrics["privacyEnhancedTraining"] = True
+
+    staged_dir = staged_tabular or staged_vision
+    dataset_identity: Dict[str, Any] = {
+        "label": (res.extra or {}).get("dataset"),
+        "source": (res.extra or {}).get("source"),
+        "huggingface": (res.extra or {}).get("huggingfaceDataset"),
+        "content": None,
+    }
+    if staged_dir is not None:
+        if _env("GUEST_DECRYPT") == "1" and _env("TRAINER_RECORD_DATA_HASH") != "1":
+            # A plaintext fingerprint of owner data would leave the confidential boundary.
+            dataset_identity["content"] = {"withheld": "guest-decrypted data; set TRAINER_RECORD_DATA_HASH=1 to record"}
+        elif _env("TRAINER_RECORD_DATA_HASH") == "0":
+            dataset_identity["content"] = {"withheld": "TRAINER_RECORD_DATA_HASH=0"}
+        else:
+            dataset_identity["content"] = sha256_tree(staged_dir)
+
+    manifest = build_run_manifest(
+        job_id=str(job_id),
+        contract_id=str(contract_id),
+        generated_at=_now_iso(),
+        elapsed_seconds=elapsed_s,
+        task={
+            "type": (res.extra or {}).get("taskType") or task,
+            "architecture": architecture or None,
+            "model": (res.extra or {}).get("model"),
+            "fastDevRun": fast,
+            "epochs": res.epochsCompleted,
+        },
+        seed=_seed(),
+        dp_noise_seed_policy=(res.extra or {}).get("dpNoiseSeedPolicy"),
+        dataset=dataset_identity,
+        evaluation=(res.extra or {}).get("evaluation"),
+        privacy=metrics.get("privacyMetrics"),
+        artifact_path=out_dir / "model.bin",
+    )
+    manifest_ref = write_run_manifest(out_dir, manifest)
+    metrics["runManifest"] = {
+        **manifest_ref,
+        "modelSha256": (manifest.get("artifact") or {}).get("sha256"),
+    }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
     print("[trainer] completed", flush=True)

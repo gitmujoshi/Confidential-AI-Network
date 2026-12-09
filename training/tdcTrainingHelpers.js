@@ -123,6 +123,9 @@ function pickTrainingRunMetrics(trainingResults) {
     'artifactUri',
     'privacyMetrics',
     'hyperparameters',
+    'evaluation',
+    'runManifest',
+    'simulated',
   ];
   for (const k of keys) {
     if (rest[k] !== undefined && rest[k] !== null) {
@@ -215,7 +218,31 @@ function buildTrainingModelProvenance(inputs, trainingResults) {
   return out;
 }
 
+/**
+ * Stable trainer error code (for example DP_BUDGET_EXCEEDED) from the tail of a run log.
+ * Returns '' when the log has none, so the caller can append it to a message unconditionally.
+ */
+function trainerFailureCode(logFile) {
+  try {
+    const fs = require('fs');
+    const { size } = fs.statSync(logFile);
+    const length = Math.min(size, 16 * 1024);
+    const fd = fs.openSync(logFile, 'r');
+    try {
+      const buf = Buffer.alloc(length);
+      fs.readSync(fd, buf, 0, length, size - length);
+      const matches = buf.toString('utf8').match(/\b(?:DP|GUEST)_[A-Z_]{3,}\b/g);
+      return matches ? ` (${matches[matches.length - 1]})` : '';
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch (_) {
+    return '';
+  }
+}
+
 module.exports = {
+  trainerFailureCode,
   slugModelId,
   mapFramework,
   mapModelType,

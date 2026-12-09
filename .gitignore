@@ -193,3 +193,8 @@ deployment/azure/terraform/environments/*
 
 # Terraform provider plugins / local state dirs (keep *.lock.hcl)
 **/.terraform/
+
+# Python bytecode and test caches
+__pycache__/
+*.pyc
+.pytest_cache/

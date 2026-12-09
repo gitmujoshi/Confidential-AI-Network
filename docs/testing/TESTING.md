@@ -144,6 +144,16 @@ docker exec postgres-app psql -U postgres -d contract_management -c "SELECT COUN
 # - 3 sample contracts
 ```
 
+### **Trainer tests (Python)**
+
+The trainer's configuration, run manifest, and differential-privacy budget gate have their own tests. They need no torch, Opacus, or scikit-learn.
+
+```bash
+python3 -m pytest backend/local-training/tests -q
+```
+
+The model-fitting paths are covered by the end-to-end run, `npm run test:e2e:nlp-dp --prefix frontend`. The specification is [ML training design](../architecture/ML_TRAINING_DESIGN.md).
+
 ### **Basic Test Commands**
 
 #### **Run All Tests**

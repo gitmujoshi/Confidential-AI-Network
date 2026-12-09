@@ -27,6 +27,8 @@ app.post('/kbs/release', handlers.release);
 app.post('/kbs/lease', handlers.lease);
 ```
 
+With these mounts the broker URL registered on the dataset or model is `https://<owner-host>/kbs`. The client appends `/nonce`, `/release`, and `/lease` to the registered URL, so the URL must end at the mount prefix.
+
 An owner can replace `MockOwnerKbs` with their own object that implements `issueNonce()` and `release({ nonce, pkCcr, contract, evidence, budget })`.
 
 ## Orchestrator

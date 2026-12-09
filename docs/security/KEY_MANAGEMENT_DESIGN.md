@@ -289,7 +289,7 @@ National-security profiles that require ML-KEM-1024 and ML-DSA-87 are not what t
 A dataset or model file must be a `CANSEAL1` envelope: the line `CANSEAL1`, one JSON line (`alg` `AES-256-GCM`, `nonce`, `keyType`, `ownerId`), then the AES-256-GCM ciphertext. A directory with no envelope stops the job with `GUEST_CIPHERTEXT_REQUIRED`. A mock broker with no key file stops the job with `GUEST_KEY_MISSING` and the container is stopped. Put the raw 32-byte owner key in `CAN_GUEST_KEY_DIR` as `encodeURIComponent(ownerId)__DEK` or `__MEK`. A remote broker uses `CAN_DATASET_KBS_URL` or `CAN_MODEL_KBS_URL`, or `kbsEndpoint` on the row. `CAN_KEY_RELEASE_PROFILE=production` still refuses the mock broker.
 
 
-## 🎯 Overview
+## Overview
 
 The Key Management system provides secure generation, storage, and management of digital signing keys for the Contract Management System. It integrates with HashiCorp Vault for secure key storage, Keycloak for authentication and authorization, and supports multiple cryptographic algorithms for different security requirements.
 
@@ -319,7 +319,7 @@ Principal-owned data keys and model keys are [Part 1](#principal-owned-dek-and-m
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### System Components
 
@@ -1757,7 +1757,7 @@ router.post('/keys/generate', authenticateToken, async (req, res) => {
 
 ---
 
-## 🔄 Key Lifecycle Management
+## Key Lifecycle Management
 
 ### 1. Key Generation
 
@@ -1829,7 +1829,7 @@ sequenceDiagram
 
 ---
 
-## 🔐 Supported Algorithms
+## Supported Algorithms
 
 ### ECDSA-P256 (Recommended)
 - **Type**: Elliptic Curve Digital Signature Algorithm
@@ -1888,7 +1888,7 @@ sequenceDiagram
 
 ---
 
-## ⚙️ Configuration Management
+## Configuration Management
 
 ### Environment Variables
 The key management system is fully configurable through environment variables:
@@ -1947,7 +1947,7 @@ const config = keyManagementService.getConfiguration();
 
 ---
 
-## 🛡️ Security Model
+## Security Model
 
 ### Vault-Based Security
 Private keys are stored securely in HashiCorp Vault with enterprise-grade security:
@@ -2001,7 +2001,7 @@ class VaultKeyService {
 
 ---
 
-## 🔌 API Design
+## API Design
 
 ### Key Management Endpoints
 
@@ -2134,7 +2134,7 @@ Response:
 
 ---
 
-## 🗄️ Database Schema
+## Database Schema
 
 ### User Keys Table
 ```sql
@@ -2186,7 +2186,7 @@ CREATE INDEX idx_signing_events_created_at ON signing_events(created_at);
 
 ---
 
-## 🔗 Integration Points
+## Integration Points
 
 ### Keycloak Integration
 ```javascript
@@ -2246,7 +2246,7 @@ const generateSignature = async (contractData, keyId, userId) => {
 
 ---
 
-## 🚀 Deployment Considerations
+## Deployment Considerations
 
 ### Environment Configuration
 ```bash
@@ -2274,7 +2274,7 @@ KEY_ENCRYPTION_SALT=production-salt-value
 
 ---
 
-## 📊 Monitoring & Auditing
+## Monitoring & Auditing
 
 ### Key Operations Audit
 ```javascript
@@ -2310,7 +2310,7 @@ const logKeyOperation = async (userId, operation, keyId, metadata = {}) => {
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 

@@ -4,7 +4,7 @@ const { spawn } = require('child_process');
 
 const db = require('../backend/models');
 const { writeLocalScittClaim } = require('../backend/services/provenanceClaimWriter');
-const { buildTrainingModelProvenance } = require('./tdcTrainingHelpers');
+const { buildTrainingModelProvenance, trainerFailureCode } = require('./tdcTrainingHelpers');
 const { buildJobTrainingProvenanceBundle } = require('../backend/services/provenanceAuditReportService');
 const {
   registerTrainingProcess,
@@ -208,6 +208,9 @@ async function runLocalNativeTraining({ jobId, contractId, containerSpec, traini
         loss: metrics.loss,
         epochsCompleted: metrics.epochsCompleted,
         artifactUri: metrics.artifactUri || `file://${path.join(outDir, 'model.bin')}`,
+        ...(metrics.evaluation && typeof metrics.evaluation === 'object' ? { evaluation: metrics.evaluation } : {}),
+        ...(metrics.runManifest && typeof metrics.runManifest === 'object' ? { runManifest: metrics.runManifest } : {}),
+        ...(metrics.privacyMetrics && typeof metrics.privacyMetrics === 'object' ? { privacyMetrics: metrics.privacyMetrics } : {}),
       };
       const provBase = buildTrainingModelProvenance(inputs, coreMetrics);
       const modelProvenance =
@@ -278,7 +281,7 @@ async function runLocalNativeTraining({ jobId, contractId, containerSpec, traini
         await updateJob(jobId, {
           status: 'FAILED',
           failedAt: new Date(),
-          errorMessage: `Local native training exited with code ${code}`,
+          errorMessage: `Local native training exited with code ${code}${trainerFailureCode(logFile)}`,
           metadata: {
             executionMode,
             progress: 0,

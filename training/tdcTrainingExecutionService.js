@@ -154,6 +154,10 @@ function scheduleSimulation(jobId, contract) {
 
       const epochs = contract.trainingParams?.maxEpochs || 10;
       const trainingResults = {
+        // Simulation mode: no model is trained. accuracy and loss are random placeholders and the
+        // privacy epsilon is the configured target, not an accountant reading. Consumers must
+        // check this flag before treating any number below as a measurement.
+        simulated: true,
         accuracy: 0.92 + Math.random() * 0.06,
         loss: 0.02 + Math.random() * 0.05,
         epochsCompleted: epochs,
@@ -161,6 +165,7 @@ function scheduleSimulation(jobId, contract) {
           const saved = contract.trainingParams?.differentialPrivacy;
           const savedEpsilon = saved && typeof saved === 'object' ? Number(saved.epsilon) : NaN;
           return {
+            epsilonSource: 'configured-target',
             epsilon: Number.isFinite(savedEpsilon)
               ? savedEpsilon
               : saved
@@ -224,6 +229,13 @@ function scheduleSimulation(jobId, contract) {
 
 class TdcTrainingExecutionService {
   async startCloudTraining({ contract, userId, decision, governance, withGovernance }) {
+    // Reject a provider with no confidential runner before anything is written. A job row or a
+    // key-release job created first would be left behind for a run that cannot start.
+    if (!['Azure', 'GCP', 'OCI'].includes(decision.provider)) {
+      const err = new Error(`${decision.provider} CCR is not available. Training was not started.`);
+      err.statusCode = 501;
+      throw err;
+    }
     const account = await resolveTspCloudAccount(db, contract, decision.provider);
     if (!account) {
       const err = new Error(

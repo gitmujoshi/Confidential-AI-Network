@@ -28,6 +28,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     EPOCH_SLEEP_SECONDS=0.6
 
 COPY train.py /app/train.py
+COPY ml_metadata.py /app/ml_metadata.py
 COPY guest_key.py /app/guest_key.py
 COPY guest_entry.py /app/guest_entry.py
 COPY --from=inference infer.py /app/infer.py
