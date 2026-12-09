@@ -1,6 +1,6 @@
 # Post-quantum readiness
 
-This page is the cryptographic inventory for the running CAN API. It follows the 3 December 2026 statements from [RSA](https://www.rsa.com/news/statements/rsa-statement-on-the-transition-to-post-quantum-cryptography/) and [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), and the transition dates in [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) (October 2026).
+This page is the cryptographic inventory for the running CAN API. The explanation for a general reader and for an engineer is the note [Encryption, and why post-quantum cryptography changes the lock on the session](https://blog.dpi-apps.space/security/2026/12/09/encryption-and-post-quantum/). It follows the 3 December 2026 statements from [RSA](https://www.rsa.com/news/statements/rsa-statement-on-the-transition-to-post-quantum-cryptography/) and [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security), and the transition dates in [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) (October 2026).
 
 RSA and NIST both say to deploy ML-KEM (FIPS 203) and ML-DSA (FIPS 204) now, and to keep classical algorithms working while that move happens. NIST deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST guidance after 2035. A larger RSA or elliptic-curve key does not replace that move. The December 2026 lattice-research reports do not withdraw ML-KEM or ML-DSA.
 

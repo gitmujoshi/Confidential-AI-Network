@@ -69,6 +69,8 @@ permalink: /notes/
     That note is the design. The repository page for what runs is the key-management design, Part 1.
     The clean-room seal in that path is hybrid X25519 and ML-KEM-768.
     The inventory is <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/security/PQC_READINESS.md">PQC readiness</a>.
+    The explanation of why that change exists, written for a general reader and then for an engineer, is
+    <a href="{% post_url 2026-12-09-encryption-and-post-quantum %}">Encryption, and why post-quantum cryptography changes the lock on the session</a>.
   </p>
   <p>
     Shared control objectives across Azure, AWS, GCP, and OCI:
@@ -212,6 +214,10 @@ permalink: /notes/
     <h3>KMS, TEE &amp; provenance</h3>
     <p class="group-lede">Keys, clean-room decrypt gates, and tamper-evident audit when models misbehave.</p>
     <ol class="post-list ordered">
+      <li>
+        <a href="{% post_url 2026-12-09-encryption-and-post-quantum %}">Encryption, and why post-quantum cryptography changes the lock on the session</a>
+        <p class="meta">December 9, 2026 · Two-part paper · harvest-now, decrypt-later · ML-KEM and ML-DSA · what this repository runs</p>
+      </li>
       <li>
         <a href="{% post_url 2026-08-17-azure-confidential-computing-deep-dive %}">Azure confidential computing for CAN — threat model, Key Vault, SKR, e2e training</a>
         <p class="meta">August 17, 2026 · Attestation · Secure Key Release · dual-key escrow on Azure</p>
