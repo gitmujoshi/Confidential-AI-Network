@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About - Confidential AI Network</title>
-    <meta name="description" content="Learn about Confidential AI Network's mission to enable secure, auditable AI training on confidential data with privacy guarantees.">
+    <meta name="description" content="Confidential AI Network is a contract-gated control plane for training on data the model owner does not receive. Source, design notes, and a contact address.">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
@@ -15,100 +15,40 @@
 
     <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top can-site-nav">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="index.html">
-                <i class="fas fa-file-contract me-2"></i>Confidential AI Network
-            </a>
+            <a class="navbar-brand" href="index.html">Confidential AI Network</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item">
-                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link" href="features.html">Product</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="features.html">Features</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="solutions.html">Solutions</a>
+                        <a class="nav-link" href="solutions.html">Parties</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="technology.html">Technology</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="about.html">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://blog.dpi-apps.space/">Blogs</a>
-                    </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-tachometer-alt me-1"></i>Role-based Dashboards
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="dashboards/tdp-dashboard.html">
-                                <i class="fas fa-database me-2"></i>Training Data Provider
-                            </a></li>
-                            <li><a class="dropdown-item" href="dashboards/tdc-dashboard.html">
-                                <i class="fas fa-robot me-2"></i>Training Data Consumer
-                            </a></li>
-                            <li><a class="dropdown-item" href="dashboards/ccrp-dashboard.html">
-                                <i class="fas fa-shield-alt me-2"></i>Confidential Clean Room Provider
-                            </a></li>
-                            <li><a class="dropdown-item" href="dashboards/admin-dashboard.html">
-                                <i class="fas fa-user-shield me-2"></i>System Administrator
-                            </a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-book me-1"></i>Documentation
-                        </a>
-                        <ul class="dropdown-menu">
-                                                        <li><a class="dropdown-item" href="https://blog.dpi-apps.space/product-tour/">
-                                <i class="fas fa-images me-2"></i>Product tour
-                            </a></li>
-                            <li><a class="dropdown-item" href="docs/api-reference.html">
-                                <i class="fas fa-code me-2"></i>API Reference
-                            </a></li>
-                            <li><a class="dropdown-item" href="docs/architecture-guide.html">
-                                <i class="fas fa-sitemap me-2"></i>Architecture Guide
-                            </a></li>
-                            <li><a class="dropdown-item" href="docs/user-guide.html">
-                                <i class="fas fa-user me-2"></i>User Guide
-                            </a></li>
-                            <li><a class="dropdown-item" href="docs/security-guide.html">
-                                <i class="fas fa-shield-alt me-2"></i>Security Guide
-                            </a></li>
-                            <li><a class="dropdown-item" href="docs/compliance-guide.html">
-                                <i class="fas fa-certificate me-2"></i>Compliance Guide
-                            </a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-code me-1"></i>Development
-                        </a>
-                        <ul class="dropdown-menu">
-                                                        <li><a class="dropdown-item" href="dev/getting-started.html">
-                                <i class="fas fa-rocket me-2"></i>Quick start
-                            </a></li>
-                            <li><a class="dropdown-item" href="dev/depa-api.html">
-                                <i class="fas fa-code me-2"></i>DEPA /v1 API
-                            </a></li>
-                            <li><a class="dropdown-item" href="dev/training-runtime.html">
-                                <i class="fas fa-cogs me-2"></i>Training runtime
-                            </a></li>
-                            <li><a class="dropdown-item" href="dev/deployment-guide.html">
-                                <i class="fas fa-server me-2"></i>Deployment
-                            </a></li>
-                            <li><a class="dropdown-item" href="dev/testing.html">
-                                <i class="fas fa-vial me-2"></i>Testing
-                            </a></li>
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Docs</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="https://blog.dpi-apps.space/product-tour/">Product tour</a></li>
+                            <li><a class="dropdown-item" href="dev/getting-started.html">Quick start</a></li>
+                            <li><a class="dropdown-item" href="docs/security-guide.html">Security</a></li>
+                            <li><a class="dropdown-item" href="docs/architecture-guide.html">Architecture</a></li>
+                            <li><a class="dropdown-item" href="docs/api-reference.html">API</a></li>
+                            <li><a class="dropdown-item" href="dev/training-runtime.html">Training runtime</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-primary ms-2" href="mailto:hello@dpi-apps.space?subject=Interested%20in%20Confidential%20AI%20Network&amp;body=Please%20send%20me%20information%20about%20the%20app.%0A%0AName%3A%0AOrganization%3A%0A">Get info</a>
+                        <a class="nav-link active" href="about.html">Company</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://blog.dpi-apps.space/">Notes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary ms-lg-2" href="mailto:hello@dpi-apps.space?subject=Confidential%20AI%20Network">Contact</a>
                     </li>
                 </ul>
             </div>
@@ -117,15 +57,21 @@
 
     <section class="page-header bg-white">
         <div class="container">
-            <div class="col-lg-8 mx-auto">
-                <h1 class="display-5 fw-bold mb-3">About</h1>
-                <p class="lead">Confidential AI Network is a governed path for training on someone else’s data. It is inspired by iSPIRT’s <a href="https://depa.world" rel="noopener">DEPA</a>.</p>
+            <div class="col-lg-8">
+                <p class="hero-kicker mb-3">Company</p>
+                <h1 class="display-5 mb-3">A control plane for a job three parties have to agree on.</h1>
+                <p class="lead">Confidential AI Network records who published the data, who is allowed to train, which cluster runs the job, and what an auditor can check afterwards. It is inspired by iSPIRT’s <a href="https://depa.world" rel="noopener">DEPA</a>, the Data Empowerment and Protection Architecture.</p>
             </div>
         </div>
     </section>
     <section class="py-5 bg-light">
         <div class="container col-lg-8">
-            <p>The product records who agreed, where the job ran, and what an auditor can check later. It does not replace a regulator, a hospital’s legal review, or a cloud account of your own.</p>
+            <h2 class="h4">How to judge it</h2>
+            <p>Run the stack on a laptop, follow one contract through signing and training, and read the design notes. The <a href="https://blog.dpi-apps.space/product-tour/">product tour</a> shows the screens. The <a href="docs/security-guide.html">security guide</a> and the <a href="docs/architecture-guide.html">architecture guide</a> say what is implemented and what is still simulated.</p>
+            <h2 class="h4 mt-4">What we will not say</h2>
+            <p>The software does not certify a deployment. A framework name on a deployment card is configuration. A simulated attestation report is not a verified hardware quote. A privacy budget on one job is not a guarantee for every model. The auditor’s check stays in this database.</p>
+            <p>The product also does not replace a regulator, a hospital’s legal review, or a cloud account of your own. It submits a job to a cluster the clean-room provider already operates.</p>
+            <h2 class="h4 mt-4">Talk to us</h2>
             <p>Source is on <a href="https://github.com/gitmujoshi/Confidential-AI-Network">GitHub</a>. Questions and contributions go to <a href="mailto:hello@dpi-apps.space">hello@dpi-apps.space</a>.</p>
             <p class="mb-0"><a href="https://blog.dpi-apps.space/">Notes and essays</a> are published separately from this site.</p>
         </div>

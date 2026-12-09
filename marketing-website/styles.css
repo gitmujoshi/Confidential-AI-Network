@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,480;6..72,560&display=swap');
+
 /* Custom CSS for Confidential AI Network marketing website */
 
 /* ===== GLOBAL RESET & CONSISTENT STYLING ===== */
@@ -1053,5 +1055,160 @@ footer a:hover {
     .navbar-collapse .dropdown-item:hover {
         background-color: #e7eef6 !important;
         color: #164e82 !important;
+    }
+}
+
+/* Editorial layer. Warm paper, a serif for titles, hairline cards. */
+:root {
+    --ink: #17202a;
+    --muted: #5c6570;
+    --line: #e4e1da;
+    --paper: #f6f5f2;
+    --accent: #1d4e4a;
+}
+
+body {
+    font-family: Inter, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #fff;
+}
+
+h1, h2, h3, .section-header, .hero-heading, .display-5, .display-6 {
+    font-family: Newsreader, Georgia, serif;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.section-header {
+    font-size: 2.15rem;
+}
+
+.hero-heading {
+    font-size: 3.4rem !important;
+    line-height: 1.08;
+    font-weight: 480;
+}
+
+.hero-kicker {
+    font-family: Inter, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.hero-description, .section-subheader, .lead {
+    color: var(--muted) !important;
+    font-size: 1.12rem;
+    line-height: 1.65;
+}
+
+.bg-light {
+    background-color: var(--paper) !important;
+}
+
+.solution-card,
+.bg-white.p-4.rounded,
+.bg-light.p-4.rounded,
+.bg-white.p-4.rounded-lg {
+    border: 1px solid var(--line);
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+a {
+    color: var(--accent);
+}
+
+.btn {
+    border-radius: 2px;
+    letter-spacing: 0.01em;
+}
+
+.bg-primary {
+    background-color: var(--ink) !important;
+}
+
+.bg-primary .section-header,
+.bg-primary .section-subheader,
+.bg-primary p {
+    color: #e7ebef !important;
+}
+
+footer.bg-dark {
+    background-color: #141a21 !important;
+}
+
+footer .text-muted,
+footer a.text-muted {
+    color: #c5cbd1 !important;
+}
+
+footer a.text-muted:hover {
+    color: #fff !important;
+}
+
+.can-hero {
+    padding: 5.5rem 0 3.5rem;
+}
+
+.can-hero .hero-description {
+    max-width: 40rem;
+}
+
+.can-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+}
+
+.can-status {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.can-status div {
+    padding: 1.1rem 1rem 1.15rem;
+    border-right: 1px solid var(--line);
+}
+
+.can-status div:last-child {
+    border-right: 0;
+}
+
+.can-status span {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+}
+
+.can-status strong {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.can-note {
+    font-size: 0.92rem;
+    color: var(--muted);
+    max-width: 46rem;
+}
+
+@media (max-width: 768px) {
+    .hero-heading {
+        font-size: 2.3rem !important;
+    }
+    .can-status {
+        grid-template-columns: 1fr 1fr;
+    }
+    .can-status div {
+        border-bottom: 1px solid var(--line);
     }
 }
