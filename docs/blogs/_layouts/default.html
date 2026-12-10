@@ -5,67 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ page.description | default: site.description }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}" />
   {% seo %}
   {% feed_meta %}
 </head>
 <body>
   {% assign here = page.url | default: '/' %}
+  <div class="can-announce">
+    <a href="{{ '/security/2026/12/09/encryption-and-post-quantum/' | relative_url }}">
+      <span>New paper: <strong>Hybrid post-quantum key wrapping (X25519 + ML-KEM-768) &amp; ML-DSA-65 signatures</strong> →</span>
+    </a>
+  </div>
+
   <header class="can-site-nav">
     <div class="can-site-nav-inner">
-      <a class="can-brand" href="https://dpi-apps.space/">Confidential AI Network</a>
+      <a class="can-brand" href="https://dpi-apps.space/">
+        <span class="can-brand-mark">CN</span>
+        <span>Confidential AI Network</span>
+      </a>
       <input class="can-nav-toggle" type="checkbox" id="can-nav-toggle" />
       <label class="can-nav-burger" for="can-nav-toggle" aria-label="Open menu"><span></span></label>
       <ul class="can-nav-links">
-        <li><a href="https://dpi-apps.space/">Home</a></li>
-        <li><a href="https://dpi-apps.space/features.html">Features</a></li>
-        <li><a href="https://dpi-apps.space/solutions.html">Solutions</a></li>
+        <li><a href="https://dpi-apps.space/features.html">Product</a></li>
+        <li><a href="https://dpi-apps.space/solutions.html">Parties</a></li>
         <li><a href="https://dpi-apps.space/technology.html">Technology</a></li>
-        <li><a href="https://dpi-apps.space/about.html">About</a></li>
-        <li><a class="is-active" href="{{ '/' | relative_url }}">Blogs</a></li>
-        <li class="can-drop">
-          <details>
-            <summary>Role-based Dashboards</summary>
-            <div class="can-drop-menu">
-              <a href="https://dpi-apps.space/dashboards/tdp-dashboard.html">Training Data Provider</a>
-              <a href="https://dpi-apps.space/dashboards/tdc-dashboard.html">Training Data Consumer</a>
-              <a href="https://dpi-apps.space/dashboards/ccrp-dashboard.html">Confidential Clean Room Provider</a>
-              <a href="https://dpi-apps.space/dashboards/admin-dashboard.html">System Administrator</a>
-            </div>
-          </details>
-        </li>
-        <li class="can-drop">
-          <details>
-            <summary>Documentation</summary>
-            <div class="can-drop-menu">
-              <a href="https://blog.dpi-apps.space/product-tour/">Product tour</a>
-              <a href="https://dpi-apps.space/docs/api-reference.html">API Reference</a>
-              <a href="https://dpi-apps.space/docs/architecture-guide.html">Architecture Guide</a>
-              <a href="https://dpi-apps.space/docs/user-guide.html">User Guide</a>
-              <a href="https://dpi-apps.space/docs/security-guide.html">Security Guide</a>
-              <a href="https://dpi-apps.space/docs/compliance-guide.html">Compliance Guide</a>
-            </div>
-          </details>
-        </li>
-        <li class="can-drop">
-          <details>
-            <summary>Development</summary>
-            <div class="can-drop-menu">
-              <a href="https://dpi-apps.space/dev/getting-started.html">Quick start</a>
-              <a href="https://dpi-apps.space/dev/depa-api.html">DEPA /v1 API</a>
-              <a href="https://dpi-apps.space/dev/training-runtime.html">Training runtime</a>
-              <a href="https://dpi-apps.space/dev/deployment-guide.html">Deployment</a>
-              <a href="https://dpi-apps.space/dev/testing.html">Testing</a>
-            </div>
-          </details>
-        </li>
-        <li><a class="can-nav-cta" href="mailto:hello@dpi-apps.space?subject=Interested%20in%20Confidential%20AI%20Network&amp;body=Please%20send%20me%20information%20about%20the%20app.%0A%0AName%3A%0AOrganization%3A%0A">Get info</a></li>
+        <li><a href="https://dpi-apps.space/docs/quickstart.html">Docs</a></li>
+        <li><a href="https://dpi-apps.space/about.html">Company</a></li>
+        <li><a {% if here == '/' %}class="is-active"{% endif %} href="{{ '/' | relative_url }}">Home</a></li>
+        <li><a {% if here contains '/product-tour' %}class="is-active"{% endif %} href="{{ '/product-tour/' | relative_url }}">Tour</a></li>
+        <li><a {% if here contains '/notes' or page.layout == 'post' %}class="is-active"{% endif %} href="{{ '/notes/' | relative_url }}">Notes</a></li>
+        <li><a class="can-nav-gh" href="https://github.com/gitmujoshi/Confidential-AI-Network" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        <li><a class="can-nav-cta" href="https://dpi-apps.space/docs/quickstart.html">Quick start</a></li>
       </ul>
     </div>
   </header>
+
   <main class="wrap site-main">
     {{ content }}
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer-inner">
+      <div>
+        <strong>Confidential AI Network</strong> · Engineering notes &amp; architecture write-ups
+      </div>
+      <div class="site-footer-links">
+        <a href="https://dpi-apps.space/">Website</a>
+        <a href="{{ '/notes/' | relative_url }}">Notes</a>
+        <a href="{{ '/product-tour/' | relative_url }}">Product tour</a>
+        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+        <a href="https://github.com/gitmujoshi/Confidential-AI-Network" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="mailto:hello@dpi-apps.space">hello@dpi-apps.space</a>
+      </div>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -79,7 +76,16 @@
         });
         mermaid.initialize({
           startOnLoad: false,
-          theme: "neutral",
+          theme: "dark",
+          themeVariables: {
+            background: "#111113",
+            primaryColor: "#1b1824",
+            primaryTextColor: "#f4f4f2",
+            primaryBorderColor: "#caaaf2",
+            lineColor: "#71717a",
+            secondaryColor: "#161619",
+            tertiaryColor: "#111113"
+          },
           securityLevel: "strict",
           flowchart: { useMaxWidth: true, htmlLabels: false },
           sequence: { useMaxWidth: true }

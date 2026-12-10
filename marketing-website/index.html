@@ -3,370 +3,364 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confidential AI Network — Training on data the model owner does not receive</title>
-    <meta name="description" content="Confidential AI Network is a contract-gated control plane for training on someone else's data. Run it locally, call the API, and train on a cluster the provider already operates.">
+    <title>Confidential AI Network — Governed confidential ML training</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
     <link href="site-nav.css" rel="stylesheet">
 </head>
 <body>
-    <!-- Navigation -->
+    <div class="can-announce">
+        <a href="https://blog.dpi-apps.space/security/2026/12/09/encryption-and-post-quantum/">
+            <span>New paper: <strong>Hybrid post-quantum key wrapping (X25519 + ML-KEM-768) &amp; ML-DSA-65 signatures</strong> — read the technical breakdown →</span>
+        </a>
+    </div>
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top can-site-nav">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top can-site-nav">
         <div class="container">
-            <a class="navbar-brand" href="index.html">Confidential AI Network</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <a class="navbar-brand" href="index.html">
+                <span class="can-brand-mark">CN</span>
+                <span>Confidential AI Network</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item">
-                        <a class="nav-link" href="features.html">Product</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="solutions.html">Parties</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="technology.html">Technology</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Docs</a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="https://blog.dpi-apps.space/product-tour/">Product tour</a></li>
-                            <li><a class="dropdown-item" href="dev/getting-started.html">Quick start</a></li>
-                            <li><a class="dropdown-item" href="docs/security-guide.html">Security</a></li>
-                            <li><a class="dropdown-item" href="docs/architecture-guide.html">Architecture</a></li>
-                            <li><a class="dropdown-item" href="docs/api-reference.html">API</a></li>
-                            <li><a class="dropdown-item" href="dev/training-runtime.html">Training runtime</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="about.html">Company</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://blog.dpi-apps.space/">Notes</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary ms-lg-2" href="mailto:hello@dpi-apps.space?subject=Confidential%20AI%20Network">Contact</a>
-                    </li>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link active" href="features.html">Product</a></li>
+                    <li class="nav-item"><a class="nav-link" href="solutions.html">Parties</a></li>
+                    <li class="nav-item"><a class="nav-link" href="technology.html">Technology</a></li>
+                    <li class="nav-item"><a class="nav-link" href="docs/quickstart.html">Docs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">Company</a></li>
+                    <li class="nav-item"><a class="nav-link" href="https://blog.dpi-apps.space/">Blog</a></li>
+                    <li class="nav-item ms-lg-2"><a class="nav-link can-nav-gh" href="https://github.com/gitmujoshi/Confidential-AI-Network" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+                    <li class="nav-item ms-lg-2"><a class="btn btn-primary" href="docs/quickstart.html">Quick start</a></li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <section id="hero" class="can-hero">
-        <div class="container">
-            <div class="col-lg-9">
-                <p class="hero-kicker mb-3">Inspired by iSPIRT’s <a href="https://depa.world" rel="noopener">DEPA</a></p>
-                <h1 class="hero-heading">Training on data the model owner does not receive.</h1>
+    <main class="can-frame">
+        <!-- Hero Section -->
+        <section class="can-hero">
+            <div class="container px-md-5">
+                <p class="hero-kicker mb-3">
+                    Open-source control plane · MIT / Apache 2.0 · <a href="https://blog.dpi-apps.space/product-tour/">Product tour</a>
+                </p>
+                <h1 class="hero-heading">
+                    Train AI on confidential data<br>
+                    <span class="can-accent">the model owner never receives.</span>
+                </h1>
                 <p class="hero-description">
-                    A signed contract names the dataset, the purpose, the price, and the clean room. Training starts after the data provider and the clean-room provider have both signed, on a cluster that provider already operates. The dataset stays with its owner. The model key is not stored as raw bytes.
+                    Confidential AI Network is a multi-party control plane for Ricardian training contracts,
+                    policy checks, attested owner-held key release, and verifiable audit trails — running
+                    locally, on enterprise Linux, or on existing cloud clusters.
+                </p>
+                <p class="can-oss-note">
+                    <strong>100% open source and self-hostable.</strong> Run the full stack on Docker without an account,
+                    or attach your own AKS, GKE, OKE, or on-prem SEV-SNP Linux clean rooms.
                 </p>
                 <div class="can-actions">
-                    <a class="btn btn-primary" href="dev/getting-started.html">Run it locally</a>
-                    <a class="btn btn-outline-primary" href="https://blog.dpi-apps.space/product-tour/">Product tour</a>
-                    <a class="btn btn-outline-primary" href="https://github.com/gitmujoshi/Confidential-AI-Network">Source</a>
+                    <a href="docs/quickstart.html" class="btn btn-primary btn-lg">Run it locally</a>
+                    <a href="https://blog.dpi-apps.space/product-tour/" class="btn btn-outline-light btn-lg">Walk through the product tour →</a>
+                    <a href="https://github.com/gitmujoshi/Confidential-AI-Network" class="btn btn-outline-secondary btn-lg" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+                </div>
+
+                <!-- Boundary-style dark gradient architectural showcase panel -->
+                <div class="can-showcase">
+                    <div class="can-showcase-title">
+                        One signed contract from dataset registration to verifiable audit.
+                    </div>
+                    <div class="can-pipeline">
+                        <div class="can-stage">
+                            <div class="can-stage-head">
+                                <span class="can-stage-label">01 · Contract &amp; Policy</span>
+                                <span class="can-stage-step">Before compute</span>
+                            </div>
+                            <div class="can-pill-list">
+                                <div class="can-pill">
+                                    <span>Data &amp; model owners sign</span>
+                                    <code>TDP → TSP</code>
+                                </div>
+                                <div class="can-pill">
+                                    <span>Ricardian digest locked</span>
+                                    <code>SIGNED</code>
+                                </div>
+                                <div class="can-pill">
+                                    <span>OPA policy gate</span>
+                                    <code>ALLOW</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="can-stage">
+                            <div class="can-stage-head">
+                                <span class="can-stage-label">02 · Attest &amp; Key Release</span>
+                                <span class="can-stage-step">Owner-held</span>
+                            </div>
+                            <div class="can-pill-list">
+                                <div class="can-pill">
+                                    <span>SEV-SNP quote &amp; nonce</span>
+                                    <code>report_data</code>
+                                </div>
+                                <div class="can-pill">
+                                    <span>Hybrid PQC DEK wrap</span>
+                                    <code>hybrid1.</code>
+                                </div>
+                                <div class="can-pill">
+                                    <span>Zero raw key bytes stored</span>
+                                    <code>TDP + TSP KBS</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="can-stage">
+                            <div class="can-stage-head">
+                                <span class="can-stage-label">03 · Train &amp; Audit</span>
+                                <span class="can-stage-step">Verifiable output</span>
+                            </div>
+                            <div class="can-pill-list">
+                                <div class="can-pill">
+                                    <span>In-guest decrypt &amp; DP-SGD</span>
+                                    <code>Opacus ε cap</code>
+                                </div>
+                                <div class="can-pill">
+                                    <span>Signed run manifest</span>
+                                    <code>ML-DSA-65</code>
+                                </div>
+                                <div class="can-pill">
+                                    <span>Merkle &amp; SCITT receipts</span>
+                                    <code>Verified</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <div class="container">
-        <div class="can-status">
-            <div><span>Local</span><strong>Docker, native, MLX</strong></div>
-            <div><span>Azure</span><strong>Existing AKS cluster</strong></div>
-            <div><span>Google Cloud</span><strong>Existing GKE cluster</strong></div>
-            <div><span>Oracle Cloud</span><strong>Existing OKE cluster</strong></div>
-            <div><span>AWS</span><strong>Not available</strong></div>
-        </div>
-        <p class="can-note py-3 mb-0">Attestation stays simulated until a SEV-SNP guest report verifies. The session seal is hybrid X25519 and ML-KEM-768. A missing kubeconfig fails the job. AWS training returns HTTP 501 and does not create a job. Framework labels such as SOX, FedRAMP, and CCPA are deployment configuration, not a certification.</p>
-    </div>
+        <!-- Runtime status matrix -->
+        <section class="py-5">
+            <div class="container px-md-5">
+                <div class="mb-4">
+                    <span class="can-tag">Runtime truth</span>
+                    <h2 class="section-header">Where training runs today</h2>
+                    <p class="can-note mb-0">
+                        Every provider path is explicit about what executes, what requires a live cluster kubeconfig, and what fails closed.
+                    </p>
+                </div>
+                <div class="can-status">
+                    <div>
+                        <span>Local Docker / Native</span>
+                        <strong>Runs in CI &amp; dev</strong>
+                    </div>
+                    <div>
+                        <span>Enterprise Linux</span>
+                        <strong>On-prem design</strong>
+                    </div>
+                    <div>
+                        <span>Azure AKS</span>
+                        <strong>Existing cluster</strong>
+                    </div>
+                    <div>
+                        <span>GCP GKE</span>
+                        <strong>Existing cluster</strong>
+                    </div>
+                    <div>
+                        <span>OCI OKE</span>
+                        <strong>API path only</strong>
+                    </div>
+                    <div>
+                        <span>AWS</span>
+                        <strong>Returns HTTP 501</strong>
+                    </div>
+                </div>
+                <p class="can-note mt-3 mb-0">
+                    Azure and GCP submit to clusters you already provisioned and fail closed when kubeconfig is missing.
+                    Attestation stays labeled simulated until a verified SEV-SNP hardware report is presented.
+                    Read the <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Enterprise Linux On-Prem Architecture</a>
+                    for running with zero public-cloud dependencies.
+                </p>
+            </div>
+        </section>
 
-    <section id="platform" class="py-5 bg-light">
-        <div class="container">
-            <div class="row mb-5">
-                <div class="col-lg-8">
-                    <h2 class="section-header">Built for regulated collaboration</h2>
-                    <p class="section-subheader">Who you are, the contract you sign, and the deployment you are standing in.</p>
+        <!-- Side-by-side developer artifacts (Boundary code-comparison pattern) -->
+        <section class="py-5">
+            <div class="container px-md-5">
+                <div class="mb-4">
+                    <span class="can-tag">Cryptographic artifacts</span>
+                    <h2 class="section-header">Inspectable from contract to checkpoint</h2>
+                    <p class="can-note mb-0">
+                        Every run binds human-readable legal terms, hybrid post-quantum key envelopes, and exact differential-privacy accounting into verifiable JSON artifacts.
+                    </p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="can-code-card">
+                            <div class="can-code-head">
+                                <span>contract-and-envelope.json</span>
+                                <span class="meta">X25519 + ML-KEM-768</span>
+                            </div>
+<pre><code>{
+  <span class="tok-k">"contractStatus"</span>: <span class="tok-s">"SIGNED"</span>,
+  <span class="tok-k">"signingOrder"</span>: [<span class="tok-s">"TDP"</span>, <span class="tok-s">"TSP"</span>],
+  <span class="tok-k">"signatureSuite"</span>: <span class="tok-s">"Ed25519+ML-DSA-65"</span>,
+  <span class="tok-k">"keyRelease"</span>: {
+    <span class="tok-k">"scheme"</span>: <span class="tok-s">"hybrid1.X25519+ML-KEM-768"</span>,
+    <span class="tok-k">"ownerBrokers"</span>: [<span class="tok-s">"tdp-kbs"</span>, <span class="tok-s">"tsp-kbs"</span>],
+    <span class="tok-k">"rawKeyBytesPersisted"</span>: <span class="tok-n">false</span>,
+    <span class="tok-k">"attestationBinding"</span>: <span class="tok-s">"sha256(nonce || pubkey)"</span>
+  }
+}</code></pre>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="can-code-card">
+                            <div class="can-code-head">
+                                <span>run_manifest.json</span>
+                                <span class="meta">Schema v1 · Fail-closed DP</span>
+                            </div>
+<pre><code>{
+  <span class="tok-k">"schemaVersion"</span>: <span class="tok-n">1</span>,
+  <span class="tok-k">"guestDecrypt"</span>: <span class="tok-n">true</span>,
+  <span class="tok-k">"datasetFingerprint"</span>: <span class="tok-c">null</span>, <span class="tok-c">// withheld on guest decrypt</span>
+  <span class="tok-k">"dp"</span>: {
+    <span class="tok-k">"engine"</span>: <span class="tok-s">"opacus-head-dp-sgd"</span>,
+    <span class="tok-k">"epsilonTarget"</span>: <span class="tok-n">8.0</span>,
+    <span class="tok-k">"epsilonSpent"</span>: <span class="tok-n">7.42</span>,
+    <span class="tok-k">"budgetCapEnforced"</span>: <span class="tok-n">true</span>
+  },
+  <span class="tok-k">"evaluation"</span>: { <span class="tok-k">"wilson95"</span>: [<span class="tok-n">0.841</span>, <span class="tok-n">0.903</span>] }
+}</code></pre>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </section>
+
+        <!-- Four parties + Auditor -->
+        <section class="py-5">
+            <div class="container px-md-5">
+                <div class="mb-4">
+                    <span class="can-tag">Multi-party governance</span>
+                    <h2 class="section-header">Four parties and an auditor</h2>
+                    <p class="can-note mb-0">
+                        Each role signs in through Keycloak with scoped actions. No single party holds raw datasets, proprietary weights, and execution control at the same time.
+                    </p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="solution-card p-4 h-100">
+                            <h3 class="h6 mb-2">Data Provider (TDP)</h3>
+                            <p class="small mb-0">Registers encrypted datasets, signs the contract first, and serves its own key-broker endpoint for attested release.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="solution-card p-4 h-100">
+                            <h3 class="h6 mb-2">Model Owner (TSP)</h3>
+                            <p class="small mb-0">Publishes model definitions, countersigns contracts so status becomes <code>SIGNED</code>, and gates weight decryption via its broker.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="solution-card p-4 h-100">
+                            <h3 class="h6 mb-2">Data Consumer (TDC)</h3>
+                            <p class="small mb-0">Proposes training contracts, starts runs on permitted infrastructure, and retrieves trained outputs plus evaluation metrics.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="solution-card p-4 h-100">
+                            <h3 class="h6 mb-2">Clean Room &amp; Auditor</h3>
+                            <p class="small mb-0">CCRP operates confidential nodes. AppAdmin and Auditors inspect the Merkle log in Postgres and verify SCITT receipts when enabled.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Honest boundaries -->
+        <section class="py-5">
+            <div class="container px-md-5">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <span class="can-tag">Scope &amp; limits</span>
+                        <h2 class="section-header">Clear boundaries</h2>
+                        <p class="can-note mb-0">
+                            Designed for teams that audit cryptographic claims before deploying them into regulated infrastructure.
+                        </p>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card p-4">
+                            <ul class="list-unstyled mb-0 small d-flex flex-column gap-3">
+                                <li><strong class="text-white">Post-quantum status.</strong> Hybrid key wrapping (<code>X25519 + ML-KEM-768</code>) and hybrid signatures (<code>Ed25519 + ML-DSA-65</code>) are implemented and documented; the platform does not claim CNSA 2.0 compliance or IETF X-Wing standardization.</li>
+                                <li><strong class="text-white">Differential privacy scope.</strong> Opacus DP-SGD trains classification heads on text tasks with fail-closed budget enforcement before checkpoint release, rather than a platform-wide proof over arbitrary models.</li>
+                                <li><strong class="text-white">DEPA &amp; compliance labels.</strong> Architecture draws inspiration from DEPA and exposes a <code>/v1</code> facade. Compliance labels on deployment templates represent configuration presets, separate from third-party certification.</li>
+                                <li><strong class="text-white">Settlement &amp; receipts.</strong> SCITT transparency receipts are written when the service is enabled; TSP monetary payout rails are outside the control plane.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="py-5 bg-primary">
+            <div class="container px-md-5 text-center py-3">
+                <h2 class="section-header">Try it on your own machine in five minutes</h2>
+                <p class="section-subheader mx-auto mb-4" style="max-width: 38rem;">
+                    Clone the repository, start Keycloak, Postgres, OPA, and the local trainer with Docker, and walk through an end-to-end signed run.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a href="docs/quickstart.html" class="btn btn-primary btn-lg">Quick start guide</a>
+                    <a href="https://blog.dpi-apps.space/notes/" class="btn btn-outline-light btn-lg">Read engineering notes</a>
+                    <a href="mailto:hello@dpi-apps.space" class="btn btn-outline-secondary btn-lg">hello@dpi-apps.space</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-dark py-5">
+        <div class="container px-md-5">
             <div class="row g-4">
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">DEPA identity</h5>
-                        <p class="text-muted mb-0">Each party, contract, and dataset gets an id shaped like <code>PREFIX-TDP-uuid</code>. The prefix is the deployment. That id is how the API tells a data provider, a model owner, and a clean-room provider apart.</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Contracts and a ledger</h5>
-                        <p class="text-muted mb-0">A Ricardian contract is the legal text and the machine record. When the SCITT ledger is enabled, the approval is written there so a later check sees the same event.</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Three parties, one contract</h5>
-                        <p class="text-muted mb-0">The data provider publishes the dataset. The model owner trains. The clean-room provider runs the job. Role checks decide who may sign, start training, or audit.</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">A named deployment</h5>
-                        <p class="text-muted mb-0">Each install sets its region, country, jurisdiction, and the frameworks it is configured for. The app shows that card on the homepage. The list is configuration, not a certification.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="row g-4 mt-2">
-                <div class="col-lg-6">
-                    <h3 class="h5 fw-bold">What you get from one signed contract</h3>
-                    <ul class="list-unstyled text-muted mb-0">
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>A party id that stays with the person across contracts</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Price, purpose, duration, and a privacy budget on the same record</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Training that waits until the data provider and the clean room have signed</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>A model key the API does not store as raw bytes</li>
-                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>A provenance leaf an auditor can check against the sealed root</li>
-                        <li class="mb-0"><i class="fas fa-check text-success me-2"></i>A ledger entry for the approval when SCITT is turned on</li>
-                    </ul>
-                </div>
-                <div class="col-lg-6">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h3 class="h5 fw-bold">How an id is formed</h3>
-                        <p class="text-muted">The running app reads this from its own configuration and shows it on the homepage.</p>
-                        <p class="mb-2"><code>PREFIX-ENTITY-UUID</code></p>
-                        <p class="text-muted mb-2">Entity is <code>TDC</code>, <code>TDP</code>, <code>TSP</code>, <code>CONTRACT</code>, or <code>DATASET</code>. A default install uses the prefix <code>US-EAST</code>, so a data provider looks like <code>US-EAST-TDP-…</code>.</p>
-                        <p class="text-muted mb-0">That same card lists region, country, jurisdiction, and frameworks such as SOX, FedRAMP, and CCPA. Change the deployment settings and the card changes with them.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="what" class="py-5 bg-white">
-        <div class="container">
-            <div class="row mb-5">
-                <div class="col-lg-8">
-                    <h2 class="section-header">What you are building with</h2>
-                    <p class="section-subheader">A React portal, an Express API, and a DEPA gateway share one Postgres database. Keycloak signs people in on a laptop, and that same local stack can run on one Azure VM. The AKS deploy uses Entra unless Keycloak is selected, in which case both databases sit on Azure Database for PostgreSQL.</p>
-                </div>
-            </div>
-            <div class="row g-4">
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-light p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Data provider</h5>
-                        <p class="text-muted mb-0">Publishes a dataset with a price and signs only the uses they accept. Their dashboard sums that contract value as revenue. The dataset stays with them. Consent and the privacy budget are the compliance record for that use.</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-light p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Model owner</h5>
-                        <p class="text-muted mb-0">Pays the contract price to train on data they do not receive. Their model key is not stored as raw bytes. The finished job keeps metrics, the artifact, and a provenance leaf on that contract, so they can show which dataset and clean room produced the model.</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-light p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Clean-room provider</h5>
-                        <p class="text-muted mb-0">Signs the contract that names their cluster and the price, and runs the job on capacity they already operate. The kubeconfig stays on their Cloud Provider card. The dataset and the model key are not written onto the contract.</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class="solution-card bg-light p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Auditor</h5>
-                        <p class="text-muted mb-0">Opens the sealed Merkle tree for a contract and checks a leaf against that root. The check lives in this database. It is not a filing with an outside records office.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="how" class="py-5 bg-light">
-        <div class="container">
-            <div class="row mb-5">
-                <div class="col-lg-8">
-                    <h2 class="section-header">How a job runs</h2>
-                    <p class="section-subheader">One contract, then one training run on a clean room the provider already operates.</p>
-                </div>
-            </div>
-            <div class="row g-4">
                 <div class="col-lg-4">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">1. Agree</h5>
-                        <p class="text-muted mb-0">The contract is the legal text, the price, and the machine record: dataset, model, purpose, duration, differential-privacy budget when one is set, and the clean room that will run the job.</p>
-                    </div>
+                    <h5 class="mb-3">Confidential AI Network</h5>
+                    <p class="small mb-2">Open-source control plane for multi-party governed confidential AI training.</p>
+                    <p class="small mb-0"><a href="mailto:hello@dpi-apps.space" class="text-muted">hello@dpi-apps.space</a></p>
                 </div>
-                <div class="col-lg-4">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">2. Sign</h5>
-                        <p class="text-muted mb-0">The data provider signs first. That approves the dataset, the price, and the purpose. The clean-room provider signs next and agrees to run the job. Training stays blocked until both have signed.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">3. Train</h5>
-                        <p class="text-muted mb-0">Local jobs run Docker, native PyTorch, or MLX on a Mac. Cloud jobs submit to the named AKS, GKE, or OKE cluster. The metrics, the model artifact, and the provenance report stay on that contract.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="limits" class="py-5 bg-white">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <h2 class="section-header">What this product does not do</h2>
-                    <p class="can-note">A mature deployment is specific about its boundary. These are the limits of the software as it runs today.</p>
-                    <ul class="text-muted mt-3">
-                        <li class="mb-2">It does not create a cloud account or a cluster. Azure, Google Cloud, and Oracle jobs submit to a cluster the provider already named.</li>
-                        <li class="mb-2">It does not present a simulated attestation report as a verified SEV-SNP quote.</li>
-                        <li class="mb-2">A differential-privacy setting is a budget on that job. It is not a proof that every model on the platform is private.</li>
-                        <li class="mb-2">The auditor’s Merkle check is in this database. It is not a filing with an external records office.</li>
-                        <li class="mb-0">The signed price is the commercial term the parties agreed. Settlement of that price happens outside this software.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="record" class="py-5 bg-white">
-        <div class="container">
-            <div class="row mb-5">
-                <div class="col-lg-8">
-                    <h2 class="section-header">What the record shows</h2>
-                    <p class="section-subheader">The same contract is the place to check signatures, training, and audit.</p>
-                </div>
-            </div>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <h5 class="fw-bold">Signatures</h5>
-                    <p class="text-muted">Who signed, the contract hash, and the status machine are on the contract. Training checks that status before it starts.</p>
-                </div>
-                <div class="col-md-4">
-                    <h5 class="fw-bold">Keys</h5>
-                    <p class="text-muted">Dataset and model key release records the time. The API rejects raw key bytes. Azure attested release returns an encrypted blob and does not decrypt it in the API process.</p>
-                </div>
-                <div class="col-md-4">
-                    <h5 class="fw-bold">Provenance</h5>
-                    <p class="text-muted">The model owner can point at this contract for the job, the artifact, and a Merkle leaf. An auditor checks that leaf against the sealed root. The check lives in this system.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="developers" class="py-5 bg-light">
-        <div class="container">
-            <div class="row mb-5">
-                <div class="col-lg-8">
-                    <h2 class="section-header">Start from the code</h2>
-                    <p class="section-subheader">The repository is the product. Clone it, run the stack, and follow one contract through training.</p>
-                </div>
-            </div>
-            <div class="row g-4">
-                <div class="col-lg-4">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Run the stack</h5>
-                        <p class="text-muted">Copy <code>config.env</code> and <code>secrets.env</code>, then <code>./start-system.sh</code>. The API health check is <code>http://localhost:5001/health</code>. The portal is on port 3000.</p>
-                        <a href="dev/getting-started.html">Quick start</a>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Call the API</h5>
-                        <p class="text-muted">The portal uses <code>/api</code> on port 5001. DEPA clients use <code>/v1</code> on port 8000. The gateway translates those calls. It does not run a second product.</p>
-                        <a href="dev/depa-api.html">DEPA /v1</a>
-                        <span class="text-muted"> · </span>
-                        <a href="docs/api-reference.html">API reference</a>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="solution-card bg-white p-4 rounded-lg h-100">
-                        <h5 class="fw-bold">Contribute</h5>
-                        <p class="text-muted">Training runners, the Key Vault client, the DEPA gateway, and the auditor proof path are in the repo. Open a change on GitHub, or write to hello@dpi-apps.space and say what you want to take.</p>
-                        <a href="https://github.com/gitmujoshi/Confidential-AI-Network">GitHub</a>
-                        <span class="text-muted"> · </span>
-                        <a href="mailto:hello@dpi-apps.space?subject=I%20want%20to%20contribute%20to%20Confidential%20AI%20Network&amp;body=I%20would%20like%20to%20help%20build%20Confidential%20AI%20Network.%0A%0AName%3A%0AHow%20I%20can%20help%3A%0A">Email</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section id="cta" class="py-5 bg-primary text-white">
-        <div class="container">
-            <h2 class="section-header">Run one contract, then read how it is built.</h2>
-            <p class="section-subheader">The quick start is the shortest path. The product tour shows the screens. Questions go to hello@dpi-apps.space.</p>
-            <div class="cta-buttons">
-                <a class="btn btn-light btn-lg me-3" href="dev/getting-started.html">Quick start</a>
-                <a class="btn btn-outline-light btn-lg me-3" href="https://github.com/gitmujoshi/Confidential-AI-Network">GitHub</a>
-                <a class="btn btn-outline-light btn-lg" href="mailto:hello@dpi-apps.space?subject=Interested%20in%20Confidential%20AI%20Network&amp;body=Please%20send%20me%20information%20about%20the%20app.%0A%0AName%3A%0AOrganization%3A%0A">Get info</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-dark text-white py-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-4 mb-4">
-                    <h5 class="fw-bold mb-3">Confidential AI Network</h5>
-                    <p class="text-muted">Governed training on someone else’s data, on a clean room the provider already runs.</p>
-                </div>
-                <div class="col-lg-2 mb-4">
-                    <h6 class="fw-bold mb-3">Product</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="mailto:hello@dpi-apps.space?subject=Interested%20in%20Confidential%20AI%20Network" class="text-muted text-decoration-none">Get info</a></li>
-                        <li><a href="mailto:hello@dpi-apps.space?subject=I%20want%20to%20contribute%20to%20Confidential%20AI%20Network" class="text-muted text-decoration-none">Contribute</a></li>
-                        <li><a href="https://blog.dpi-apps.space/" class="text-muted text-decoration-none">Blogs</a></li>
-                        <li><a href="features.html" class="text-muted text-decoration-none">Features</a></li>
-                        <li><a href="solutions.html" class="text-muted text-decoration-none">Solutions</a></li>
+                <div class="col-6 col-lg-2">
+                    <h6 class="mb-3">Product</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="features.html" class="text-muted text-decoration-none">Overview</a></li>
+                        <li><a href="solutions.html" class="text-muted text-decoration-none">Parties</a></li>
                         <li><a href="technology.html" class="text-muted text-decoration-none">Technology</a></li>
-                        <li><a href="docs/api-reference.html" class="text-muted text-decoration-none">API</a></li>
+                        <li><a href="https://blog.dpi-apps.space/product-tour/" class="text-muted text-decoration-none">Product tour</a></li>
                     </ul>
                 </div>
-                <div class="col-lg-2 mb-4">
-                    <h6 class="fw-bold mb-3">Company</h6>
-                    <ul class="list-unstyled">
+                <div class="col-6 col-lg-3">
+                    <h6 class="mb-3">Documentation</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="docs/quickstart.html" class="text-muted text-decoration-none">Quick start</a></li>
+                        <li><a href="docs/security-guide.html" class="text-muted text-decoration-none">Security guide</a></li>
+                        <li><a href="https://blog.dpi-apps.space/notes/" class="text-muted text-decoration-none">Engineering notes</a></li>
+                        <li><a href="https://blog.dpi-apps.space/security/2026/12/09/encryption-and-post-quantum/" class="text-muted text-decoration-none">PQC &amp; encryption paper</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6 class="mb-3">Community</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
                         <li><a href="about.html" class="text-muted text-decoration-none">About</a></li>
-                        <li><a href="mailto:hello@dpi-apps.space" class="text-muted text-decoration-none">Contact</a></li>
-                        <li><a href="docs/security-guide.html" class="text-muted text-decoration-none">Security</a></li>
-                        <li><a href="docs/compliance-guide.html" class="text-muted text-decoration-none">Compliance</a></li>
-                    </ul>
-                </div>
-                <div class="col-lg-2 mb-4">
-                    <h6 class="fw-bold mb-3">Developers</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="dev/getting-started.html" class="text-muted text-decoration-none">Quick start</a></li>
-                        <li><a href="dev/depa-api.html" class="text-muted text-decoration-none">DEPA /v1 API</a></li>
-                        <li><a href="dev/training-runtime.html" class="text-muted text-decoration-none">Training runtime</a></li>
-                        <li><a href="docs/api-reference.html" class="text-muted text-decoration-none">API Reference</a></li>
-                    </ul>
-                </div>
-                <div class="col-lg-2 mb-4">
-                    <h6 class="fw-bold mb-3">Support</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="docs/user-guide.html" class="text-muted text-decoration-none">User Guide</a></li>
-                        <li><a href="docs/architecture-guide.html" class="text-muted text-decoration-none">Architecture</a></li>
-                        <li><a href="docs/security-guide.html" class="text-muted text-decoration-none">Security</a></li>
-                        <li><a href="docs/compliance-guide.html" class="text-muted text-decoration-none">Compliance</a></li>
+                        <li><a href="https://github.com/gitmujoshi/Confidential-AI-Network" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-none">GitHub repository ↗</a></li>
+                        <li><a href="https://github.com/gitmujoshi/Confidential-AI-Network/issues" target="_blank" rel="noopener noreferrer" class="text-muted text-decoration-none">Issues &amp; roadmap ↗</a></li>
                     </ul>
                 </div>
             </div>
             <hr class="my-4">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <p class="text-muted mb-0">&copy; 2026 Confidential AI Network. All rights reserved.</p>
-                </div>
-                <div class="col-md-6 text-md-end">
-                    <a href="mailto:hello@dpi-apps.space" class="text-muted text-decoration-none">hello@dpi-apps.space</a>
-                </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center small text-muted">
+                <span>Confidential AI Network · Open source under MIT / Apache 2.0</span>
+                <span>dpi-apps.space · blog.dpi-apps.space</span>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Custom JS -->
-    <script src="script.js"></script>
 </body>
-</html> 
+</html>

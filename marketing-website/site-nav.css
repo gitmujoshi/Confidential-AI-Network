@@ -1,15 +1,71 @@
-/* Shared homepage menu. Loaded last so older page styles cannot restyle it. */
+/* Shared dark navbar styled after Boundary (boundaryml.com). Loaded last so older page styles cannot override it. */
+
+.can-announce {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1040;
+  height: 36px;
+  background: #caaaf2;
+  color: #0f0f0f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  font-family: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.can-announce a {
+  color: #0f0f0f !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.can-announce a strong,
+.can-announce strong {
+  color: #0f0f0f !important;
+  font-weight: 700;
+}
+
+.can-announce a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .can-site-nav {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e3e8ef !important;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
-  min-height: 70px;
+  background: rgba(10, 10, 10, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #262626 !important;
+  box-shadow: none !important;
+  min-height: 62px;
   height: auto !important;
   position: fixed !important;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1030 !important;
+  font-family: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+body:has(.can-announce) .can-site-nav {
+  top: 36px;
+}
+
+.can-site-nav > .container {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  max-width: 1160px;
 }
 
 .can-site-nav .fas,
@@ -18,95 +74,153 @@
 }
 
 .can-site-nav .navbar-brand {
-  font-family: "Newsreader", Georgia, serif;
-  font-weight: 560;
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
+  font-family: "Lexend", "Geist", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+  color: #f4f4f2 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.can-site-nav .navbar-brand:hover {
+  color: #ffffff !important;
+}
+
+.can-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #caaaf2;
+  color: #0a0a0a;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 .can-site-nav .navbar-nav .nav-link {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  font-weight: 450;
+  color: #a1a1aa !important;
+  padding: 0.4rem 0.65rem !important;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.can-site-nav .navbar-nav .nav-link:hover,
+.can-site-nav .navbar-nav .nav-link:focus {
+  color: #f4f4f2 !important;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.can-site-nav .navbar-nav .nav-link.active {
+  color: #caaaf2 !important;
   font-weight: 500;
 }
 
-.can-site-nav .navbar-brand,
-.can-site-nav .navbar-nav .nav-link,
-.can-site-nav .navbar-nav .nav-link:hover,
-.can-site-nav .navbar-nav .nav-link:focus,
-.can-site-nav .navbar-nav .nav-link.active {
-  color: #122033 !important;
+.can-site-nav .navbar-toggler {
+  border: 1px solid #262626 !important;
+  border-radius: 7px;
+  padding: 0.35rem 0.55rem;
 }
 
-.can-site-nav .navbar-nav .nav-link.active {
-  color: #164e82 !important;
-  font-weight: 650;
+.can-site-nav .navbar-toggler:focus {
+  box-shadow: 0 0 0 2px rgba(202, 170, 242, 0.35);
+}
+
+.can-site-nav .navbar-toggler-icon {
+  filter: invert(1) brightness(1.4);
 }
 
 .can-site-nav .dropdown-menu {
-  border: 1px solid #e3e8ef;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+  background: #111113 !important;
+  border: 1px solid #262626 !important;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  padding: 0.35rem;
+  margin-top: 0.4rem;
 }
 
-.can-site-nav .dropdown-item,
-.can-site-nav .dropdown-item:hover,
-.can-site-nav .dropdown-item:focus {
-  color: #122033 !important;
+.can-site-nav .dropdown-item {
+  color: #d4d4d8 !important;
+  font-size: 0.875rem;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
 }
 
 .can-site-nav .dropdown-item:hover,
 .can-site-nav .dropdown-item:focus,
 .can-site-nav .dropdown-item.active {
-  background: #eef1f5;
-  color: #164e82 !important;
-}
-
-.can-site-nav > .container {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  max-width: 1320px;
+  background: #1c1c20 !important;
+  color: #caaaf2 !important;
 }
 
 .can-site-nav .btn-primary {
-  background: #17202a !important;
-  border-color: #17202a !important;
-  color: #ffffff !important;
-  border-radius: 2px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  padding: 0.4rem 0.85rem;
+  background: #caaaf2 !important;
+  border-color: #caaaf2 !important;
+  color: #0f0f0f !important;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.42rem 0.9rem;
 }
 
 .can-site-nav .btn-primary:hover {
-  background: #0e2c4b !important;
-  border-color: #0e2c4b !important;
+  background: #d8bff7 !important;
+  border-color: #d8bff7 !important;
+  color: #0a0a0a !important;
+}
+
+.can-nav-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #d4d4d8 !important;
+  font-size: 0.85rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.can-nav-gh:hover {
+  color: #ffffff !important;
 }
 
 body:has(.can-site-nav) {
-  padding-top: 76px;
+  padding-top: 62px;
+}
+
+body:has(.can-announce) {
+  padding-top: 98px;
 }
 
 @media (max-width: 991.98px) {
   .can-site-nav .navbar-collapse {
-    background: #ffffff !important;
-    border: 1px solid #e3e8ef !important;
-    border-radius: 12px;
-    margin-top: 0.5rem;
-    padding: 0.5rem 0.35rem 0.75rem;
-    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08) !important;
+    background: #111113 !important;
+    border: 1px solid #262626 !important;
+    border-radius: 10px;
+    margin-top: 0.55rem;
+    padding: 0.6rem 0.5rem 0.8rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important;
   }
 
   .can-site-nav .navbar-nav .nav-link,
-  .can-site-nav .dropdown-item,
-  .can-site-nav .dropdown-item:hover,
-  .can-site-nav .dropdown-item:focus {
-    color: #122033 !important;
+  .can-site-nav .dropdown-item {
+    color: #e4e4e7 !important;
   }
 
   .can-site-nav .dropdown-menu {
-    background: #f7f9fc !important;
-    border: none;
+    background: #18181b !important;
+    border: none !important;
     box-shadow: none;
+  }
+
+  .can-site-nav .btn-primary {
+    margin-top: 0.5rem;
+    margin-left: 0 !important;
+    width: 100%;
   }
 }

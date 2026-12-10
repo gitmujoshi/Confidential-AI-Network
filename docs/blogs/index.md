@@ -19,6 +19,7 @@ permalink: /
     <a class="cta cta-secondary" href="{{ '/product-tour/' | relative_url }}">Product tour</a>
     <a class="cta cta-secondary" href="{{ '/notes/' | relative_url }}">Research notes</a>
   </p>
+  <a class="rss-link" href="{{ '/feed.xml' | relative_url }}">Subscribe with RSS ↗</a>
 </section>
 
 <section class="home-section">

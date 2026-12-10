@@ -15,11 +15,12 @@ permalink: /notes/
     train only in policy-bound environments, and retain provenance for verification.
   </p>
   <p class="cta-row">
-    <a class="cta" href="{% post_url 2026-08-14-governed-ai-enterprise-ciso-overview %}">Executive overview (CISO)</a>
+    <a class="cta" href="{% post_url 2026-12-09-encryption-and-post-quantum %}">Read PQC &amp; encryption paper</a>
+    <a class="cta cta-secondary" href="{% post_url 2026-08-14-governed-ai-enterprise-ciso-overview %}">Executive overview (CISO)</a>
     <a class="cta cta-secondary" href="{% post_url 2026-08-16-ricardian-contracts-in-can %}">Ricardian contracts</a>
-    <a class="cta cta-secondary" href="{% post_url 2026-08-14-can-contract-to-prediction %}">CAN: contract to prediction</a>
     <a class="cta cta-secondary" href="{{ '/product-tour/' | relative_url }}">Product tour</a>
   </p>
+  <a class="rss-link" href="{{ '/feed.xml' | relative_url }}">Subscribe with RSS ↗</a>
 </section>
 
 <section class="home-section">
