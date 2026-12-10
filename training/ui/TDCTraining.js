@@ -34,6 +34,7 @@ import { useUser } from '../../frontend/src/contexts/UserContext';
 import apiService, { api } from '../../frontend/src/services/api';
 import toast from 'react-hot-toast';
 import PrivacyMetricsPanel from '../../frontend/src/components/PrivacyMetricsPanel';
+import EvaluationPanel from '../../frontend/src/components/EvaluationPanel';
 
 const TERMINAL = new Set(['COMPLETED', 'FAILED', 'CANCELLED']);
 
@@ -579,6 +580,8 @@ export default function TDCTraining() {
                     simulation={liveJob.simulation}
                     status={liveJob.status}
                   />
+
+                  <EvaluationPanel results={liveJob.results} simulation={liveJob.simulation} />
 
                   {(TERMINAL.has(liveJob.status) || liveJob.results) && (
                     <Box sx={{ mb: 2 }}>

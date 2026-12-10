@@ -331,10 +331,12 @@ test.describe('Contract signing → training (TDC/TDP/CCRP)', () => {
       duration: 30,
       termsAndConditions: `E2E signing→training ${Date.now()}`,
       contractType: 'AI_TRAINING',
-      privacyRequirements: { maxPrivacyLoss: 0.25, minAccuracy: 0.85, differentialPrivacy: true },
+      privacyRequirements: { maxPrivacyLoss: 0.25, minAccuracy: 0.85, differentialPrivacy: false },
       trainingParams: {
         ...LOCAL_GPU_PARAMS,
-        privacyTechnique: 'Differential Privacy',
+        // These runs train on a staged CSV. DP-SGD is implemented for the text task only, and the
+        // trainer fails a DP request on any other path, so the fixture asks for none.
+        privacyTechnique: 'none',
         framework: 'PyTorch',
         architecture: 'mnist-cnn',
         maxEpochs: 5,

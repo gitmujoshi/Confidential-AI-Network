@@ -105,7 +105,7 @@ What the evaluation does **not** provide: a baseline comparison, per-class or pe
 
 The manifest sets `bitwiseReproducible: false` on every run. Equal seed and image fix the split and the initial weights. They do not fix floating-point reduction order across thread counts, a floating dataset revision, or DP noise.
 
-Environment pinning today: the Dockerfile pins `torch`, `torchvision`, `scikit-learn`, `transformers`, `datasets`, `accelerate`, `opacus`, and `cryptography` with `==`. `numpy` is a range (`>=1.26.4,<2`), the base image is the tag `python:3.11-slim` without a digest, and the install has no hash lock. See open items O2 and O3.
+Environment pinning today: the Dockerfile pins `torch`, `torchvision`, `scikit-learn`, `transformers`, `datasets`, `accelerate`, `opacus`, and `cryptography` with `==`. `numpy` is a range (`>=1.26.4,<2`), `pyarrow` is the only pinned transitive dependency, the base image is the tag `python:3.11-slim` without a digest, and the install has no hash lock. See open items O2 and O3.
 
 ## 5. Data identity and confidentiality
 
@@ -243,7 +243,7 @@ Severity reflects the effect on a reader who relies on the reported result.
 | F1 | High | `torch.manual_seed(42)` ran before DP training, so the noise was a fixed, publicly known sequence | Fixed: `torch.seed()` reseeds from OS entropy before Opacus draws noise |
 | F2 | High | A failed noise calibration silently fell back to σ = 1.0 | Fixed: `DP_TARGET_UNACHIEVABLE` |
 | F3 | High | A failed accountant read reported the target as the spent ε | Fixed: `DP_ACCOUNTANT_FAILED`; ε comes only from the accountant |
-| F4 | High | DP requested on tabular, vision, or staged data was ignored and the job completed with no privacy metrics | Fixed: `DP_UNSUPPORTED_PATH`, matching `train_mlx.py` |
+| F4 | High | DP requested on tabular, vision, or staged data was ignored and the job completed with no privacy metrics | Fixed: `DP_UNSUPPORTED_PATH`, matching `train_mlx.py`. Two end-to-end fixtures (`can-contract-to-training`, `contract-signing-to-training`) had asked for DP on a staged CSV and never received it. They now request none |
 | F5 | High | The fast text profile trained on the first 256 AG News rows: two of four classes (78 and 178 rows). The 2000-row profile was skewed 338 to 777 | Fixed: seeded shuffle before the subset. Measured after: 67, 61, 67, 61 |
 | F6 | Medium | `budgetCap` was checked against the requested ε only, never against the spent ε | Fixed: `DP_SPENT_EXCEEDS_CAP` before `model.bin` is written |
 | F7 | Medium | Invalid ε, δ, or clip values were coerced to defaults, so a typo trained at ε = 1.0 | Fixed: `DP_CONFIG_INVALID` |
@@ -260,7 +260,7 @@ Open items, each with a proposed design.
 |---|---|---|
 | O1 | No ε composition across training jobs on the same data | On `COMPLETED`, charge `epsilonSpent` and δ to the contract's `PrivacyBudget` (basic composition, then an RDP-composed ledger), and refuse to start when the remaining budget is below the target |
 | O2 | `torch==2.2.2` predates the fix for CVE-2025-32434 (`torch.load` code execution even with `weights_only=True`, fixed in torch 2.6). The trainer loads Hugging Face weights, and the model name comes from the contract or the catalog | Upgrade torch with a compatibility pass over transformers and Opacus, prefer `safetensors` weights, and restrict model names to an allow-list until then |
-| O3 | Base image and `numpy` are not pinned by digest or hash | Pin `python` by digest, generate a hash-locked requirements file, pass `TRAINER_IMAGE_DIGEST` from the build |
+| O3 | Transitive dependencies, the base image, and `numpy` are not pinned by version, digest, or hash. This broke a rebuild on 8 December 2026: an unpinned install resolved `pyarrow` 26.0.1, which needs NumPy 2, and `datasets` failed on the pinned NumPy 1.26. `pyarrow==24.0.0` is now pinned | Generate a hash-locked requirements file from a known-good image (`pip freeze`), pin `python` by digest, and pass `TRAINER_IMAGE_DIGEST` from the build |
 | O4 | `secure_mode=False` | Evaluate a CSPRNG-backed sampler, and report `secureMode` in the manifest (already done) |
 | O5 | `model.bin` is `pickle` for scikit-learn models and `torch.save` for the rest, and `infer.py` loads both | Verify `modelSha256` before load, then move to `skops` or ONNX for tabular and `safetensors` for torch |
 | O6 | No slice metrics, baseline, or calibration | Add a majority-class baseline and per-class accuracy to `evaluation` |

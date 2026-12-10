@@ -117,6 +117,7 @@ function buildNlpDpContractPayload({ aiModelIds, ccrpUserId }) {
         enabled: true,
         epsilon: 0.5,
         delta: 1e-5,
+        budgetCap: 1,
         maxGradNorm: 1.0,
         mechanism: 'dp-sgd',
       },
@@ -384,6 +385,37 @@ function assertPrivacyMetrics(metrics) {
   if (!Number.isFinite(delta) || delta <= 0) {
     throw new Error(`Expected positive delta, got ${metrics.delta}`);
   }
+  if (metrics.epsilonSource !== 'opacus-rdp-accountant') {
+    throw new Error(`Expected epsilon from the Opacus accountant, got ${metrics.epsilonSource}`);
+  }
+  if (metrics.withinCap !== true || metrics.withinTarget !== true) {
+    throw new Error(
+      `Expected spent epsilon within target and cap, got ${JSON.stringify({
+        withinTarget: metrics.withinTarget,
+        withinCap: metrics.withinCap,
+      })}`
+    );
+  }
+  if (metrics.scope !== 'classifier-head-only') {
+    throw new Error(`Expected scope classifier-head-only, got ${metrics.scope}`);
+  }
+}
+
+/** Accuracy with sample size and Wilson interval, and a manifest bound to the artifact. */
+function assertEvaluation(results) {
+  const ev = results?.evaluation;
+  if (!ev || typeof ev !== 'object') throw new Error('Expected results.evaluation on a completed job');
+  if (!(Number.isInteger(ev.n) && ev.n > 0)) throw new Error(`Expected evaluation.n > 0, got ${ev.n}`);
+  const { lower, upper, method } = ev.ci95 || {};
+  if (method !== 'wilson') throw new Error(`Expected a Wilson interval, got ${method}`);
+  if (!(lower <= ev.value && ev.value <= upper)) {
+    throw new Error(`Expected value inside the 95% interval, got ${lower} <= ${ev.value} <= ${upper}`);
+  }
+  const m = results.runManifest;
+  if (!m || !/^[0-9a-f]{64}$/.test(m.sha256 || '') || !/^[0-9a-f]{64}$/.test(m.modelSha256 || '')) {
+    throw new Error('Expected results.runManifest with sha256 and modelSha256');
+  }
+  if (results.simulated) throw new Error('A real local run must not be marked simulated');
 }
 
 module.exports = {
@@ -406,5 +438,6 @@ module.exports = {
   createSignedNlpQualityContractAndTrain,
   waitForJobToFinish,
   assertPrivacyMetrics,
+  assertEvaluation,
   resolveNumericModelId,
 };

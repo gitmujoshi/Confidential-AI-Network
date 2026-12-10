@@ -206,8 +206,9 @@ On the contract details step, set the privacy technique to **Differential Privac
 | \`epsilon\` | Privacy budget | \`1.0\` |
 | \`delta\` | Failure probability | \`1e-5\` |
 | \`maxGradNorm\` | Per-sample clip | \`1.0\` |
+| \`budgetCap\` | Hard cap on spent ε | none |
 
-A completed job shows \`results.privacyMetrics\` (ε, δ, mechanism). The lifecycle screenshot tour uses the quality DistilBERT profile with differential privacy **off** so the topic labels stay meaningful. The fast NLP path keeps DP on (\`ε=0.5\`).
+A value that is present and not a number above zero fails the job with \`DP_CONFIG_INVALID\`. DP runs on the **text** task only. Any other task fails with \`DP_UNSUPPORTED_PATH\`. A completed job shows \`results.privacyMetrics\` (spent ε from the accountant, target, cap, δ, noise multiplier) and the **Evaluation** panel (\`results.evaluation\`: accuracy, examples, 95% interval, and the run manifest hashes). A spent ε above \`budgetCap\` fails the job before \`model.bin\` is written. The guarantee covers the classifier head, not the frozen backbone's pre-training data. The lifecycle screenshot tour uses the quality DistilBERT profile with differential privacy **off** so the topic labels stay meaningful. The fast NLP path keeps DP on (\`ε=0.5\`).
 
 ### Inference on a cluster you run
 
@@ -248,7 +249,7 @@ docker build -t contractmanagement/local-trainer:latest \\
 
 Full operator variables are in [TDC training runtime](../../training/TDC_TRAINING_RUNTIME.md).
 
-Your party signing key is created when you register. Contract KMS fields name a vault. They do not release a data key or a model key, and they do not select a Key Broker. You run the CAN API and the training job. The Key Orchestrator is that API. You do not install a second orchestrator, and you do not hold either key. Portal **Start training** calls the brokers stored on the dataset and the model. A local profile records a simulated report. A production profile waits for a verified SEV-SNP quote. The session seal is hybrid X25519 and ML-KEM-768 unless `CAN_PQC_MODE=classical`. The inventory is [PQC readiness](../../security/PQC_READINESS.md). The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
+Your party signing key is created when you register. Contract KMS fields name a vault. They do not release a data key or a model key, and they do not select a Key Broker. You run the CAN API and the training job. The Key Orchestrator is that API. You do not install a second orchestrator, and you do not hold either key. Portal **Start training** calls the brokers stored on the dataset and the model. A local profile records a simulated report. A production profile waits for a verified SEV-SNP quote. The session seal is hybrid X25519 and ML-KEM-768 unless \`CAN_PQC_MODE=classical\`. The inventory is [PQC readiness](../../security/PQC_READINESS.md). The setup is [What each party sets up](../../security/KEY_MANAGEMENT_DESIGN.md#what-each-party-sets-up). The contract fields and the file copy are [Contract fields, the broker address, and the file copy](../../security/KEY_MANAGEMENT_DESIGN.md#contract-fields-the-broker-address-and-the-file-copy).
 `,
   Auditor: `## Review sequence
 

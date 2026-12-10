@@ -1,6 +1,6 @@
 # Role user guides (screenshot tours)
 
-Auto-generated on **2026-11-25** by `npm run test:e2e:user-guides`.
+Auto-generated on **2026-12-09** by `npm run test:e2e:user-guides`.
 
 Each guide starts with that role's registration, then walks the primary screens. Screenshots are captured from a live local stack (Chromium desktop).
 

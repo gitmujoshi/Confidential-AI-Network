@@ -494,10 +494,17 @@ test.describe('Lifecycle user guide (screenshot tour)', () => {
     await expect(page.getByText(/differential privacy|privacy metrics|epsilon|DP/i).first()).toBeVisible({
       timeout: 30000,
     }).catch(() => {});
+    const evaluationPanel = page.getByTestId('evaluation-panel');
+    await expect(evaluationPanel).toBeVisible({ timeout: 30000 });
+    await expect(page.getByTestId('evaluation-accuracy')).toContainText('%');
+    await expect(page.getByTestId('evaluation-ci')).toContainText('to');
+    await expect(page.getByTestId('run-manifest')).toContainText('run_manifest.json');
+    await evaluationPanel.scrollIntoViewIfNeeded().catch(() => {});
     steps.push({
       title: qualityDemo ? 'Training completed (PyTorch DistilBERT)' : 'Training completed (PyTorch + DP-SGD)',
       body: [
         'When the local trainer finishes, the job status is **COMPLETED**.',
+        'The **Evaluation** panel shows accuracy with the number of evaluation examples and a 95% Wilson interval, plus the SHA-256 of the run manifest and of `model.bin`. The interval is the sampling uncertainty on that evaluation set. It does not cover other seeds or other data.',
         qualityDemo
           ? 'This tour uses the **quality** profile: **PyTorch** / **DistilBERT** on AG News so inference labels are meaningful for stakeholders.'
           : 'For this tour the run uses **PyTorch** / **Tiny DistilBERT** with **differential privacy (DP-SGD)** metrics when available.',

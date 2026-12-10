@@ -34,6 +34,8 @@ export default function PrivacyMetricsPanel({ results, trainingConfig, simulatio
     const spentEpsilon = metrics.epsilon;
     const targetEpsilon = metrics.targetEpsilon ?? dpConfig.epsilon;
     const delta = metrics.delta ?? dpConfig.delta;
+    const placeholder = Boolean(simulation || results?.simulated || metrics.epsilonSource === 'configured-target');
+    const budgetCap = metrics.budgetCap ?? dpConfig.budgetCap;
 
     return (
       <Paper
@@ -51,12 +53,12 @@ export default function PrivacyMetricsPanel({ results, trainingConfig, simulatio
             Privacy metrics
           </Typography>
           <Chip size="small" label={technique} color="secondary" variant="outlined" />
-          {simulation && <Chip size="small" label="Simulated" variant="outlined" />}
+          {placeholder && <Chip size="small" label="Simulated" variant="outlined" />}
         </Box>
 
-        {simulation && (
+        {placeholder && (
           <Alert severity="warning" sx={{ mb: 1.5 }}>
-            Simulated run — ε below is placeholder, not Opacus DP-SGD.
+            Simulated run — ε below is the configured target, not a reading from the Opacus accountant.
           </Alert>
         )}
 
@@ -87,6 +89,16 @@ export default function PrivacyMetricsPanel({ results, trainingConfig, simulatio
             </Typography>
             <Typography variant="body1">{mechanism}</Typography>
           </Grid>
+          {budgetCap != null && (
+            <Grid item xs={6} sm={3}>
+              <Typography variant="caption" color="text.secondary" display="block">
+                Budget cap ε
+              </Typography>
+              <Typography variant="body1" data-testid="dp-budget-cap">
+                {formatNumber(budgetCap)}
+              </Typography>
+            </Grid>
+          )}
           {metrics.maxGradNorm != null && (
             <Grid item xs={6} sm={3}>
               <Typography variant="caption" color="text.secondary" display="block">
@@ -105,10 +117,13 @@ export default function PrivacyMetricsPanel({ results, trainingConfig, simulatio
           )}
         </Grid>
 
-        {!simulation && results?.privacyEnhancedTraining && (
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-            Local-docker NLP trainer applied Opacus DP-SGD; values are recorded in{' '}
-            <code>metrics.json</code> on the backend host.
+        {!placeholder && results?.privacyEnhancedTraining && (
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }} data-testid="dp-scope">
+            Opacus DP-SGD on the classifier head ({metrics.scope || 'classifier-head-only'}); ε is example-level
+            and comes from the {metrics.accountant || 'rdp'} accountant. The frozen backbone&apos;s pre-training data is
+            outside this guarantee. Noise comes from the torch generator seeded from operating-system entropy
+            (secure mode {metrics.secureMode ? 'on' : 'off'}). Values are recorded in <code>metrics.json</code> and
+            the run manifest.
           </Typography>
         )}
       </Paper>
@@ -130,8 +145,9 @@ export default function PrivacyMetricsPanel({ results, trainingConfig, simulatio
       <Alert severity="warning" icon={<PrivacyTipIcon />} sx={{ mb: 2 }}>
         <AlertTitle>Privacy technique on contract</AlertTitle>
         Differential privacy was requested (target ε={formatNumber(dpConfig.epsilon)}), but this
-        run did not return <code>privacyMetrics</code>. Use local-docker with an NLP contract for
-        the Opacus demo path.
+        run did not return <code>privacyMetrics</code>. Differential privacy runs on the text (NLP)
+        task only, and any other task fails with <code>DP_UNSUPPORTED_PATH</code>. Use local-docker with an
+        NLP contract for the Opacus demo path.
       </Alert>
     );
   }

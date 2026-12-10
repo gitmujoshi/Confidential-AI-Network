@@ -70,6 +70,17 @@ test.describe('NLP + differential privacy — TDC training UI (opt-in)', () => {
     await expect(privacyPanel.getByText('dp-sgd', { exact: true })).toBeVisible();
     await expect(privacyPanel.locator('.MuiChip-label', { hasText: 'differential-privacy' })).toBeVisible();
 
+    await expect(privacyPanel.getByText('Budget cap ε')).toBeVisible();
+    await expect(page.getByTestId('dp-scope')).toContainText('classifier head');
+
+    const evaluationPanel = page.getByTestId('evaluation-panel');
+    await expect(evaluationPanel).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('evaluation-accuracy')).toContainText('%');
+    await expect(page.getByTestId('evaluation-ci')).toContainText('to');
+    await expect(page.getByTestId('evaluation-n')).not.toHaveText('—');
+    await expect(page.getByTestId('run-manifest')).toContainText('run_manifest.json');
+    await expect(page.getByTestId('evaluation-simulated')).toHaveCount(0);
+
     await testInfo.attach('nlp-dp.ui.contractId.txt', {
       contentType: 'text/plain',
       body: contractId,

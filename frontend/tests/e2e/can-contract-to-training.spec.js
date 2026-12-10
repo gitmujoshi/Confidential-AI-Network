@@ -47,10 +47,12 @@ test.describe('CAN E2E: create contract → CAN job → local training', () => {
       duration: 30,
       termsAndConditions: `CAN E2E contract ${Date.now()}`,
       contractType: 'AI_TRAINING',
-      privacyRequirements: { maxPrivacyLoss: 0.25, minAccuracy: 0.85, differentialPrivacy: true },
+      privacyRequirements: { maxPrivacyLoss: 0.25, minAccuracy: 0.85, differentialPrivacy: false },
       trainingParams: {
         ...LOCAL_GPU_PARAMS,
-        privacyTechnique: 'Differential Privacy',
+        // These runs train on a staged CSV. DP-SGD is implemented for the text task only, and the
+        // trainer fails a DP request on any other path, so the fixture asks for none.
+        privacyTechnique: 'none',
         framework: 'PyTorch',
         architecture: 'bert-base',
         maxEpochs: 3,

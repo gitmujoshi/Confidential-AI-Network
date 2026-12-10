@@ -3,6 +3,7 @@ const {
   assertLocalDockerMode,
   createSignedNlpDpContractAndTrain,
   assertPrivacyMetrics,
+  assertEvaluation,
 } = require('./helpers/nlp-dp-training');
 
 /**
@@ -27,6 +28,7 @@ test.describe('NLP + differential privacy — API smoke (opt-in)', () => {
     expect(job.status).toBe('COMPLETED');
     expect(job.results).toBeTruthy();
     assertPrivacyMetrics(job.results.privacyMetrics);
+    assertEvaluation(job.results);
 
     await testInfo.attach('nlp-dp.contractId.txt', {
       contentType: 'text/plain',
