@@ -1601,7 +1601,10 @@ function CreateRicardianContract() {
             selectedCloudProvider ||
             ''
         );
-        const cloudAccountProvider = wizardProvider === 'Azure' || wizardProvider === 'GCP' ? wizardProvider : '';
+        const cloudAccountProvider =
+          wizardProvider === 'Azure' || wizardProvider === 'GCP' || wizardProvider === 'OnPrem'
+            ? wizardProvider
+            : '';
         const cloudAccount = (environmentSpecs.cloudAccounts && environmentSpecs.cloudAccounts[cloudAccountProvider]) || {};
         return (
           <Box>
@@ -1658,6 +1661,7 @@ function CreateRicardianContract() {
                               <em>All Cloud Providers</em>
                             </MenuItem>
                             <MenuItem value="Local">Local (Docker)</MenuItem>
+                            <MenuItem value="OnPrem">Enterprise Linux (On-Premises)</MenuItem>
                             <MenuItem value="AWS">AWS</MenuItem>
                             <MenuItem value="Azure">Azure</MenuItem>
                             <MenuItem value="GCP">GCP</MenuItem>
@@ -1973,6 +1977,37 @@ function CreateRicardianContract() {
                           </Grid>
                           <Grid item xs={12}>
                             <TextField fullWidth label="GCS bucket" value={cloudAccount.bucket || ''} onChange={(e) => handleCloudAccountChange('GCP', 'bucket', e.target.value)} />
+                          </Grid>
+                        </Grid>
+                      </>
+                    )}
+
+                    {cloudAccountProvider === 'OnPrem' && (
+                      <>
+                        <Typography variant="h5" gutterBottom sx={{ mt: 4, fontWeight: 600, color: 'text.primary', mb: 1 }}>
+                          Enterprise Linux (On-Premises) clean room
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                          Name the on-premises confidential Kubernetes cluster or KVM host. Kubeconfig and libvirt credentials stay on the TSP user.
+                        </Typography>
+                        <Grid container spacing={3}>
+                          <Grid item xs={12} md={6}>
+                            <TextField fullWidth label="Execution mode" value={cloudAccount.executionMode || ''} onChange={(e) => handleCloudAccountChange('OnPrem', 'executionMode', e.target.value)} placeholder="linux-coco-k8s or linux-kvm-snp" />
+                          </Grid>
+                          <Grid item xs={12} md={6}>
+                            <TextField fullWidth label="Cluster name" value={cloudAccount.clusterName || ''} onChange={(e) => handleCloudAccountChange('OnPrem', 'clusterName', e.target.value)} />
+                          </Grid>
+                          <Grid item xs={12} md={6}>
+                            <TextField fullWidth label="Namespace" value={cloudAccount.namespace || ''} onChange={(e) => handleCloudAccountChange('OnPrem', 'namespace', e.target.value)} placeholder="contract-management" />
+                          </Grid>
+                          <Grid item xs={12} md={6}>
+                            <TextField fullWidth label="RuntimeClass" value={cloudAccount.runtimeClassName || ''} onChange={(e) => handleCloudAccountChange('OnPrem', 'runtimeClassName', e.target.value)} placeholder="kata-qemu-snp" />
+                          </Grid>
+                          <Grid item xs={12} md={6}>
+                            <TextField fullWidth label="TEE hardware" value={cloudAccount.teeType || ''} onChange={(e) => handleCloudAccountChange('OnPrem', 'teeType', e.target.value)} placeholder="sev-snp or tdx" />
+                          </Grid>
+                          <Grid item xs={12} md={6}>
+                            <TextField fullWidth label="Local AMD KDS cache URL" value={cloudAccount.kdsBaseUrl || ''} onChange={(e) => handleCloudAccountChange('OnPrem', 'kdsBaseUrl', e.target.value)} placeholder="https://kds-cache.corp.local/vcek/v1" />
                           </Grid>
                         </Grid>
                       </>

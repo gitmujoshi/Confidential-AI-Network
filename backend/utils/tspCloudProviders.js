@@ -1,4 +1,4 @@
-const VALID_TSP_CLOUD_PROVIDERS = ['Local', 'AWS', 'Azure', 'GCP', 'OCI'];
+const VALID_TSP_CLOUD_PROVIDERS = ['Local', 'OnPrem', 'AWS', 'Azure', 'GCP', 'OCI'];
 
 /**
  * TSPs (tech service providers) operate on exactly one cloud platform.

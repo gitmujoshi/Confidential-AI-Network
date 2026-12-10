@@ -7,6 +7,8 @@
 
 const crypto = require('crypto');
 const { verifySevSnpQuote } = require('./sevSnpQuote');
+const { verifyTdxQuote } = require('./tdxQuote');
+const { resolveExpectedReportData } = require('./reportBinding');
 
 function deny(message, code) {
   const err = new Error(message);
@@ -73,17 +75,35 @@ async function verifyOwnerEvidence({
   }
 
   let quote = null;
+  const effectiveExpectedReportData =
+    expectedReportData || resolveExpectedReportData(bundle);
+
   if (format === 'SEV_SNP' || format === 'SEV-SNP') {
     const result = verifySevSnpQuote(bundle);
     if (!result.ok) {
       deny(result.error, result.code || 'ATTESTATION_REQUIRED');
     }
     quote = result.quote;
+    if (quote.debugEnabled) {
+      deny('A debug-enabled SEV-SNP TEE was refused.', 'DEBUG_REFUSED');
+    }
     if (referenceValues.measurement && quote.measurement !== referenceValues.measurement) {
       deny('SEV-SNP measurement does not match the owner reference.', 'MEASUREMENT_MISMATCH');
     }
-    if (expectedReportData && quote.reportData !== expectedReportData) {
+    if (effectiveExpectedReportData && quote.reportData !== effectiveExpectedReportData) {
       deny('SEV-SNP report data is not bound to this release.', 'REPORT_UNBOUND');
+    }
+  } else if (format === 'TDX' || format === 'INTEL_TDX' || format === 'INTEL-TDX') {
+    const result = verifyTdxQuote(bundle);
+    if (!result.ok) {
+      deny(result.error, result.code || 'ATTESTATION_REQUIRED');
+    }
+    quote = result.quote;
+    if (referenceValues.measurement && quote.measurement !== referenceValues.measurement) {
+      deny('Intel TDX MRTD measurement does not match the owner reference.', 'MEASUREMENT_MISMATCH');
+    }
+    if (effectiveExpectedReportData && quote.reportData !== effectiveExpectedReportData) {
+      deny('Intel TDX report data is not bound to this release.', 'REPORT_UNBOUND');
     }
   } else if (format !== 'GPU') {
     deny('Attestation format is not accepted.', 'ATTESTATION_REQUIRED');
@@ -129,11 +149,11 @@ async function verifyOwnerEvidence({
   return {
     ok: true,
     verified: Boolean(quote) || gpuVerified,
-    teeType: quote ? 'sev-snp' : 'gpu',
-    reportFormat: quote ? 'SEV_SNP' : 'GPU',
+    teeType: quote ? (quote.teeType || quote.mode || 'sev-snp') : 'gpu',
+    reportFormat: quote ? (quote.mode === 'intel-tdx' ? 'INTEL_TDX' : 'SEV_SNP') : 'GPU',
     measurement: quote ? quote.measurement : null,
     claims: {
-      tee_type: quote ? 'sev-snp' : 'gpu',
+      tee_type: quote ? (quote.teeType || quote.mode || 'sev-snp') : 'gpu',
       debug_enabled: false,
       nonce_fresh: true,
       report_data_bound: true,

@@ -26,6 +26,26 @@ def _now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+def _save_safetensors_if_available(state_dict: Dict[str, Any], out_dir: Path) -> Optional[Path]:
+    """Emit a pickle-free model.safetensors checkpoint when safetensors is installed.
+
+    When CAN_REQUIRE_SAFETENSORS=1 is set (enterprise Linux hardened mode), fail
+    closed instead of shipping only a pickle-backed torch.save checkpoint.
+    """
+    require_st = str(os.environ.get("CAN_REQUIRE_SAFETENSORS", "")).strip().lower() in ("1", "true", "yes")
+    try:
+        from safetensors.torch import save_file  # type: ignore
+
+        tensors = {k: v.detach().cpu().contiguous() for k, v in state_dict.items() if hasattr(v, "detach")}
+        st_path = out_dir / "model.safetensors"
+        save_file(tensors, str(st_path))
+        return st_path
+    except Exception as exc:
+        if require_st:
+            raise RuntimeError(f"SAFETENSORS_REQUIRED: failed to emit model.safetensors ({exc})") from exc
+        return None
+
+
 def _seed() -> int:
     """Seed for data splits and model initialization. TRAINER_SEED overrides the default."""
     raw = _env("TRAINER_SEED", "42")
@@ -516,8 +536,10 @@ def _run_vision_training(
     )
 
     artifact_path = out_dir / "model.bin"
+    vision_state = model.state_dict()
+    _save_safetensors_if_available(vision_state, out_dir)
     torch.save(
-        {"state_dict": model.state_dict(), "arch": model_label, "num_classes": num_classes},
+        {"state_dict": vision_state, "arch": model_label, "num_classes": num_classes},
         str(artifact_path),
     )
 
@@ -975,8 +997,10 @@ def train_text_hf(
     )
 
     artifact_path = out_dir / "model.bin"
+    text_state = model.state_dict()
+    _save_safetensors_if_available(text_state, out_dir)
     torch.save(
-        {"state_dict": model.state_dict(), "model_name": hf_name, "task": repo_id},
+        {"state_dict": text_state, "model_name": hf_name, "task": repo_id},
         str(artifact_path),
     )
 

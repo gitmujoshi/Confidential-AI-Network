@@ -40,6 +40,7 @@ _PACKAGES = (
     "scikit-learn",
     "numpy",
     "cryptography",
+    "safetensors",
 )
 
 
@@ -192,6 +193,16 @@ def build_run_manifest(
             "sha256": sha256_file(Path(artifact_path)),
             "bytes": Path(artifact_path).stat().st_size,
         }
+        st_path = Path(artifact_path).parent / "model.safetensors"
+        if st_path.is_file():
+            artifact["safetensors"] = {
+                "file": st_path.name,
+                "sha256": sha256_file(st_path),
+                "bytes": st_path.stat().st_size,
+            }
+            artifact["serializationFormat"] = "safetensors+torch"
+        else:
+            artifact["serializationFormat"] = "torch"
     return {
         "schema": SCHEMA_VERSION,
         "jobId": job_id,

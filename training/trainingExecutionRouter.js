@@ -9,6 +9,7 @@ const LOCAL_MODES = new Set(['local-docker', 'local-native', 'local-mlx']);
 function canonicalProvider(value) {
   const raw = String(value || '').trim().toLowerCase();
   if (raw === 'local') return 'Local';
+  if (raw === 'onprem' || raw === 'on-prem' || raw === 'linux' || raw === 'linux-ccr') return 'OnPrem';
   if (raw === 'azure') return 'Azure';
   if (raw === 'oci') return 'OCI';
   if (raw === 'gcp' || raw === 'google') return 'GCP';
@@ -48,6 +49,9 @@ function resolveTrainingExecution(contract, env = process.env) {
   }
   if (provider === 'GCP') {
     return { ok: true, provider, executionMode: 'gcp-ccr' };
+  }
+  if (provider === 'OnPrem') {
+    return { ok: true, provider, executionMode: 'linux-ccr' };
   }
 
   return {

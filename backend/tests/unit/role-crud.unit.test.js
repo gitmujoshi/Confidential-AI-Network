@@ -119,7 +119,7 @@ describe('TSP cloud provider rules (unit)', () => {
 
   it('lists valid provider enum', () => {
     expect(VALID_TSP_CLOUD_PROVIDERS).toEqual(
-      expect.arrayContaining(['Local', 'AWS', 'Azure', 'GCP', 'OCI'])
+      expect.arrayContaining(['Local', 'OnPrem', 'AWS', 'Azure', 'GCP', 'OCI'])
     );
   });
 });

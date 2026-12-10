@@ -33,6 +33,7 @@ const { resolveTrainingExecution } = require('./trainingExecutionRouter');
 const { resolveTspCloudAccount } = require('../shared/services/tspCloudAccount');
 const { provisionAzureCcr } = require('./azureCcrRunner');
 const { provisionGcpCcr } = require('./gcpCcrRunner');
+const { provisionLinuxCcr } = require('./linuxCcrRunner');
 const {
   assertOwnerObjects,
   orchestrateTrainingRelease,
@@ -231,7 +232,7 @@ class TdcTrainingExecutionService {
   async startCloudTraining({ contract, userId, decision, governance, withGovernance }) {
     // Reject a provider with no confidential runner before anything is written. A job row or a
     // key-release job created first would be left behind for a run that cannot start.
-    if (!['Azure', 'GCP', 'OCI'].includes(decision.provider)) {
+    if (!['Azure', 'GCP', 'OCI', 'OnPrem'].includes(decision.provider)) {
       const err = new Error(`${decision.provider} CCR is not available. Training was not started.`);
       err.statusCode = 501;
       throw err;
@@ -282,11 +283,17 @@ class TdcTrainingExecutionService {
       return withGovernance(jobId);
     }
 
-    if (decision.provider === 'Azure' || decision.provider === 'GCP') {
+    if (decision.provider === 'Azure' || decision.provider === 'GCP' || decision.provider === 'OnPrem') {
       const result = decision.provider === 'Azure'
         ? await provisionAzureCcr({ jobId, contract, account, containerSpec })
-        : await provisionGcpCcr({ jobId, contract, account, containerSpec });
-      const metaKey = decision.provider === 'Azure' ? 'azure' : 'gcp';
+        : decision.provider === 'GCP'
+          ? await provisionGcpCcr({ jobId, contract, account, containerSpec })
+          : await provisionLinuxCcr({ jobId, contract, account, containerSpec });
+      const metaKey = decision.provider === 'Azure'
+        ? 'azure'
+        : decision.provider === 'GCP'
+          ? 'gcp'
+          : 'linux';
       const job = await db.TrainingJob.findOne({ where: { jobId } });
       await job.update({
         status: result.submitted ? 'PROVISIONING' : 'FAILED',
@@ -297,6 +304,7 @@ class TdcTrainingExecutionService {
           executionMode: decision.executionMode,
           [metaKey]: {
             submitted: result.submitted,
+            mode: result.mode || null,
             spec: result.spec,
             cluster: result.cluster,
             attestation: result.attestation,
@@ -311,6 +319,11 @@ class TdcTrainingExecutionService {
               keyVaultUri: account.keyVaultUri || null,
               bucket: account.bucket || null,
               kubeconfigPath: account.kubeconfigPath || null,
+              executionMode: account.executionMode || null,
+              runtimeClassName: account.runtimeClassName || null,
+              teeType: account.teeType || null,
+              kdsBaseUrl: account.kdsBaseUrl || null,
+              libvirtUri: account.libvirtUri || null,
             },
           },
           phases: [
@@ -755,13 +768,19 @@ class TdcTrainingExecutionService {
       err.statusCode = 404;
       throw err;
     }
+    const quoteFormat = quote.format === 'INTEL_TDX' || quote.mode === 'intel-tdx' ? 'INTEL_TDX' : 'SEV_SNP';
     const meta = {
       ...(job.metadata || {}),
-      sevSnp: {
+      sevSnp: quoteFormat === 'SEV_SNP' ? {
         reportData: quote.reportData || null,
         measurement: quote.measurement || null,
         verified: true,
-      },
+      } : (job.metadata && job.metadata.sevSnp) || undefined,
+      tdx: quoteFormat === 'INTEL_TDX' ? {
+        reportData: quote.reportData || null,
+        measurement: quote.measurement || null,
+        verified: true,
+      } : (job.metadata && job.metadata.tdx) || undefined,
     };
     const waiting = meta.ownerRelease && meta.ownerRelease.state === 'WAITING_FOR_QUOTE';
     if (!waiting) {
@@ -774,15 +793,29 @@ class TdcTrainingExecutionService {
     const release = await orchestrateTrainingRelease({
       contract,
       inputs,
-      evidence: {
-        format: 'SEV_SNP',
-        verified: true,
-        report: quote.report,
-        vcekPem: quote.vcekPem,
-        askPem: quote.askPem,
-        reportData: quote.reportData,
-        measurement: quote.measurement,
-      },
+      evidence: quoteFormat === 'INTEL_TDX'
+        ? {
+            format: 'INTEL_TDX',
+            verified: true,
+            quote: quote.quote,
+            pckCertPem: quote.pckCertPem,
+            intermediatePem: quote.intermediatePem,
+            reportData: quote.reportData,
+            measurement: quote.measurement,
+            nonceBundle: quote.nonceBundle || null,
+            pkCcr: quote.pkCcr || null,
+          }
+        : {
+            format: 'SEV_SNP',
+            verified: true,
+            report: quote.report,
+            vcekPem: quote.vcekPem,
+            askPem: quote.askPem,
+            reportData: quote.reportData,
+            measurement: quote.measurement,
+            nonceBundle: quote.nonceBundle || null,
+            pkCcr: quote.pkCcr || null,
+          },
     });
     if (release.deferred) {
       const err = new Error('An owner broker URL is missing. Training was not started.');
@@ -839,7 +872,7 @@ class TdcTrainingExecutionService {
       });
       return;
     }
-    if (mode === 'azure-ccr' || mode === 'gcp-ccr') {
+    if (mode === 'azure-ccr' || mode === 'gcp-ccr' || mode === 'linux-ccr') {
       const decision = resolveTrainingExecution(contract);
       const account = await resolveTspCloudAccount(db, contract, decision.provider);
       if (!account) {
@@ -849,7 +882,9 @@ class TdcTrainingExecutionService {
       }
       const result = mode === 'azure-ccr'
         ? await provisionAzureCcr({ jobId, contract, account, containerSpec })
-        : await provisionGcpCcr({ jobId, contract, account, containerSpec });
+        : mode === 'gcp-ccr'
+          ? await provisionGcpCcr({ jobId, contract, account, containerSpec })
+          : await provisionLinuxCcr({ jobId, contract, account, containerSpec });
       if (!result.submitted) {
         const err = new Error(result.error || 'The cluster did not accept the job.');
         err.statusCode = 502;

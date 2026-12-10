@@ -2123,12 +2123,12 @@ function ContractDetail() {
                                       </Grid>
                                     )}
 
-                                    {envSpecs.cloudAccounts && (envSpecs.cloudAccounts.Azure || envSpecs.cloudAccounts.GCP) && (
+                                    {envSpecs.cloudAccounts && (envSpecs.cloudAccounts.Azure || envSpecs.cloudAccounts.GCP || envSpecs.cloudAccounts.OnPrem) && (
                                       <Grid item xs={12}>
                                         <Typography variant="h6" gutterBottom>
                                           Cluster
                                         </Typography>
-                                        {['Azure', 'GCP'].map((provider) => {
+                                        {['Azure', 'GCP', 'OnPrem'].map((provider) => {
                                           const account = envSpecs.cloudAccounts[provider];
                                           if (!account) return null;
                                           const fields = provider === 'Azure'
@@ -2141,13 +2141,22 @@ function ContractDetail() {
                                                 ['Storage account', account.storageAccount],
                                                 ['Key Vault URI', account.keyVaultUri],
                                               ]
-                                            : [
-                                                ['Project ID', account.projectId],
-                                                ['Location', account.location],
-                                                ['GKE cluster', account.clusterName],
-                                                ['Namespace', account.namespace],
-                                                ['GCS bucket', account.bucket],
-                                              ];
+                                            : provider === 'GCP'
+                                              ? [
+                                                  ['Project ID', account.projectId],
+                                                  ['Location', account.location],
+                                                  ['GKE cluster', account.clusterName],
+                                                  ['Namespace', account.namespace],
+                                                  ['GCS bucket', account.bucket],
+                                                ]
+                                              : [
+                                                  ['Execution mode', account.executionMode],
+                                                  ['Cluster name', account.clusterName],
+                                                  ['Namespace', account.namespace],
+                                                  ['RuntimeClass', account.runtimeClassName],
+                                                  ['TEE hardware', account.teeType],
+                                                  ['Local AMD KDS cache URL', account.kdsBaseUrl],
+                                                ];
                                           return (
                                             <Box key={provider} sx={{ mb: 2 }}>
                                               <Typography variant="subtitle2">{provider}</Typography>

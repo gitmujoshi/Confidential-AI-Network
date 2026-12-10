@@ -1,9 +1,10 @@
 """Training container entry.
 
-GUEST_DECRYPT=1 generates sk_ccr inside this container, publishes only pk_ccr,
-waits for owner keys sealed to that public key, decrypts CANSEAL1 files into
-container memory, then starts train.py. The private key is not written to the
-mounted output or input directories.
+GUEST_DECRYPT=1 generates ephemeral sk_ccr (X25519 + ML-KEM-768 by default)
+inside this container/guest VM, publishes only pk_ccr, waits for owner keys
+sealed to that public key, decrypts CANSEAL1 files into container memory, then
+starts train.py. Private keys are zeroed immediately after unwrap and are never
+written to mounted output or input directories.
 """
 
 import json
@@ -65,7 +66,8 @@ def _rewrite_contract(contract_path: Path, dataset_dest: Path, model_dest: Path)
     for row in contract.get("models") or []:
         if isinstance(row, dict) and has_model:
             row["containerDataPath"] = str(model_dest)
-    out = Path("/tmp/guest-plain/contract.json")
+    plain_root = Path(os.environ.get("WORK_DIR", "/tmp/guest-plain"))
+    out = plain_root / "contract.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(contract))
     return out
@@ -75,29 +77,61 @@ def main() -> None:
     if os.environ.get("GUEST_DECRYPT") != "1":
         os.execv(sys.executable, [sys.executable, "/app/train.py"])
 
-    from guest_key import generate_keypair, open_wrapped, _zero
+    from guest_key import (
+        generate_hybrid_keypair,
+        generate_hybrid2_keypair,
+        generate_keypair,
+        open_any_wrapped,
+        _zero,
+    )
 
-    raw_private, public = generate_keypair()
+    pqc_mode = os.environ.get("CAN_PQC_MODE", "hybrid").strip().lower()
+    pqc_profile = os.environ.get("CAN_PQC_PROFILE", "level3").strip().lower()
     output_dir = Path(os.environ.get("OUTPUT_DIR", "/outputs"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "guest-public.json").write_text(json.dumps({
-        "hpkePublicKey": public,
-        "guestHeld": True,
-        "reportFormat": "SIMULATED",
-    }))
+
+    if pqc_mode in ("classical", "off"):
+        raw_private, hpke_public = generate_keypair()
+        mlkem_secret = None
+        (output_dir / "guest-public.json").write_text(json.dumps({
+            "hpkePublicKey": hpke_public,
+            "pqcMode": "classical",
+            "guestHeld": True,
+            "reportFormat": "SIMULATED",
+        }))
+    else:
+        kp = (
+            generate_hybrid2_keypair()
+            if pqc_profile in ("level5", "cnsa2", "cnsa-2.0", "cat5")
+            else generate_hybrid_keypair()
+        )
+        raw_private = kp["x25519Private"]
+        mlkem_secret = kp["mlkemSecret"]
+        (output_dir / "guest-public.json").write_text(json.dumps({
+            "hybridPublicKey": kp["hybridPublicKey"],
+            "hpkePublicKey": kp["hpkePublicKey"],
+            "pqcMode": "hybrid",
+            "pqcProfile": kp["profile"],
+            "pqcBackend": kp["backend"],
+            "guestHeld": True,
+            "reportFormat": "SIMULATED",
+        }))
 
     sealed_path = Path(os.environ.get("GUEST_SEALED_PATH", "/inputs/guest/sealed-release.json"))
     sealed = _wait_for_release(sealed_path, int(os.environ.get("GUEST_WAIT_SECONDS", "180")))
     keys = {}
-    for item in sealed.get("keys") or []:
-        wrapped = item.get("wrappedKey")
-        if not wrapped:
-            _fail("GUEST_KEY_MISSING")
-        opened = open_wrapped(raw_private, wrapped)
-        keys[(str(item.get("keyType") or ""), str(item.get("ownerId") or ""))] = opened
-    _zero(raw_private)
+    try:
+        for item in sealed.get("keys") or []:
+            wrapped = item.get("wrappedKey")
+            if not wrapped:
+                _fail("GUEST_KEY_MISSING")
+            opened = open_any_wrapped(wrapped, raw_private, mlkem_secret)
+            keys[(str(item.get("keyType") or ""), str(item.get("ownerId") or ""))] = opened
+    finally:
+        _zero(raw_private)
+        _zero(mlkem_secret)
 
-    plain = Path("/tmp/guest-plain")
+    plain = Path(os.environ.get("WORK_DIR", "/tmp/guest-plain"))
     dataset_dest = plain / "datasets"
     model_dest = plain / "models"
     dataset_dest.mkdir(parents=True, exist_ok=True)

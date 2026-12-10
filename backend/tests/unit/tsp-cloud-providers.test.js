@@ -30,6 +30,7 @@ describe('TSP cloud provider rules', () => {
 
   it('lists supported providers', () => {
     expect(VALID_TSP_CLOUD_PROVIDERS).toContain('Local');
-    expect(VALID_TSP_CLOUD_PROVIDERS).toHaveLength(5);
+    expect(VALID_TSP_CLOUD_PROVIDERS).toContain('OnPrem');
+    expect(VALID_TSP_CLOUD_PROVIDERS).toHaveLength(6);
   });
 });

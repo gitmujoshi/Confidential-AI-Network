@@ -123,6 +123,9 @@ function verifySevSnpQuote(input = {}, options = {}) {
     return { ok: false, code: 'QUOTE_SIGNATURE', error: 'SEV-SNP report signature does not match the VCEK.' };
   }
 
+  const guestPolicyLow = report.readUInt32LE(0x08);
+  const debugEnabled = Boolean((guestPolicyLow >>> 19) & 1);
+
   return {
     ok: true,
     quote: {
@@ -130,6 +133,8 @@ function verifySevSnpQuote(input = {}, options = {}) {
       mode: 'sev-snp',
       algorithm: 'ECDSA-P384-SHA384',
       version,
+      guestPolicy: hex(report.subarray(0x08, 0x10)),
+      debugEnabled,
       measurement: hex(report.subarray(0x90, 0x90 + 48)),
       reportData: hex(report.subarray(0x50, 0x50 + 64)),
       chipId: hex(report.subarray(0x1a0, 0x1a0 + 64)),

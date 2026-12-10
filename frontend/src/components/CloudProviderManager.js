@@ -49,8 +49,27 @@ const GCP_FIELDS = [
   ['kubeconfigPath', 'Kubeconfig path'],
 ];
 
+const ONPREM_FIELDS = [
+  ['executionMode', 'Execution mode (linux-coco-k8s or linux-kvm-snp)'],
+  ['clusterName', 'Kubernetes cluster name'],
+  ['namespace', 'Namespace'],
+  ['runtimeClassName', 'RuntimeClass (e.g. kata-qemu-snp / kata-qemu-tdx)'],
+  ['teeType', 'TEE hardware (sev-snp or tdx)'],
+  ['kdsBaseUrl', 'Local AMD KDS cache URL (air-gap)'],
+  ['harborRegistry', 'Internal Harbor OCI registry'],
+  ['kubeconfigPath', 'Kubeconfig path (for linux-coco-k8s)'],
+  ['libvirtUri', 'Libvirt URI (for linux-kvm-snp)'],
+];
+
+const fieldsForProvider = (provider) => {
+  if (provider === 'Azure') return AZURE_FIELDS;
+  if (provider === 'GCP') return GCP_FIELDS;
+  if (provider === 'OnPrem') return ONPREM_FIELDS;
+  return [];
+};
+
 const emptyAccount = (provider) => {
-  const fields = provider === 'Azure' ? AZURE_FIELDS : provider === 'GCP' ? GCP_FIELDS : [];
+  const fields = fieldsForProvider(provider);
   return Object.fromEntries(fields.map(([key]) => [key, '']));
 };
 
@@ -74,6 +93,7 @@ const CloudProviderManager = ({ userId, currentProviders = [], currentAccount = 
 
   const availableProviders = [
     { value: 'Local', label: 'Local (Docker)', description: 'Local training execution (no cloud)' },
+    { value: 'OnPrem', label: 'Enterprise Linux (On-Premises)', description: 'Kata Confidential Containers (SEV-SNP / TDX) or KVM — zero public cloud' },
     { value: 'AWS', label: 'Amazon Web Services', description: 'Nitro Enclaves' },
     { value: 'Azure', label: 'Microsoft Azure', description: 'Confidential AKS pool' },
     { value: 'GCP', label: 'Google Cloud Platform', description: 'Confidential GKE pool' },
@@ -123,17 +143,18 @@ const CloudProviderManager = ({ userId, currentProviders = [], currentAccount = 
       cloudProviders: [selectedProvider],
       description: newDescription,
     };
-    if (selectedProvider === 'Azure' || selectedProvider === 'GCP') {
+    if (selectedProvider === 'Azure' || selectedProvider === 'GCP' || selectedProvider === 'OnPrem') {
       payload.cloudAccount = { [selectedProvider]: account };
     }
     updateProvidersMutation.mutate(payload);
   };
 
-  const clusterFields = selectedProvider === 'Azure' ? AZURE_FIELDS : selectedProvider === 'GCP' ? GCP_FIELDS : [];
+  const clusterFields = fieldsForProvider(selectedProvider);
 
   const getProviderColor = (provider) => {
     switch (provider) {
       case 'Local': return 'default';
+      case 'OnPrem': return 'secondary';
       case 'AWS': return 'warning';
       case 'Azure': return 'info';
       case 'GCP': return 'error';
@@ -172,9 +193,16 @@ const CloudProviderManager = ({ userId, currentProviders = [], currentAccount = 
             </Alert>
           )}
 
-          {activeAccount && (activeAccount.clusterName || activeAccount.projectId) && (
+          {activeAccount && (activeAccount.clusterName || activeAccount.projectId || activeAccount.libvirtUri) && (
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} data-testid="tsp-cluster-summary">
-              {[activeAccount.clusterName, activeAccount.resourceGroup, activeAccount.projectId, activeAccount.location]
+              {[
+                activeAccount.clusterName,
+                activeAccount.runtimeClassName,
+                activeAccount.libvirtUri,
+                activeAccount.resourceGroup,
+                activeAccount.projectId,
+                activeAccount.location,
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             </Typography>
@@ -197,7 +225,7 @@ const CloudProviderManager = ({ userId, currentProviders = [], currentAccount = 
         </DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Select the single cloud platform you operate. Azure and GCP also name the existing cluster this TSP trains on.
+            Select the single platform you operate. Azure, GCP, and Enterprise Linux (On-Premises) also name the cluster or KVM host this TSP trains on.
           </Typography>
 
           <FormControl component="fieldset" fullWidth>

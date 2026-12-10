@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { keyReleaseProfile } = require('../backend/services/keyReleaseClient');
+const { assertProductionPqcPolicy } = require('../backend/services/pqc');
 const { orchestrateRenew } = require('../backend/sdk/owner-kbs');
 
 function gateError(message, code, statusCode = 409) {
@@ -107,12 +108,16 @@ async function orchestrateTrainingRelease({
   jcs,
   env = process.env,
 } = {}) {
+  assertProductionPqcPolicy(env);
   const profile = keyReleaseProfile(env);
   const owners = buildTrainingOwners(inputs, contract);
   const ownerHosted = ((inputs && inputs.datasets) || []).some(
     (dataset) => dataset.metadata && String(dataset.metadata.ownerObjectUrl || '').trim()
   );
-  const hardware = evidence && evidence.format === 'SEV_SNP' && evidence.verified === true;
+  const hardware =
+    evidence &&
+    (evidence.format === 'SEV_SNP' || evidence.format === 'INTEL_TDX') &&
+    evidence.verified === true;
   if (profile === 'production' && (!hardware || owners.some((owner) => !owner.endpoint))) {
     return {
       deferred: true,
@@ -155,7 +160,7 @@ async function orchestrateTrainingRelease({
     deferred: false,
     summary: summaryFrom(withLease, {
       state: 'RELEASED',
-      reportFormat: hardware ? 'SEV_SNP' : 'SIMULATED',
+      reportFormat: hardware ? evidence.format : 'SIMULATED',
       canJobId: created.job.jobId,
       ownerHosted,
       owners: withLease,

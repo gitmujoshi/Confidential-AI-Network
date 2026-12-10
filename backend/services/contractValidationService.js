@@ -77,9 +77,9 @@ class ContractValidationService {
       // Validate TSP cloud provider (optional; legacy ccrpCloudProvider accepted as alias)
       const tspCloudRaw = data.tspCloudProvider ?? data.ccrpCloudProvider;
       if (tspCloudRaw !== undefined && tspCloudRaw !== null && tspCloudRaw !== '') {
-        const validProviders = ['Local', 'AWS', 'Azure', 'GCP', 'OCI'];
-        if (typeof tspCloudRaw !== 'string' || !validProviders.includes(tspCloudRaw)) {
-          errors.push(`Invalid tspCloudProvider. Must be one of: ${validProviders.join(', ')}`);
+        const { VALID_TSP_CLOUD_PROVIDERS } = require('../utils/tspCloudProviders');
+        if (typeof tspCloudRaw !== 'string' || !VALID_TSP_CLOUD_PROVIDERS.includes(tspCloudRaw)) {
+          errors.push(`Invalid tspCloudProvider. Must be one of: ${VALID_TSP_CLOUD_PROVIDERS.join(', ')}`);
         } else {
           validated.tspCloudProvider = tspCloudRaw;
         }

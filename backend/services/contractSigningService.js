@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { User, Contract, Signature, SigningEvent, UserKey, EnterpriseKey, SigningRequest } = require('../models');
 const keyManagementService = require('./keyManagementService');
-const azureSigningKeys = require('./azureSigningKeys');
+const signingKeyService = require('./signingKeyService');
 const scittCcfService = require('./scittCcfService');
 const AuditService = require('./auditService');
 const auditService = new AuditService();
@@ -48,12 +48,10 @@ class ContractSigningService {
         throw new Error(`Unsupported algorithm: ${selectedAlgorithm}`);
       }
 
-      const keyPair = azureSigningKeys.usesAzureSigningBackend()
-        ? await azureSigningKeys.createAzureSigningKey({ userId, algorithm: selectedAlgorithm })
-        : await keyManagementService.generateKeyPair({
-            algorithm: selectedAlgorithm,
-            userId
-          });
+      const keyPair = await signingKeyService.createSigningKey({
+        userId,
+        algorithm: selectedAlgorithm,
+      });
 
       await UserKey.create({
         userId,
@@ -181,24 +179,13 @@ class ContractSigningService {
       }
 
       const algorithm = userKey.keyType;
-      let signature;
-      let signingMetadata = { signedAt: new Date().toISOString(), contractHash };
-      if (azureSigningKeys.keyUsesAzure(userKey)) {
-        const signed = await azureSigningKeys.signWithAzureKey({ userKey, contractHash });
-        signature = signed.signature;
-        signingMetadata = {
-          ...signingMetadata,
-          provider: userKey.metadata && userKey.metadata.backend,
-          vaultUrl: signed.vaultUrl,
-          verified: true,
-        };
-      } else {
-        signature = await keyManagementService.generateSignature(
-          contractHash,
-          userKey.privateKey,
-          algorithm
-        );
-      }
+      const signedResult = await signingKeyService.signContractDigest({ userKey, contractHash });
+      const signature = signedResult.signature;
+      const signingMetadata = {
+        signedAt: new Date().toISOString(),
+        contractHash,
+        ...(signedResult.metadata || {}),
+      };
 
       // Store signature in database
       const signatureRecord = await Signature.create({
@@ -287,18 +274,11 @@ class ContractSigningService {
         throw new Error('Signing key not found or inactive');
       }
 
-      let isValid;
-      if (azureSigningKeys.keyUsesAzure(userKey)) {
-        isValid = azureSigningKeys.verifyStoredSignature(userKey.publicKey, contractHash, signature);
-      } else {
-        const publicKey = JSON.parse(userKey.publicKey);
-        isValid = await keyManagementService.verifySignature(
-          contractHash,
-          signature,
-          publicKey,
-          userKey.algorithm
-        );
-      }
+      const isValid = await signingKeyService.verifyContractSignature({
+        userKey,
+        contractHash,
+        signature,
+      });
 
       if (!isValid) {
         throw new Error('Invalid signature');

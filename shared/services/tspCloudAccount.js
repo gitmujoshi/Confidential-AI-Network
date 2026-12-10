@@ -8,6 +8,7 @@ const REQUIRED = {
   GCP: ['projectId', 'location', 'clusterName'],
   OCI: ['cluster', 'namespace'],
   AWS: ['region', 'clusterName'],
+  OnPrem: ['clusterName'],
 };
 
 const ACCOUNT_FIELDS = {
@@ -23,6 +24,23 @@ const ACCOUNT_FIELDS = {
   ],
   GCP: ['projectId', 'location', 'clusterName', 'namespace', 'bucket', 'kubeconfigPath'],
   AWS: ['accountId', 'region', 'clusterName', 'namespace', 'kubeconfigPath'],
+  OnPrem: [
+    'executionMode',
+    'clusterName',
+    'namespace',
+    'runtimeClassName',
+    'teeType',
+    'snpProduct',
+    'kdsBaseUrl',
+    'harborRegistry',
+    'serviceAccount',
+    'apiUrl',
+    'kubeconfigPath',
+    'libvirtUri',
+    'ovmfFirmwarePath',
+    'guestKernelPath',
+    'guestInitrdPath',
+  ],
 };
 
 function asObject(value) {
@@ -63,6 +81,18 @@ function accountFromSpecs(environmentSpecs, provider) {
       return { ...infra, projectId, location, clusterName, namespace, bucket };
     }
   }
+  if (provider === 'OnPrem') {
+    const executionMode = infra.executionMode || infra.linuxCcrMode;
+    const clusterName = infra.clusterName || infra.k8sCluster;
+    const namespace = infra.namespace || infra.trainingNamespace;
+    const runtimeClassName = infra.runtimeClassName;
+    const teeType = infra.teeType;
+    const kdsBaseUrl = infra.kdsBaseUrl;
+    const libvirtUri = infra.libvirtUri;
+    if (executionMode || clusterName || namespace || runtimeClassName || teeType || kdsBaseUrl || libvirtUri) {
+      return { ...infra, executionMode, clusterName, namespace, runtimeClassName, teeType, kdsBaseUrl, libvirtUri };
+    }
+  }
   return null;
 }
 
@@ -84,6 +114,10 @@ function mergeAccounts(...sources) {
 }
 
 function missingAccountFields(provider, account) {
+  if (provider === 'OnPrem' && String(account?.executionMode || '').trim().toLowerCase() === 'linux-kvm-snp') {
+    const kvmKeys = ['libvirtUri'];
+    return kvmKeys.filter((key) => !account || account[key] == null || String(account[key]).trim() === '');
+  }
   const keys = REQUIRED[provider] || [];
   return keys.filter((key) => !account || account[key] == null || String(account[key]).trim() === '');
 }

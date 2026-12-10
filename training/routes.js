@@ -10,6 +10,8 @@ const TdcTrainingExecutionService = require('./tdcTrainingExecutionService');
 const fs = require('fs');
 const db = require('../backend/models');
 const { verifySevSnpQuote } = require('../backend/services/sevSnpQuote');
+const { verifyTdxQuote } = require('../backend/services/tdxQuote');
+const { resolveExpectedReportData } = require('../backend/services/reportBinding');
 const { reportDataMatches } = require('./ownerReleaseGate');
 const { verifyGuestQuoteToken } = require('./guestQuoteToken');
 
@@ -357,7 +359,8 @@ router.post('/jobs/:jobId/sev-snp-quote', authorizeQuote, async (req, res) => {
     if (!result.ok) {
       return res.status(400).json({ success: false, error: result.error, code: result.code });
     }
-    if (!reportDataMatches(result.quote, req.body && req.body.expectedReportData)) {
+    const expected = resolveExpectedReportData(req.body || {});
+    if (!reportDataMatches(result.quote, expected)) {
       return res.status(400).json({
         success: false,
         error: 'SEV-SNP report data is not bound to this release.',
@@ -370,11 +373,56 @@ router.post('/jobs/:jobId/sev-snp-quote', authorizeQuote, async (req, res) => {
       report: body.report || body.attestationReport || null,
       vcekPem: body.vcekPem || null,
       askPem: body.askPem || null,
+      nonceBundle: body.nonceBundle || null,
+      pkCcr: body.pkCcr || null,
     });
     return res.json({
       success: true,
       ccrInstanceId: req.params.jobId,
       attestation: { mode: 'sev-snp', verified: true, quote: result.quote },
+      ownerRelease: job.ownerRelease || null,
+    });
+  } catch (err) {
+    return handleError(res, err);
+  }
+});
+
+router.post('/jobs/:jobId/tdx-quote', authorizeQuote, async (req, res) => {
+  try {
+    const party = req.user?.localUser?.partyType;
+    if (!['TDC', 'TSP', 'AppAdmin'].includes(party)) {
+      return res.status(403).json({ success: false, error: 'TDC, TSP, or AppAdmin role required' });
+    }
+    const row = await db.TrainingJob.findOne({ where: { jobId: req.params.jobId } });
+    if (!row) {
+      return res.status(404).json({ success: false, error: 'Training job not found' });
+    }
+    const result = verifyTdxQuote(req.body || {});
+    if (!result.ok) {
+      return res.status(400).json({ success: false, error: result.error, code: result.code });
+    }
+    const expected = resolveExpectedReportData(req.body || {});
+    if (!reportDataMatches(result.quote, expected)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Intel TDX report data is not bound to this release.',
+        code: 'REPORT_UNBOUND',
+      });
+    }
+    const body = req.body || {};
+    const job = await service.launchAfterVerifiedQuote(req.params.jobId, {
+      ...result.quote,
+      format: 'INTEL_TDX',
+      quote: body.quote || body.attestationReport || body.report || null,
+      pckCertPem: body.pckCertPem || body.pckPem || null,
+      intermediatePem: body.intermediatePem || body.pckCaPem || null,
+      nonceBundle: body.nonceBundle || null,
+      pkCcr: body.pkCcr || null,
+    });
+    return res.json({
+      success: true,
+      ccrInstanceId: req.params.jobId,
+      attestation: { mode: 'intel-tdx', verified: true, quote: result.quote },
       ownerRelease: job.ownerRelease || null,
     });
   } catch (err) {

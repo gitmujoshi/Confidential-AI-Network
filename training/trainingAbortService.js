@@ -81,6 +81,11 @@ async function abortTrainingJob(job, reason = 'Contract ended') {
     await teardownGcpCcr(model);
   }
 
+  if (mode === 'linux-ccr') {
+    const { teardownLinuxCcr } = require('./linuxCcrRunner');
+    await teardownLinuxCcr(model);
+  }
+
   if (handle?.child && typeof handle.child.kill === 'function') {
     try {
       handle.child.kill('SIGTERM');
