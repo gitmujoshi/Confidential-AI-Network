@@ -156,7 +156,7 @@
                     </div>
                     <div>
                         <span>Enterprise Linux</span>
-                        <strong>On-prem design</strong>
+                        <strong>Kata CoCo &amp; KVM</strong>
                     </div>
                     <div>
                         <span>Azure AKS</span>
@@ -176,10 +176,10 @@
                     </div>
                 </div>
                 <p class="can-note mt-3 mb-0">
-                    Azure and GCP submit to clusters you already provisioned and fail closed when kubeconfig is missing.
-                    Attestation stays labeled simulated until a verified SEV-SNP hardware report is presented.
+                    Enterprise Linux (<code>OnPrem</code> Kata CoCo or KVM), Azure AKS, and GCP GKE submit to infrastructure you already provisioned and fail closed when kubeconfig or <code>libvirtUri</code> is missing.
+                    Attestation stays labeled simulated until a verified AMD SEV-SNP or Intel TDX v4 hardware report is presented.
                     Read the <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Enterprise Linux On-Prem Architecture</a>
-                    for running with zero public-cloud dependencies.
+                    for running with zero public-cloud dependencies, OpenBao/Vault Transit or PKCS#11 signing, and air-gapped KDS caching.
                 </p>
             </div>
         </section>
@@ -291,7 +291,7 @@
                     <div class="col-lg-8">
                         <div class="card p-4">
                             <ul class="list-unstyled mb-0 small d-flex flex-column gap-3">
-                                <li><strong class="text-white">Post-quantum status.</strong> Hybrid key wrapping (<code>X25519 + ML-KEM-768</code>) and hybrid signatures (<code>Ed25519 + ML-DSA-65</code>) are implemented and documented; the platform does not claim CNSA 2.0 compliance or IETF X-Wing standardization.</li>
+                                <li><strong class="text-white">Post-quantum status.</strong> Hybrid key wrapping defaults to <code>X25519 + ML-KEM-768</code> (<code>hybrid1.</code>) with an optional Level 5 profile (<code>X25519 + ML-KEM-1024</code>, <code>hybrid2.</code>), alongside dual classical + FIPS 204 <code>ML-DSA-65</code> / <code>ML-DSA-87</code> signatures (<code>dual1.</code>). The platform does not claim CNSA 2.0 certification, FIPS 140-3 HSM validation, or IETF X-Wing standardization.</li>
                                 <li><strong class="text-white">Differential privacy scope.</strong> Opacus DP-SGD trains classification heads on text tasks with fail-closed budget enforcement before checkpoint release, rather than a platform-wide proof over arbitrary models.</li>
                                 <li><strong class="text-white">DEPA &amp; compliance labels.</strong> Architecture draws inspiration from DEPA and exposes a <code>/v1</code> facade. Compliance labels on deployment templates represent configuration presets, separate from third-party certification.</li>
                                 <li><strong class="text-white">Settlement &amp; receipts.</strong> SCITT transparency receipts are written when the service is enabled; TSP monetary payout rails are outside the control plane.</li>

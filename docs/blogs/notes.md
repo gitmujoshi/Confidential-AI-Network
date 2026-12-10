@@ -76,6 +76,8 @@ permalink: /notes/
   <p>
     Shared control objectives across Azure, AWS, GCP, and OCI:
     <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/production/MULTI_CLOUD_SECURITY_ARCHITECTURE_PATTERNS.md">Multi-cloud security architecture patterns</a>.
+    For zero-cloud enterprise Linux deployments — Kata Confidential Containers / KVM SEV-SNP &amp; Intel TDX v4 offline quote verification, OpenBao / Vault Transit and PKCS#11 signing, air-gapped AMD KDS caching, in-guest hybrid PQC (<code>hybrid1.</code> Level 3 and optional <code>hybrid2.</code> Level 5), and dual <code>ML-DSA-65/87</code> contract signatures — see
+    <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md">Enterprise Linux On-Premises Architecture</a>.
   </p>
 
   <figure class="arch-figure" aria-label="High-level Confidential AI Network architecture">
