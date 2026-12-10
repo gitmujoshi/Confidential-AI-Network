@@ -55,6 +55,7 @@
 | System architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | **UML 4+1 views** (logical / process / development / physical / scenarios) | [architecture/UML_4PLUS1_ARCHITECTURE.md](architecture/UML_4PLUS1_ARCHITECTURE.md) |
 | **ML training design** (interfaces, evaluation, differential privacy, reproducibility, failure modes, review findings) | [architecture/ML_TRAINING_DESIGN.md](architecture/ML_TRAINING_DESIGN.md) |
+| **Enterprise Linux on-premises architecture** (zero public cloud, Linux TEE, tools/libraries, PQC readiness) | [architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md](architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md) |
 | CAN gap / trust model | [features/can/CAN_GAP_DECISION_MEMO.md](features/can/CAN_GAP_DECISION_MEMO.md) |
 | SCITT CCF | [features/scitt/SCITT_CCF_ARCHITECTURE.md](features/scitt/SCITT_CCF_ARCHITECTURE.md) |
 | Encrypted dataset / model → TEE flows | [flows/](flows/) |
@@ -126,4 +127,4 @@ Superseded indexes, root stubs, conversion exports, and old implementation summa
 
 When updating docs: edit the canonical file, link from this home page, follow [DOC_STYLE.md](DOC_STYLE.md).
 
-**Last updated:** 2026-11-22
+**Last updated:** 2026-12-10
