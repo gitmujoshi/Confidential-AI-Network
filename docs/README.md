@@ -75,6 +75,7 @@
 | Target | Readiness | Architecture / IAM |
 |--------|-----------|-------------------|
 | Local / VM | [getting-started/QUICK_START.md](getting-started/QUICK_START.md) | [deployment/README.md](deployment/README.md) |
+| **Enterprise Linux (On-Premises)** | [architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md](architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md) | Kata CoCo / KVM SEV-SNP & Intel TDX, OpenBao/Vault Transit & PKCS#11, air-gapped KDS |
 | OCI | [deployment/OCI_READINESS.md](deployment/OCI_READINESS.md) | [production/OCI_SECURITY_ARCHITECTURE.md](production/OCI_SECURITY_ARCHITECTURE.md) · [OCI IAM & edge](deployment/OCI_IAM_AND_EDGE_CONFIG.md) |
 | Azure | [deployment/AZURE_READINESS.md](deployment/AZURE_READINESS.md) | [production/AZURE_SECURITY_ARCHITECTURE.md](production/AZURE_SECURITY_ARCHITECTURE.md) · [Azure IAM & edge](deployment/AZURE_IAM_AND_EDGE_CONFIG.md) |
 | K8s production | [production/PRODUCTION_DEPLOYMENT_GUIDE.md](production/PRODUCTION_DEPLOYMENT_GUIDE.md) | [production/README.md](production/README.md) |

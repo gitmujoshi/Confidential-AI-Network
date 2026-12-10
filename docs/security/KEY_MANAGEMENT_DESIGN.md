@@ -258,33 +258,31 @@ The contract names the assets and a vault. It does not carry the broker URL, and
 
 **Owner-hosted ciphertext.** A dataset may store `metadata.ownerObjectUrl`. Training downloads that https object into the job directory and deletes the staged copy when a local Docker job finishes. `CAN_REQUIRE_OWNER_STORAGE=true` refuses a start that is missing the dataset URL or the model output URL. Chunked AEAD, a signed object manifest, and a per-run storage grant are not built. The local container remains a process on the API host, and the attestation report stays simulated until a verified quote is accepted. The earlier review note is [CAN_GAP_DECISION_MEMO.md](../features/can/CAN_GAP_DECISION_MEMO.md).
 
-`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves the one-run private key into the training container. The steps are in the next section. Rebuild `contractmanagement/local-trainer:latest` before that run. That guest key is X25519. It does not carry the ML-KEM half.
+`CAN_GUEST_DECRYPT=true` with `CAN_LOCAL_TRAINING_MODE=docker` moves the one-run private keys (`X25519 + ML-KEM-768` by default, or `X25519 + ML-KEM-1024` when `CAN_PQC_PROFILE=level5`) into the training container. The steps are in the next section. Rebuild `contractmanagement/local-trainer:latest` before that run.
 
 ## Post-quantum readiness
 
 On 3 December 2026, [RSA said](https://www.rsa.com/news/statements/rsa-statement-on-the-transition-to-post-quantum-cryptography/) it will adopt the NIST post-quantum standards ahead of the published timeline, keep a cryptographic inventory, and avoid a rushed cutover. The same day, [NIST said](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) ML-KEM and ML-DSA remain the standards to deploy, and that a lattice-research report does not change that. [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) (October 2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST guidance after 2035. Larger RSA or elliptic-curve keys are not a substitute.
 
-The clean-room session now publishes an X25519 key and an ML-KEM-768 key. The owner broker seals the data key or model key so that opening it needs both private keys. The seal is `hybrid1.`. The receipt keeps its Ed25519 signature and adds an ML-DSA-65 signature. `CAN_PQC_MODE=classical` leaves the seal on X25519 HPKE. The default is `hybrid`.
+The clean-room session publishes a hybrid keypair: `hybrid1.pk.` (`X25519 + ML-KEM-768`, Level 3 default) or `hybrid2.pk.` (`X25519 + ML-KEM-1024`, optional Level 5 via `CAN_PQC_PROFILE=level5`). The owner broker seals the data key or model key so that opening it needs both private keys (`hybrid1.` or `hybrid2.`). The release receipt keeps its Ed25519 signature and adds an ML-DSA-65 (or ML-DSA-87) signature. `CAN_PQC_MODE=classical` leaves the seal on X25519 HPKE for local dev, and is refused in `CAN_KEY_RELEASE_PROFILE=production` unless `CAN_ALLOW_CLASSICAL_IN_PRODUCTION=true`. Contract signing supports `SIGNING_KEY_BACKEND=database|azure-keyvault|azure-mhsm|vault-transit|pkcs11` and optional dual classical + FIPS 204 `ML-DSA-65/87` (`dual1.`, `CAN_DUAL_PQC_SIGNING=true`), requiring both halves to verify.
 
 These paths stay on their current algorithms:
 
 - The older `key-released` call still accepts an RSA-OAEP wrap to `tlsPublicKey`.
-- Keycloak sign-in stays RS256.
-- Contract signing stays in the database, or in Azure Key Vault when that backend is selected.
-- A SEV-SNP quote stays an ECDSA-P384 report. The AMD signature is the hardware evidence. This repository does not relabel it as ML-DSA.
-- The local training guest still generates an X25519 key. It does not decapsulate ML-KEM.
-- AES-256-GCM protects the hybrid seal. The older HPKE seal still uses AES-128-GCM.
+- Keycloak sign-in stays RS256 (upstream IdP owned).
+- Hardware quotes stay AMD SEV-SNP (`ECDSA-P384` VCEK → `SEV_SNP_ARK_PEM`) and Intel TDX v4 (`ECDSA-P256` PCK → `TDX_ROOT_CA_PEM`), bound via `SHA-512(canonicalJson(nonces) || "|" || pkCcr)` with debug mode refused.
+- AES-256-GCM protects the hybrid seals (`hybrid1.` and `hybrid2.`). The older HPKE seal still uses AES-128-GCM.
 
-National-security profiles that require ML-KEM-1024 and ML-DSA-87 are not what this service claims. The inventory and the hybrid path are [PQC readiness](PQC_READINESS.md).
+`CAN_PQC_PROFILE=level5` provides FIPS 203/204 Category 5 parameter strength without claiming CNSA 2.0 compliance certification, FIPS 140-3 HSM validation, or IETF X-Wing standardization. The full inventory is [PQC readiness](PQC_READINESS.md).
 
 #### Local guest in the training container
 
-`CAN_GUEST_DECRYPT=true` together with `CAN_LOCAL_TRAINING_MODE=docker` is the path that decrypts inside the training container. The container is the guest. It is not a hardware TEE, and `reportFormat` stays `SIMULATED`.
+`CAN_GUEST_DECRYPT=true` together with `CAN_LOCAL_TRAINING_MODE=docker` (or on an Enterprise Linux `OnPrem` Kata CoCo / KVM confidential VM) is the path that decrypts inside the training container. On a standard Docker host without confidential hardware, the container is not a hardware TEE and `reportFormat` stays `SIMULATED`.
 
 1. The image entry is `guest_entry.py`. Rebuild `contractmanagement/local-trainer:latest` after this change. Without `GUEST_DECRYPT=1` that entry starts `train.py`, so portal **Start training** is unchanged.
-2. With the flag, the container generates `sk_ccr` in its own memory and writes only `pk_ccr` to `/outputs/guest-public.json`.
-3. The API drops its copy of the private key, then asks each owner broker to seal to that guest public key. It does not open the wrap. The HTTP orchestrate route still returns no key bytes. The docker executor writes the sealed keys to `/inputs/guest/sealed-release.json` for this container only.
-4. The guest opens the seals, decrypts `CANSEAL1` files into `/tmp/guest-plain` (not the host mount), zeroes the keys, and starts `train.py` on those files.
+2. With the flag, the container generates ephemeral `X25519 + ML-KEM-768` (`hybrid1.pk.`) — or `X25519 + ML-KEM-1024` (`hybrid2.pk.`) when `CAN_PQC_PROFILE=level5` — inside guest memory (preferring `liboqs-python` and falling back to pure-Python FIPS 203 `mlkem768_pure.py`) and writes only public keys to `/outputs/guest-public.json`.
+3. The API drops its copy of the private keys, then asks each owner broker to seal to that guest hybrid public key. It does not open the wrap. The HTTP orchestrate route still returns no key bytes. The executor writes the sealed keys to `/inputs/guest/sealed-release.json` for this container only.
+4. The guest opens the `hybrid2.` / `hybrid1.` / `hpke1.` seals, decrypts `CANSEAL1` files into `$WORK_DIR` (RAM-backed `tmpfs` `/work` on Linux CoCo, `/tmp/guest-plain` on local Docker), zeroes both X25519 and ML-KEM private keys, and starts `train.py` on those files.
 
 A dataset or model file must be a `CANSEAL1` envelope: the line `CANSEAL1`, one JSON line (`alg` `AES-256-GCM`, `nonce`, `keyType`, `ownerId`), then the AES-256-GCM ciphertext. A directory with no envelope stops the job with `GUEST_CIPHERTEXT_REQUIRED`. A mock broker with no key file stops the job with `GUEST_KEY_MISSING` and the container is stopped. Put the raw 32-byte owner key in `CAN_GUEST_KEY_DIR` as `encodeURIComponent(ownerId)__DEK` or `__MEK`. A remote broker uses `CAN_DATASET_KBS_URL` or `CAN_MODEL_KBS_URL`, or `kbsEndpoint` on the row. `CAN_KEY_RELEASE_PROFILE=production` still refuses the mock broker.
 

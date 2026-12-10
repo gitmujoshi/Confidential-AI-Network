@@ -116,35 +116,35 @@ The release receipt from the owner SDK remains an Ed25519 signature and, in hybr
 
 A commercial product that quotes CNSA 2.0 because it implemented ML-KEM-768 has mixed two profiles. The general-purpose sets and the national-security sets are both “post-quantum.” They are not interchangeable in a compliance claim.
 
-### Inventory for this network
+### Inventory for this network *(updated 10 December 2026)*
 
-The clean-room path is the one a harvest-now adversary would record, because a wrapped data key or model key is exactly a long-lived secret under a public key. That path is hybrid. The rest of the public-key surface is still classical, for reasons that are specific to each row.
+The clean-room path is the one a harvest-now adversary would record, because a wrapped data key or model key is exactly a long-lived secret under a public key. That path is hybrid by default across both the API and the in-guest trainer. Following the Enterprise Linux Phases 2–4 work on 10 December 2026, the table below reflects what runs today:
 
 | Use | Algorithm in this repository | Quantum-vulnerable public key | Why it is in this state |
 | --- | --- | --- | --- |
-| Seal a DEK or MEK to the clean-room session | X25519 and ML-KEM-768, then AES-256-GCM (`hybrid1.`) | Opening needs both private keys | Default. `CAN_PQC_MODE=classical` drops ML-KEM and uses X25519 HPKE |
-| Release receipt | Ed25519, plus ML-DSA-65 from this owner SDK | The Ed25519 half still verifies alone | Hybrid signature. Classical verifiers keep working |
+| Seal a DEK or MEK to the clean-room session (default Level 3) | X25519 + ML-KEM-768 + HKDF-SHA256 + AES-256-GCM (`hybrid1.`) | Opening needs both private keys | Default. `CAN_PQC_MODE=classical` is refused in `CAN_KEY_RELEASE_PROFILE=production` unless `CAN_ALLOW_CLASSICAL_IN_PRODUCTION=true` |
+| Seal a DEK or MEK (optional Level 5 profile) | X25519 + ML-KEM-1024 + HKDF-SHA384 + AES-256-GCM (`hybrid2.`, `CAN_PQC_PROFILE=level5`) | Opening needs both private keys | Opt-in NIST Category 5 parameter set across Node (`@noble/post-quantum`) and Python (`guest_key.py`) |
+| In-guest clean-room decrypt (`guest_key.py` / `guest_entry.py`) | In-guest X25519 + ML-KEM-768 (`hybrid1.`) or ML-KEM-1024 (`hybrid2.`) via `liboqs-python` or pure-Python FIPS 203 `mlkem768_pure.py`; private keys zeroed after unwrap | Opening needs both private keys inside the guest | Closes the earlier guest-only X25519 gap when `CAN_GUEST_DECRYPT=true` |
+| Release receipt | Ed25519, plus FIPS 204 ML-DSA-65 (or ML-DSA-87 under `level5`) from this owner SDK | The Ed25519 half still verifies alone | Hybrid signature. Classical verifiers keep working |
+| Contract signature (`SIGNING_KEY_BACKEND`) | Classical ECDSA-P256 / RSA via `database`, `azure-keyvault`, `azure-mhsm`, `vault-transit` (OpenBao/Vault), or `pkcs11` HSM — plus optional dual classical + FIPS 204 ML-DSA-65/87 (`dual1.`, `CAN_DUAL_PQC_SIGNING=true`) | Classical unless dual PQC signing is enabled | Dual-PQC keys require **both** halves to verify and reject single-algorithm downgrades |
 | Older direct `key-released` wrap | RSA-OAEP with SHA-256, to `tlsPublicKey` | Yes | Kept so an existing caller can still release |
-| Portal sign-in | Keycloak RS256 | Yes | The identity provider owns the token. Replacing it is a Keycloak upgrade, not a change to the training seal |
-| Contract signature | Database key, or Azure Key Vault when that backend is selected | Yes | A party’s signing key is a different key from the DEK and the MEK |
-| SEV-SNP guest quote | ECDSA P-384, VCEK chained to the pinned AMD ARK | Yes | The quote is hardware evidence produced by AMD silicon. This service does not re-sign it as ML-DSA |
-| Local training guest | X25519 inside the container | Yes | `guest_entry.py` does not decapsulate ML-KEM. The API-side session can hold an ML-KEM private key; the guest image does not |
-| Symmetric layer of the hybrid seal | AES-256-GCM and SHA-256 | The public-key migration does not retire these | AES-256 is the Grover-resistant choice already in the seal |
+| Portal sign-in | Keycloak RS256 | Yes | The identity provider owns the token (upstream Keycloak PQC OIDC tracking) |
+| Hardware attestation quotes | AMD SEV-SNP (ECDSA-P384 VCEK → `SEV_SNP_ARK_PEM`) and Intel TDX v4 (ECDSA-P256 PCK → `TDX_ROOT_CA_PEM`), debug mode refused, bound to `SHA-512(canonicalJson(nonces) \|\| "\|" \|\| pkCcr)` | Yes | Hardware evidence produced by AMD/Intel silicon; not re-signed as ML-DSA |
+| Symmetric layer of the hybrid seal | AES-256-GCM and SHA-256 / SHA-384 | The public-key migration does not retire these | AES-256 is the Grover-resistant choice already in the seal |
 
-Attestation stays a simulated report until a verified SEV-SNP quote is posted. Hybrid sealing does not turn a simulated report into a hardware quote. The post-quantum private keys for the session live in the API process, next to the X25519 private key, until the session ends. They are not inside a hardware TEE.
+Attestation stays a simulated report until a verified SEV-SNP or Intel TDX v4 quote is posted. Hybrid sealing does not turn a simulated report into a hardware quote.
 
 ### Residual risk
 
-* **Recorded classical wraps.** Anything sealed under the RSA-OAEP path, under a contract signature, or under a guest X25519 key before a hybrid guest exists can be retained and opened if Shor’s algorithm becomes practical. New clean-room seals in the default mode are not in that set.
-* **Combiner specificity.** `CAN-HYBRID-MLKEM768-X25519-v1` has not been reviewed as a standard. The security argument we rely on is the informal one for a dual-PRF style concatenation of two shared secrets into HKDF, with both secrets required at open time. A peer organization that needs a named standard combiner should treat this encoding as private to this system.
-* **Lattice assumptions.** ML-KEM and ML-DSA are young relative to RSA. Running them beside X25519 and Ed25519 is the mitigation. Turning `CAN_PQC_MODE` to `classical` in response to a lattice scare removes the mitigation against harvest-now on every new seal.
-* **Signatures that outlive the key.** Contract signatures and Keycloak tokens remain forgeable, in the future, under the same public keys, once the RSA or elliptic-curve problem falls. Those migrations are queued behind the session seal because they sit in components this service does not unilaterally replace.
-* **Guest gap.** A local training container that only holds X25519 cannot be the sole holder of a hybrid secret. Until the guest decapsulates ML-KEM, the post-quantum half of a guest-decrypt session is not inside the container.
-* **Parameter profile.** ML-KEM-768 and ML-DSA-65 meet the NIST general-purpose level. They do not meet CNSA 2.0.
+* **Recorded classical wraps.** Anything sealed under the RSA-OAEP path or older classical-only sessions can be retained and opened if Shor’s algorithm becomes practical. New clean-room seals in the default mode are not in that set.
+* **Combiner specificity.** `CAN-HYBRID-MLKEM768-X25519-v1` (`hybrid1.`) and `CAN-HYBRID-MLKEM1024-X25519-v2` (`hybrid2.`) are specific to this repository and have not been reviewed as an IETF standard. A peer organization that needs a named standard combiner (such as X-Wing) should treat these encodings as private to this system.
+* **Lattice assumptions.** ML-KEM and ML-DSA are young relative to RSA. Running them beside X25519 and classical signatures is the mitigation.
+* **Upstream identity tokens.** Keycloak OIDC tokens (`RS256`) and SPIRE workload SVIDs remain classical until upstream ML-DSA support ships.
+* **Compliance certification vs parameter strength.** Selecting `CAN_PQC_PROFILE=level5` chooses NIST Category 5 (`ML-KEM-1024`, `ML-DSA-87`) parameters, not CNSA 2.0 compliance certification or FIPS 140-3 HSM validation.
 
 ### What we are not claiming
 
-RSA-2048 has not been broken by a model. A cryptographically relevant quantum computer is not operating. AES-256-GCM on the hybrid seal does not need to be replaced as part of this transition. A larger elliptic-curve key is not a substitute for ML-KEM. This repository is not a CNSA 2.0 deployment, and the hybrid encoding is not X-Wing.
+RSA-2048 has not been broken by a model. A cryptographically relevant quantum computer is not operating. AES-256-GCM on the hybrid seal does not need to be replaced as part of this transition. A larger elliptic-curve key is not a substitute for ML-KEM. This repository does not claim CNSA 2.0 compliance certification, FIPS 140-3 HSM validation, or IETF X-Wing standardization.
 
 ## Sources
 

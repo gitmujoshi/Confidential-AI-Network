@@ -11,7 +11,7 @@ This repository also hosts the **agent-governance stack** that gates CAN side ef
 | **Open-GMASE Core** | [`open-gmase-core/`](open-gmase-core/) | Apache 2.0 community edition of **G-MASE** (Governed Multi-Agent SecOps Environment) — SPIFFE/SPIRE, OPA/Rego, BAML schemas, starter MCP agents |
 | **CompliancePulse AI** | [`compliancepulse-ai/`](compliancepulse-ai/) | Open-core **commercial / SaaS control plane** for agent governance — audit ingest, policy APIs, multi-tenant roadmap |
 
-**Blog (GitHub Pages):** [CAN: contract to prediction](https://gitmujoshi.github.io/Confidential-AI-Network/product/2026/08/14/can-contract-to-prediction/) · [KMS / DEK·MEK](https://gitmujoshi.github.io/Confidential-AI-Network/security/2026/08/16/can-kms-dek-mek-escrow/) · [TEE attest → decrypt](https://gitmujoshi.github.io/Confidential-AI-Network/security/2026/08/16/can-tee-attest-decrypt-train/) · [G-MASE](https://gitmujoshi.github.io/Confidential-AI-Network/security/2026/08/14/gmase-deep-dive/) · [CompliancePulse](https://gitmujoshi.github.io/Confidential-AI-Network/security/2026/08/14/compliancepulse-ai-deep-dive/) · [site home](https://gitmujoshi.github.io/Confidential-AI-Network/)
+**Website & Blog:** [dpi-apps.space](https://dpi-apps.space) · [Engineering notes](https://blog.dpi-apps.space/notes/) · [PQC & encryption paper](https://blog.dpi-apps.space/security/2026/12/09/encryption-and-post-quantum/) · [Multi-party key management](https://blog.dpi-apps.space/security/2026/12/08/multi-party-key-management-ccr/) · [CAN: contract to prediction](https://blog.dpi-apps.space/product/2026/08/14/can-contract-to-prediction/) · [G-MASE](https://blog.dpi-apps.space/security/2026/08/14/gmase-deep-dive/) · [CompliancePulse](https://blog.dpi-apps.space/security/2026/08/14/compliancepulse-ai-deep-dive/)
 
 ---
 
@@ -54,7 +54,7 @@ The portal keeps using CAN `/api` on port 5001. PRD clients use the gateway on p
 Three checks sit on that surface:
 
 - **Organization onboarding** verifies a compact JWT credential against `DEPA_VC_ISSUER_PEM` and `DEPA_VC_TRUSTED_ISSUERS`, then registers the organization.
-- **SEV-SNP attestation** stores a quote only when the guest report matches the VCEK and that VCEK chains to `SEV_SNP_ARK_PEM`. Otherwise the job stays simulated.
+- **Hardware attestation** verifies AMD SEV-SNP quotes (`POST /api/tdc/training/jobs/:jobId/sev-snp-quote` against `SEV_SNP_ARK_PEM`, rejecting `GUEST_POLICY` debug mode) and Intel TDX v4 quotes (`POST /api/tdc/training/jobs/:jobId/tdx-quote` against `TDX_ROOT_CA_PEM`, rejecting TD debug mode), bound to `SHA-512(canonicalJson(nonces) || "|" || pkCcr)`. Without a verified hardware quote, jobs stay labeled `SIMULATED`.
 - **PII tombstone** appends an audit row for an Auditor or AppAdmin. The provenance leaf stays. This is not a filing with an external SRO.
 
 Details: [gateway/README.md](gateway/README.md).
@@ -134,7 +134,11 @@ Full index: **[docs/README.md](docs/README.md)**
 
 | Topic | Document |
 |-------|----------|
-| System architecture | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| System architecture | [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [UML 4+1](docs/architecture/UML_4PLUS1_ARCHITECTURE.md) |
+| **Enterprise Linux On-Premises** | [ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md](docs/architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md) |
+| **Post-quantum readiness & KMS** | [PQC_READINESS.md](docs/security/PQC_READINESS.md) · [KEY_MANAGEMENT_DESIGN.md](docs/security/KEY_MANAGEMENT_DESIGN.md) |
+| **ML training design** | [ML_TRAINING_DESIGN.md](docs/architecture/ML_TRAINING_DESIGN.md) |
+| Role user guides (screenshots) | [docs/guides/role-user-guides/README.md](docs/guides/role-user-guides/README.md) |
 | Backend services | [BACKEND_SERVICES_DOCUMENTATION.md](docs/implementation/BACKEND_SERVICES_DOCUMENTATION.md) |
 | SCITT CCF integration | [SCITT CCF README](docs/features/scitt/SCITT_CCF_INTEGRATION_README.md) |
 | Contract signing | [Contract signing index](docs/features/contract-signing/CONTRACT_SIGNING_INDEX.md) |
@@ -183,7 +187,7 @@ Full index: **[docs/README.md](docs/README.md)**
 
 # Health and auth checks
 npm run status
-npm run test:login
+npm run test:login --prefix backend
 
 # SCITT CCF management
 ./manage-scitt-ccf.sh status
@@ -244,15 +248,14 @@ flowchart LR
 
 ## Key capabilities
 
-- **Multi-party Ricardian contracts** — TDP, TDC, CCRP workflows with digital signing
-- **SCITT CCF ledger** — high-throughput, confidential-computing-friendly audit trail
-- **TDC training jobs** — contract-bound training; `local-docker`, `local-native` (Mac MPS), or `local-mlx`; optional model registration; NLP jobs can return **Opacus DP-SGD** `privacyMetrics` ([runtime doc](docs/training/TDC_TRAINING_RUNTIME.md) · [glossary](docs/GLOSSARY.md))
+- **Multi-party Ricardian contracts** — TDP, TDC, TSP/CCRP workflows with digital signing (`database`, `azure-keyvault`, `azure-mhsm`, `vault-transit` OpenBao/Vault, `pkcs11` HSM) and optional dual classical + FIPS 204 `ML-DSA-65/87` (`dual1.`) signatures
+- **Hybrid post-quantum clean-room key wrapping** — default `hybrid1.` (`X25519 + ML-KEM-768 + AES-256-GCM`) and optional Level 5 `hybrid2.` (`X25519 + ML-KEM-1024 + HKDF-SHA384 + AES-256-GCM`), including in-guest decapsulation in `guest_key.py` ([PQC readiness](docs/security/PQC_READINESS.md))
+- **SCITT CCF ledger** — high-throughput, confidential-computing-friendly audit trail (plus Merkle audit tree in PostgreSQL)
+- **TDC training jobs** — contract-bound training across `Local` (`local-docker`, `local-native` Mac MPS, `local-mlx`), `Enterprise Linux (OnPrem)` (Kata Confidential Containers `linux-coco-k8s` & measured libvirt KVM `linux-kvm-snp`), `Azure AKS`, `GCP GKE`, and `OCI OKE` (API path); `AWS` returns HTTP 501 for training (EKS supported for inference deploy). NLP jobs support **Opacus DP-SGD** with fail-closed budget caps, Wilson 95% evaluation intervals, and optional `safetensors` export ([runtime doc](docs/training/TDC_TRAINING_RUNTIME.md) · [ML design](docs/architecture/ML_TRAINING_DESIGN.md))
 - **Open-GMASE policy gates** — fail-closed OPA on train / deploy / predict; Inference UI shows ALLOW/DENY
 - **CompliancePulse ingest** — default forward of `GMASE_TOOL_DECISION` to CP audit trail (research ingest path; multi-tenant SaaS separate)
 - **CCRP training console** — deploy and monitor jobs via API and `/ccrp/training-environment`
-- **Encryption** — LUKS for large files, TEE decryption paths, differential privacy support
-- **Multi-cloud** — AWS, Azure, GCP, OCI deployment paths
-- **SIEM export** — canonical audit events to enterprise security tools
+- **SIEM export** — canonical audit events to Splunk, Microsoft Sentinel, OCI Logging, or HTTP webhooks
 
 ---
 
@@ -341,10 +344,10 @@ Extended cloud/IAM/networking tables: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [
 
 ## License and support
 
-- **License:** [MIT](LICENSE) (Open-GMASE Core is Apache 2.0; see [`open-gmase-core/LICENSE`](open-gmase-core/LICENSE))  
-- **Docs:** [docs/README.md](docs/README.md) · [Blog](https://gitmujoshi.github.io/Confidential-AI-Network/)  
+- **License:** MIT (see `package.json`; Open-GMASE Core is Apache 2.0, see [`open-gmase-core/LICENSE`](open-gmase-core/LICENSE))  
+- **Docs:** [docs/README.md](docs/README.md) · [Website](https://dpi-apps.space) · [Blog](https://blog.dpi-apps.space/)  
 - **Issues:** GitHub Issues  
 
 ---
 
-*Last updated: 2026-08-14*
+*Last updated: 2026-12-10*

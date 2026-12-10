@@ -15,13 +15,14 @@ cp secrets.env.example secrets.env
 
 Cloud overlays are merged into the same `config.env`. They do not replace it.
 
-| Target | Overlay |
+| Target | Overlay / Architecture |
 |--------|---------|
 | Local | none |
+| Enterprise Linux (On-Premises) | Zero-cloud profile in [Enterprise Linux On-Premises Architecture](../architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md) (`OnPrem`, Kata CoCo / KVM, OpenBao/Vault Transit or PKCS#11) |
 | Azure | `config/examples/config.azure.env.example` |
 | Google Cloud | `config/examples/config.gcp.env.example` |
-| AWS | `config/examples/config.aws.env.example` |
-| OCI | `config/examples/config.oci.env.example` |
+| AWS | `config/examples/config.aws.env.example` (training returns HTTP 501; inference deploy targets EKS) |
+| OCI | `config/examples/config.oci.env.example` (API path only) |
 
 ## 2. Common parameters
 
