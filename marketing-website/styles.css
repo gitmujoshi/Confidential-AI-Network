@@ -27,7 +27,7 @@
     
     /* Gradient Colors */
     --gradient-start: #0d6efd;
-    --gradient-end: #6610f2;
+    --gradient-end: #1d4ed8;
     
     /* Additional Variables */
     --text-light: #6c757d;
@@ -1069,12 +1069,12 @@ footer a:hover {
     --dim: #71717a;
     --line: #262626;
     --line-subtle: #1b1b1e;
-    --accent: #caaaf2;
-    --accent-hover: #d8bff7;
-    --accent-ink: #0f0f0f;
-    --accent-soft: rgba(202, 170, 242, 0.12);
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --accent-ink: #090d16;
+    --accent-soft: rgba(96, 165, 250, 0.12);
     --green: #86efac;
-    --blue: #93c5fd;
+    --blue: #7dd3fc;
     --amber: #fde047;
     --rose: #fca5a5;
     --font-display: "Lexend", "Geist", system-ui, -apple-system, sans-serif;
@@ -1275,7 +1275,7 @@ section.bg-light {
 /* Links */
 a {
     color: var(--accent);
-    text-decoration-color: rgba(202, 170, 242, 0.45);
+    text-decoration-color: rgba(96, 165, 250, 0.45);
     text-underline-offset: 3px;
 }
 
@@ -1283,7 +1283,7 @@ a:hover {
     color: var(--accent-hover);
 }
 
-/* Buttons — Boundary style (lavender primary, hairline dark secondary) */
+/* Buttons — crisp blue primary, hairline dark secondary */
 .btn {
     font-family: var(--font-sans);
     font-weight: 500;
@@ -1336,9 +1336,9 @@ a:hover {
 code {
     font-family: var(--font-mono) !important;
     font-size: 0.86em;
-    color: #e2d4f8;
-    background: #1a1820;
-    border: 1px solid #2b2636;
+    color: #bfdbfe;
+    background: #121a27;
+    border: 1px solid #1f304a;
     padding: 0.12em 0.38em;
     border-radius: 5px;
 }
@@ -1400,7 +1400,7 @@ pre code {
 }
 
 .bg-primary {
-    background: radial-gradient(75% 120% at 50% 0%, rgba(202, 170, 242, 0.14) 0%, #0e0e11 70%) !important;
+    background: radial-gradient(75% 120% at 50% 0%, rgba(59, 130, 246, 0.18) 0%, #0e0e11 70%) !important;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
 }
@@ -1475,14 +1475,14 @@ footer hr {
     margin-top: 0.5rem;
 }
 
-/* Signature dark gradient architectural showcase card (like Boundary's hero diagram) */
+/* Signature dark gradient architectural showcase card */
 .can-showcase {
     margin-top: 3rem;
     padding: 1.5rem;
     border-radius: 16px;
-    border: 1px solid #2d293a;
+    border: 1px solid #1e2d45;
     background:
-        radial-gradient(80% 70% at 50% 0%, rgba(168, 128, 232, 0.22) 0%, rgba(20, 20, 28, 0.92) 55%, #0d0d10 100%);
+        radial-gradient(80% 70% at 50% 0%, rgba(59, 130, 246, 0.24) 0%, rgba(16, 22, 34, 0.92) 55%, #0d0d10 100%);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
 }
 
@@ -1504,8 +1504,8 @@ footer hr {
 }
 
 .can-stage {
-    background: rgba(14, 14, 18, 0.85);
-    border: 1px dashed #323042;
+    background: rgba(14, 16, 22, 0.85);
+    border: 1px dashed #24344d;
     border-radius: 12px;
     padding: 1.15rem;
 }
@@ -1516,7 +1516,7 @@ footer hr {
     justify-content: space-between;
     margin-bottom: 0.85rem;
     padding-bottom: 0.6rem;
-    border-bottom: 1px solid #23222e;
+    border-bottom: 1px solid #1d283a;
 }
 
 .can-stage-label {
@@ -1543,8 +1543,8 @@ footer hr {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #17171d;
-    border: 1px solid #282832;
+    background: #141821;
+    border: 1px solid #222c3c;
     border-radius: 8px;
     padding: 0.55rem 0.75rem;
     font-size: 0.84rem;
@@ -1553,8 +1553,8 @@ footer hr {
 
 .can-pill code {
     font-size: 0.75rem;
-    background: rgba(202, 170, 242, 0.12);
-    border-color: rgba(202, 170, 242, 0.25);
+    background: rgba(96, 165, 250, 0.12);
+    border-color: rgba(96, 165, 250, 0.28);
     color: var(--accent);
 }
 
@@ -1594,9 +1594,9 @@ footer hr {
     line-height: 1.55;
 }
 
-.tok-k { color: #caaaf2; }
+.tok-k { color: #60a5fa; }
 .tok-s { color: #86efac; }
-.tok-n { color: #93c5fd; }
+.tok-n { color: #7dd3fc; }
 .tok-c { color: #71717a; }
 .tok-w { color: #fde047; }
 
@@ -1649,7 +1649,7 @@ footer hr {
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent);
-    border: 1px solid rgba(202, 170, 242, 0.25);
+    border: 1px solid rgba(96, 165, 250, 0.28);
     margin-bottom: 0.75rem;
 }
 
