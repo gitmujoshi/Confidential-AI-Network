@@ -42,8 +42,6 @@ jobs:
           npm ci
       - name: Run hermetic unit test suite
         run: npm --prefix backend run test:unit
-      - name: Run zero-Docker crypto walkthrough
-        run: npm run demo:walkthrough
 
   rust-guest-agent:
     name: Rust TEE Enclave Edge (can-guest-agent + 3-way Parity)
@@ -69,6 +67,8 @@ jobs:
           cd ../../backend && npm ci
       - name: Run 3-way Node <-> Rust <-> Python PQC parity test
         run: npm --prefix backend run test:unit -- --testPathPattern=rust-guest-agent-parity
+      - name: Run zero-Docker crypto walkthrough
+        run: npm run demo:walkthrough
 
   python-pqc-and-trainer:
     name: Python PQC & Local Trainer Tests

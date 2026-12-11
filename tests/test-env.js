@@ -7,7 +7,13 @@ const { loadConfig, validateConfig } = require('../scripts/load-config');
 function setTestEnv(mode = 'mock') {
   // Load common configuration first - this will throw if config.env is missing
   loadConfig({ verbose: false });
-  
+
+  // Hermetic mock/unit tests do not require a gitignored secrets.env file
+  if (mode === 'mock') {
+    process.env.DB_PASSWORD = process.env.DB_PASSWORD || 'mock-unit-test-password';
+    process.env.JWT_SECRET = process.env.JWT_SECRET || 'mock-unit-test-jwt-secret-32chars!!';
+  }
+
   // Validate required configuration variables
   validateConfig({ verbose: false });
   
