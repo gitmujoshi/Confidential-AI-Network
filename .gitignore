@@ -203,3 +203,7 @@ __pycache__/
 test-report.html
 backend/test-report.html
 
+# Rust build artifacts
+rust/**/target/
+
+

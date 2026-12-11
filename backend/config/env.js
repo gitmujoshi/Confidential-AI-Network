@@ -131,6 +131,7 @@ function validateEnv(env = process.env) {
   }
 
   if (errors.length > 0) {
+    /** @type {Error & { code?: string, validationErrors?: string[] }} */
     const error = new Error(`Invalid environment configuration:\n  - ${errors.join('\n  - ')}`);
     error.code = 'ENV_VALIDATION_FAILED';
     error.validationErrors = errors;

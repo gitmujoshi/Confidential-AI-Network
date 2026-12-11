@@ -19,6 +19,7 @@ const { logger } = require('./services/logger');
 const { metricsRegistry, createMetricsMiddleware } = require('./services/metricsService');
 const { createRequestContextMiddleware } = require('./middleware/requestContext');
 const { createErrorHandler, notFoundHandler } = require('./middleware/errorHandler');
+const { buildOpenApiSpec } = require('./docs/openapi');
 
 const db = require('./models');
 const BlockchainService = require('./services/blockchainService');
@@ -165,6 +166,12 @@ app.get('/readyz', async (req, res) => {
 app.get('/metrics', (_req, res) => {
   res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
   res.send(metricsRegistry.renderPrometheus());
+});
+
+// Live OpenAPI 3.1.0 specification
+const openApiSpec = buildOpenApiSpec({ version: '1.0.0' });
+app.get('/api/openapi.json', (_req, res) => {
+  res.json(openApiSpec);
 });
 
 // Core API routes

@@ -13,6 +13,7 @@ const {
   notFoundHandler,
   createErrorHandler
 } = require('../../middleware/errorHandler');
+const { buildOpenApiSpec } = require('../../docs/openapi');
 
 describe('Google PRR Foundation (Config, Logging, Metrics, Error Handling)', () => {
   describe('config/env.js', () => {
@@ -212,6 +213,20 @@ describe('Google PRR Foundation (Config, Logging, Metrics, Error Handling)', () 
       const metrics = await request(app).get('/metrics');
       expect(metrics.status).toBe(200);
       expect(metrics.text).toContain('can_http_requests_total');
+    });
+  });
+
+  describe('docs/openapi.js', () => {
+    test('generates a valid OpenAPI 3.1.0 specification covering PRR and core API paths', () => {
+      const spec = buildOpenApiSpec({ version: '1.0.0' });
+      expect(spec.openapi).toBe('3.1.0');
+      expect(spec.info.title).toContain('Confidential AI Network');
+      expect(spec.paths['/healthz']).toBeDefined();
+      expect(spec.paths['/readyz']).toBeDefined();
+      expect(spec.paths['/metrics']).toBeDefined();
+      expect(spec.paths['/signing/sign']).toBeDefined();
+      expect(spec.paths['/can/jcs/jobs']).toBeDefined();
+      expect(spec.components.schemas.ErrorEnvelope).toBeDefined();
     });
   });
 });

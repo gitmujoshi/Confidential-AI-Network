@@ -15,6 +15,7 @@
     "keycloak:resync": "node scripts/source/cleanup-orphaned-keycloak-users.js --execute && node scripts/source/sync-users-to-keycloak.js",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "NODE_PATH=./node_modules jest --config=jest.unit.config.js",
+    "typecheck": "tsc -p tsconfig.json",
     "test:integration": "NODE_PATH=./node_modules jest --config=jest.integration.config.js",
     "test:integration:contracts": "NODE_PATH=./node_modules jest --config=jest.contracts.integration.config.js --runInBand --forceExit",
     "test:role-crud": "npm run test:role-crud:unit && npm run test:role-crud:integration",

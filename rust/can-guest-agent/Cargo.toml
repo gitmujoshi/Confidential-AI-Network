@@ -1,0 +1,24 @@
+[package]
+name = "can-guest-agent"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Minimal-TCB Rust TEE enclave key-transport & attestation binding agent for Confidential AI Network"
+
+[dependencies]
+aes-gcm = "0.10"
+base64 = "0.22"
+hkdf = "0.12"
+ml-kem = "0.2"
+rand_core = { version = "0.6", features = ["getrandom"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+x25519-dalek = { version = "2", features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1.8", features = ["derive"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

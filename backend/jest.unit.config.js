@@ -42,7 +42,8 @@ module.exports = {
     '<rootDir>/tests/unit/trainer-run-record.test.js',
     '<rootDir>/tests/unit/training-provider-guard.test.js',
     '<rootDir>/tests/unit/owner-release-gate.test.js',
-    '<rootDir>/tests/unit/prr-foundation.test.js'
+    '<rootDir>/tests/unit/prr-foundation.test.js',
+    '<rootDir>/tests/unit/rust-guest-agent-parity.test.js'
   ],
   collectCoverageFrom: [
     'services/**/*.js',

@@ -23,7 +23,16 @@ function normalizeRouteLabel(req) {
 
 class MetricsRegistry {
   constructor() {
-    this.reset();
+    /** @type {Map<string, number>} */
+    this.httpRequests = new Map();
+    /** @type {Map<string, number>} */
+    this.keyReleaseDecisions = new Map();
+    /** @type {{ buckets: number[], count: number, sum: number }} */
+    this.httpDuration = {
+      buckets: new Array(DURATION_BUCKETS_SECONDS.length).fill(0),
+      count: 0,
+      sum: 0
+    };
   }
 
   reset() {
