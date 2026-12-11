@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Grid,
@@ -21,10 +21,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   Table,
   TableBody,
   TableCell,
@@ -33,28 +29,19 @@ import {
   TableRow,
   Paper,
   IconButton,
-  Tooltip,
   FormControlLabel,
   Switch,
 } from '@mui/material';
 import {
   ExpandMore,
-  ChevronRight,
-  Person,
   Storage,
   Edit,
-  Save,
-  Cancel,
   Visibility,
   Security,
   Payment,
   CheckCircle,
-  Warning,
   Error,
   Info,
-  ExpandLess,
-  KeyboardArrowDown,
-  KeyboardArrowRight,
   Pending,
   AttachMoney,
   Download,
@@ -63,253 +50,15 @@ import {
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { format } from 'date-fns';
-import { ethers } from 'ethers';
 import { apiService } from '../services/api';
 import toast from 'react-hot-toast';
 import { useUser } from '../contexts/UserContext';
-
-const StatusChip = ({ status }) => {
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'success';
-      case 'PENDING_TDP_APPROVAL':
-      case 'PENDING_TSP_APPROVAL':
-        return 'warning';
-      case 'COMPLETED':
-        return 'info';
-      case 'CANCELLED':
-      case 'REVOKED':
-      case 'TERMINATED':
-      case 'REJECTED':
-      case 'FAILED':
-        return 'error';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'ACTIVE':
-        return <CheckCircle fontSize="small" />;
-      case 'PENDING_TDP_APPROVAL':
-      case 'PENDING_TSP_APPROVAL':
-        return <Pending fontSize="small" />;
-      case 'COMPLETED':
-        return <CheckCircle fontSize="small" />;
-      case 'CANCELLED':
-      case 'REVOKED':
-      case 'TERMINATED':
-      case 'REJECTED':
-      case 'FAILED':
-        return <Error fontSize="small" />;
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <Chip
-      label={status.replace(/_/g, ' ')}
-      color={getStatusColor(status)}
-      size="medium"
-      icon={getStatusIcon(status)}
-    />
-  );
-};
-
-const TDPStatusChip = ({ signed, signedAt }) => {
-  if (signed) {
-    return (
-      <Chip
-        label={`Signed ${format(new Date(signedAt), 'MMM dd, yyyy')}`}
-        color="success"
-        size="small"
-        icon={<CheckCircle fontSize="small" />}
-      />
-    );
-  }
-  return (
-    <Chip
-      label="Pending"
-      color="warning"
-      size="small"
-      icon={<Pending fontSize="small" />}
-    />
-  );
-};
-
-const PaymentStatusChip = ({ paid, paidAt, amount }) => {
-  if (paid) {
-    return (
-      <Chip
-        label={`Paid $${amount} ${format(new Date(paidAt), 'MMM dd, yyyy')}`}
-        color="success"
-        size="small"
-        icon={<AttachMoney fontSize="small" />}
-      />
-    );
-  }
-  return (
-    <Chip
-      label={`Pending $${amount}`}
-      color="warning"
-      size="small"
-      icon={<Payment fontSize="small" />}
-    />
-  );
-};
-
-// Custom JSON Tree Viewer Component
-const JsonTreeView = ({ data, label = 'root', level = 0 }) => {
-  const [expanded, setExpanded] = useState(level < 2); // Auto-expand first 2 levels
-  
-  const handleToggle = () => {
-    setExpanded(!expanded);
-  };
-
-  const getTypeIcon = (data) => {
-    if (data === null || data === undefined) return <Error fontSize="small" color="error" />;
-    if (typeof data === 'string') return <Typography fontSize="small" color="primary">"</Typography>;
-    if (typeof data === 'number') return <Typography fontSize="small" color="success.main">#</Typography>;
-    if (typeof data === 'boolean') return <Typography fontSize="small" color={data ? 'success.main' : 'error'}>⚡</Typography>;
-    if (Array.isArray(data)) return <Typography fontSize="small" color="info.main">[]</Typography>;
-    if (typeof data === 'object') return <Typography fontSize="small" color="warning.main">{}</Typography>;
-    return <Info fontSize="small" color="text.secondary" />;
-  };
-
-  const renderValue = (data) => {
-    if (data === null || data === undefined) {
-      return (
-        <Typography variant="body2" color="error" fontFamily="monospace">
-          {data === null ? 'null' : 'undefined'}
-        </Typography>
-      );
-    }
-
-    if (typeof data === 'string') {
-      return (
-        <Typography variant="body2" color="primary" fontFamily="monospace">
-          "{data.length > 50 ? data.substring(0, 50) + '...' : data}"
-        </Typography>
-      );
-    }
-
-    if (typeof data === 'number') {
-      return (
-        <Typography variant="body2" color="success.main" fontFamily="monospace">
-          {data}
-        </Typography>
-      );
-    }
-
-    if (typeof data === 'boolean') {
-      return (
-        <Typography variant="body2" color={data ? 'success.main' : 'error'} fontFamily="monospace">
-          {data.toString()}
-        </Typography>
-      );
-    }
-
-    if (Array.isArray(data)) {
-      return (
-        <Box display="flex" alignItems="center" gap={1}>
-          <Typography variant="body2" color="info.main" fontFamily="monospace">
-            Array({data.length})
-          </Typography>
-          {data.length > 0 && (
-            <Chip 
-              label={`${data.length} items`} 
-              size="small" 
-              color="info" 
-              variant="outlined"
-            />
-          )}
-        </Box>
-      );
-    }
-
-    if (typeof data === 'object') {
-      const keys = Object.keys(data);
-      return (
-        <Box display="flex" alignItems="center" gap={1}>
-          <Typography variant="body2" color="warning.main" fontFamily="monospace">
-            Object({keys.length})
-          </Typography>
-          {keys.length > 0 && (
-            <Chip 
-              label={`${keys.length} keys`} 
-              size="small" 
-              color="warning" 
-              variant="outlined"
-            />
-          )}
-        </Box>
-      );
-    }
-
-    return null;
-  };
-
-  const renderChildren = (data) => {
-    if (Array.isArray(data)) {
-      return data.map((item, index) => (
-        <Box key={`${label}-${index}`} sx={{ ml: 3, borderLeft: '1px solid #e0e0e0', pl: 2 }}>
-          <JsonTreeView data={item} label={`[${index}]`} level={level + 1} />
-        </Box>
-      ));
-    }
-
-    if (typeof data === 'object' && data !== null) {
-      const keys = Object.keys(data);
-      return keys.map((key) => (
-        <Box key={`${label}-${key}`} sx={{ ml: 3, borderLeft: '1px solid #e0e0e0', pl: 2 }}>
-          <JsonTreeView data={data[key]} label={key} level={level + 1} />
-        </Box>
-      ));
-    }
-
-    return null;
-  };
-
-  const hasChildren = (data) => {
-    return (Array.isArray(data) && data.length > 0) || 
-           (typeof data === 'object' && data !== null && Object.keys(data).length > 0);
-  };
-
-  return (
-    <Box>
-      <Box 
-        display="flex" 
-        alignItems="center" 
-        gap={1} 
-        sx={{ 
-          cursor: hasChildren(data) ? 'pointer' : 'default',
-          '&:hover': hasChildren(data) ? { backgroundColor: '#f5f5f5' } : {}
-        }}
-        onClick={hasChildren(data) ? handleToggle : undefined}
-      >
-        {hasChildren(data) && (
-          <IconButton size="small" onClick={handleToggle}>
-            {expanded ? <KeyboardArrowDown /> : <KeyboardArrowRight />}
-          </IconButton>
-        )}
-        {getTypeIcon(data)}
-        <Typography variant="body2" color="textSecondary" fontWeight="medium">
-          {label}:
-        </Typography>
-        {renderValue(data)}
-      </Box>
-      
-      {expanded && hasChildren(data) && (
-        <Box sx={{ mt: 1 }}>
-          {renderChildren(data)}
-        </Box>
-      )}
-    </Box>
-  );
-};
+import {
+  StatusChip,
+  TDPStatusChip,
+  PaymentStatusChip,
+} from '../components/contracts/ContractStatusChips';
+import { JsonTreeView } from '../components/contracts/JsonTreeView';
 
 function ContractDetail() {
   const { contractId } = useParams();

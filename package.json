@@ -32,6 +32,7 @@
     "seed:e2e-users": "node scripts/seed-static-e2e-users.js",
     "test:role-crud": "npm run test:role-crud --prefix backend && npm run test:e2e:role-crud --prefix frontend",
     "verify:hygiene": "node scripts/verify-repo-hygiene.js",
+    "demo:walkthrough": "node scripts/demo-walkthrough.js",
     "ci:local": "npm run verify:hygiene && npm --prefix backend run test:unit && python3 -m pytest backend/local-training/tests -q && CI=false npm --prefix frontend run build",
     "test": "NODE_ENV=test node -r ./tests/test-env.js ./node_modules/.bin/jest --runInBand --setupFilesAfterEnv=./tests/setup.js"
   },
