@@ -1,23 +1,23 @@
-# 👨‍💻 Developer Guide
+# Developer Guide
 
-Complete guide for developers working on the Contract Management System. This guide consolidates all developer-related documentation.
+Complete guide for developers working on Confidential AI Network (CAN). This guide consolidates all developer-related documentation.
 
-## 📋 Table of Contents
+## Table of Contents
 
 1. [Development Setup](#development-setup)
 2. [Project Structure](#project-structure)
 3. [Development Workflow](#development-workflow)
 4. [SCITT CCF Development](#scitt-ccf-development)
-5. [Differential Privacy Development](#differential-privacy-development)
-5a. [Key release](#key-release)
-6. [Testing](#testing)
-7. [Debugging](#debugging)
-8. [Deployment](#deployment)
-9. [Best Practices](#best-practices)
+5. [Key release](#key-release)
+6. [Differential Privacy Development](#differential-privacy-development)
+7. [Testing](#testing)
+8. [Debugging](#debugging)
+9. [Deployment](#deployment)
+10. [Best Practices](#best-practices)
 
 **Technical vocabulary** (MLX, Opacus, training modes, PETs, …): [GLOSSARY.md](GLOSSARY.md)
 
-## 🚀 Development Setup
+## Development Setup
 
 ### **Prerequisites**
 - **Node.js** (v16+) and **npm** (v8+)
@@ -61,7 +61,7 @@ cp secrets.env.example secrets.env
 ./manage-scitt-ccf.sh test
 ```
 
-## 🏗️ Project Structure
+## Project Structure
 
 ### **Root Directory**
 ```
@@ -112,7 +112,7 @@ frontend/
 └── tests/                   # Frontend tests
 ```
 
-## 🔄 Development Workflow
+## Development Workflow
 
 ### **Daily Development Process**
 
@@ -144,7 +144,7 @@ cd backend && npm run dev
 ./manage-scitt-ccf.sh switch ETHEREUM_ONLY
 ```
 
-## 🔗 SCITT CCF Development
+## SCITT CCF Development
 
 ### **Architecture Overview**
 
@@ -517,7 +517,7 @@ Local and dev use the mock KMS in `backend/services/keyReleaseClient.js`. `CAN_P
 
 The clean room coordinates the handshake and does not decide trust. Each owner’s broker does. The guide is [Key Orchestrator](security/KEY_MANAGEMENT_DESIGN.md#key-orchestrator). Portal **Start training** builds a DEK entry from each dataset owner and a MEK entry for the contract TDC from `metadata.kbsEndpoint`. The clean-room session created with the job is the room those brokers attest. `orchestrateOwners` does not read `datasetSelections`, `aiModelIds`, `encryption_key_id`, or `kmsConfigs`. A direct caller can still pass `owners`. The job stores one `dekReceivedAt` and one `mekReceivedAt`, and records them only when every owner returned a key wrapped to the session public key. See [Datasets, models, and the clean room](security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room). `CAN_GUEST_DECRYPT=true` with docker mode seals those keys to a public key generated in `backend/local-training/guest_entry.py`. The API method is `releaseToGuest`. It drops the API private key and does not open the wrap. `backend/local-training/guest_key.py` opens HPKE and `CANSEAL1` inside the container. The report stays simulated. The broker the orchestrator calls is `backend/sdk/owner-kbs.js`: `MockOwnerKbs` for local, `ProductionOwnerKbs` for an owner process, `HttpOwnerKbsClient` for an owner endpoint, and `ownerKbsHandlers` for `/nonce`, `/release`, and `/lease`. HPKE is `backend/services/hpke.js`. Cloud release is `backend/services/cloudKeyRelease.js`. `azure-skr`, `trustee`, `confidential-space`, and `nitro-enclave` return ciphertext only after their attestation check. `attested-tls` requires a verified SEV-SNP quote and an HPKE-wrapped key. A missing endpoint or quote fails closed.
 
-## 🔐 Differential Privacy Development
+## Differential Privacy Development
 
 ### **Overview**
 The differential privacy system provides privacy-preserving data analysis capabilities. This section covers how to develop, extend, and maintain the DP functionality.
@@ -983,7 +983,7 @@ curl -s -X POST http://localhost:5001/api/dp/test \
 **3. Database Connection Issues**
 ```bash
 # Check if DP tables exist
-psql -h localhost -U mukeshjoshi -d contract_management -c "\dt" | grep -i privacy
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "\dt" | grep -i privacy
 
 # Run migration if needed
 cd backend && node run-privacy-migration.js
@@ -1027,4 +1027,70 @@ const dpLogger = {
 - Graceful degradation when budget is exhausted
 - Clear error messages for debugging
 - Fallback mechanisms when possible
-- Comprehensive error logging 
+- Comprehensive error logging
+
+## Testing
+
+Run unit, Python trainer, and end-to-end suites from the repository root or package directories:
+
+```bash
+# Backend unit tests (Jest)
+cd backend && npm run test:unit
+
+# Enterprise Linux, Intel TDX, Vault/PKCS#11, and PQC Level 3/5 suites
+cd backend && npx jest --coverage=false \
+  tests/unit/linux-ccr-runner.test.js \
+  tests/unit/vault-signing-keys.test.js \
+  tests/unit/tdx-quote-and-binding.test.js \
+  tests/unit/pqc-phase4-level5-dual-signing.test.js \
+  tests/unit/pqc-hybrid.test.js
+
+# Python trainer, DP budget gate, and in-guest hybrid PQC self-tests
+python3 -m pytest backend/local-training/tests -q
+python3 backend/local-training/guest_key.py selftest
+python3 training/azure_guest_quote.py --self-test
+
+# Frontend Playwright E2E (requires healthy backend at http://localhost:5001/health)
+cd frontend && npm run test:e2e:chromium
+```
+
+Full test matrix, CI flags, and fixtures: [development/TESTING_GUIDE.md](development/TESTING_GUIDE.md) and [testing/E2E_TEST_DOCUMENTATION.md](testing/E2E_TEST_DOCUMENTATION.md).
+
+## Debugging
+
+Quick triage commands for the local development stack:
+
+```bash
+# Overall stack health (API, Keycloak, UI, PostgreSQL)
+npm run status
+npm run test:login --prefix backend
+
+# Repair common Keycloak client credentials / realm sync issues
+./fix-auth.sh
+
+# Inspect SCITT CCF ledger status
+./manage-scitt-ccf.sh status
+
+# Check backend health endpoint directly
+curl -s http://localhost:5001/health
+```
+
+For component-specific troubleshooting see [getting-started/TROUBLESHOOTING.md](getting-started/TROUBLESHOOTING.md), [Debugging SCITT CCF Issues](#debugging-scitt-ccf-issues), and [Debugging DP Issues](#debugging-dp-issues).
+
+## Deployment
+
+Environment configuration starts from `config/examples/config.env.example` (`config.env`) and `secrets.env.example` (`secrets.env`). Never commit secrets into `config.env`.
+
+| Target | Entry point |
+|--------|-------------|
+| Local Docker / native dev | [getting-started/QUICK_START.md](getting-started/QUICK_START.md) |
+| **Enterprise Linux (On-Premises)** | [architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md](architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md) (`OnPrem`, Kata CoCo / KVM SEV-SNP & Intel TDX, OpenBao/Vault Transit & PKCS#11) |
+| Cloud targets (Azure AKS, GCP GKE, OCI OKE, AWS) | [deployment/README.md](deployment/README.md) |
+| Production Kubernetes & security | [production/PRODUCTION_DEPLOYMENT_GUIDE.md](production/PRODUCTION_DEPLOYMENT_GUIDE.md) · [production/README.md](production/README.md) |
+
+## Best Practices
+
+- **Authentication:** Always authenticate via Keycloak; never bypass auth middleware or query database tables directly from UI/client code. Run `./fix-auth.sh` and `npm run test:login --prefix backend` after auth changes.
+- **Fail-closed security:** Keep `CAN_KEY_RELEASE_PROFILE=production` strict (refusing mock brokers, classical-only PQC without explicit break-glass, debug-enabled SEV-SNP/TDX quotes, and missing kubeconfig or `libvirtUri`).
+- **Small, verified changes:** Run `npm run status` and targeted unit/E2E tests before and after each change; rebuild `frontend` (`CI=false npm --prefix frontend run build`) when UI screens change.
+- **Documentation parity:** Keep canonical docs under `docs/` updated alongside code changes (see [DOC_STYLE.md](DOC_STYLE.md) and [README.md](README.md)).
