@@ -720,7 +720,7 @@ cd backend
 node run-privacy-migration.js
 
 # Or run manually
-psql -h localhost -U mukeshjoshi -d contract_management -f migrations/add-custom-privacy-fields.js
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -f migrations/add-custom-privacy-fields.js
 ```
 
 ### **Frontend Integration**

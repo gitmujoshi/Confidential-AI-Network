@@ -33,7 +33,16 @@ module.exports = {
     '<rootDir>/tests/unit/local-docker-training-runner.test.js',
     '<rootDir>/tests/unit/local-native-training-runner.test.js',
     '<rootDir>/tests/unit/tsp-cloud-providers.test.js',
-    '<rootDir>/tests/unit/role-crud.unit.test.js'
+    '<rootDir>/tests/unit/role-crud.unit.test.js',
+    '<rootDir>/tests/unit/pqc-hybrid.test.js',
+    '<rootDir>/tests/unit/pqc-phase4-level5-dual-signing.test.js',
+    '<rootDir>/tests/unit/tdx-quote-and-binding.test.js',
+    '<rootDir>/tests/unit/vault-signing-keys.test.js',
+    '<rootDir>/tests/unit/linux-ccr-runner.test.js',
+    '<rootDir>/tests/unit/trainer-run-record.test.js',
+    '<rootDir>/tests/unit/training-provider-guard.test.js',
+    '<rootDir>/tests/unit/owner-release-gate.test.js',
+    '<rootDir>/tests/unit/prr-foundation.test.js'
   ],
   collectCoverageFrom: [
     'services/**/*.js',

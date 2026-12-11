@@ -1,56 +1,46 @@
-console.log('🚀 Starting backend server with updated CORS configuration...');
-console.log('🚀 Starting backend server with CORS fix...');
+'use strict';
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-// Load environment variables based on NODE_ENV
+
+// Load environment files before validating runtime configuration
 if (process.env.NODE_ENV === 'test') {
   require('dotenv').config({ path: './config.test.env' });
 } else {
-  require("dotenv").config({ path: "../config.env" });
-  // Load secrets if available
-  try {
-    require("dotenv").config({ path: "../secrets.env" });
-  } catch (error) {
-    console.log('⚠️ Secrets file not found, using config.env only');
-  }
+  require('dotenv').config({ path: '../config.env' });
+  require('dotenv').config({ path: '../secrets.env' });
 }
+
+const { validateEnv, getRedactedSummary } = require('./config/env');
+const config = validateEnv(process.env);
+
+const { logger } = require('./services/logger');
+const { metricsRegistry, createMetricsMiddleware } = require('./services/metricsService');
+const { createRequestContextMiddleware } = require('./middleware/requestContext');
+const { createErrorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const db = require('./models');
 const BlockchainService = require('./services/blockchainService');
 const blockchainService = new BlockchainService();
-const { authenticateToken } = require('./middleware/auth');
+const { CANEscrowSweeper } = require('./services/canEscrowSweeper');
+const { assertKeyReleaseProfile } = require('./services/keyReleaseClient');
 
-// Ensure database models are synced
-async function syncDatabase() {
-  try {
-    console.log('🔧 Syncing database models...');
-    await db.sequelize.sync({ force: false, alter: false });
-    console.log('✅ Database models synced successfully');
-  } catch (error) {
-    console.error('❌ Database sync failed:', error.message);
-    // Don't fail startup, just log the error
-  }
-}
-
-// Import routes
+// Active API routers
 const authRouter = require('./routes/auth');
 const userRouter = require('./routes/users');
 const contractsRouter = require('./routes/contracts');
 const datasetsRouter = require('./routes/datasets');
 const scittCcfRouter = require('./routes/scitt-ccf');
-// const provenanceRouter = require('./routes/provenance'); // Temporarily disabled due to dependencies
 const didRouter = require('./routes/did');
 const dpdpRouter = require('./routes/dpdp');
 const contractSigningRouter = require('./routes/contractSigning');
 const aiModelsRouter = require('./routes/ai-models');
-// const aiModelsUploadRouter = require('./routes/ai-models-upload'); // Temporarily disabled due to middleware issues
 const notificationsRouter = require('./routes/notifications');
 const globalDeploymentRouter = require('./routes/globalDeployment');
 const blockchainRouter = require('./routes/blockchain');
 const platformEncryptionRouter = require('./routes/platform-encryption');
-// const trainingRouter = require('./routes/training'); // Temporarily disabled due to duplicate class issues
+const enhancedEncryptionRouter = require('./routes/enhanced-encryption');
 const constraintsRouter = require('./routes/constraints');
 const depaRouter = require('./routes/depa');
 const tdcTrainingRouter = require('../training/routes');
@@ -59,135 +49,125 @@ const canJcsRouter = require('./routes/can-jcs');
 const canCcrRouter = require('./routes/can-ccr');
 const canProvenanceRouter = require('./routes/can-provenance');
 const huggingfaceRouter = require('./routes/huggingface');
-const { CANEscrowSweeper } = require('./services/canEscrowSweeper');
-
-// Import role-specific routes
+const contractTemplatesRouter = require('./routes/contract-templates');
 const adminRouter = require('./routes/admin');
 const auditorRouter = require('./routes/auditor');
 const tdpRouter = require('./routes/tdp');
 const tdcRouter = require('./routes/tdc');
 const tspRouter = require('./routes/tsp');
-
-// Import infrastructure routes
 const infrastructureRouter = require('./routes/infrastructure');
-
-// Import differential privacy routes
 const differentialPrivacyRouter = require('./routes/differential-privacy-simple');
 
-// Import contract template routes
-const contractTemplatesRouter = require('./routes/contract-templates');
-
-// Import TEE model decryption routes  
-// const teeModelDecryptionRouter = require('./routes/tee-model-decryption'); // Temporarily disabled due to middleware issues
-
 const app = express();
-const PORT = process.env.PORT;
+const PORT = config.port;
 
-// Winston logger setup
-const winston = require('winston');
-const path = require('path');
-
-const logDir = path.join(__dirname, '../logs');
-const logLevel = process.env.LOG_LEVEL;
-
-const logger = winston.createLogger({
-  level: logLevel,
-  format: winston.format.combine(
-    winston.format.timestamp(),
-    winston.format.printf(({ timestamp, level, message }) => {
-      return `${timestamp} [${level.toUpperCase()}]: ${message}`;
-    })
-  ),
-  transports: [
-    new winston.transports.File({ filename: path.join(logDir, 'backend.log') }),
-    new winston.transports.Console()
-  ]
-});
-
-// Make logger available globally in backend
-module.exports.logger = logger;
-
-// Memory monitoring / GC loops only when running the server entrypoint (not when tests require this module)
-if (require.main === module) {
-  setInterval(() => {
-    const used = process.memoryUsage();
-    const heapUsedMB = Math.round(used.heapUsed / 1024 / 1024);
-    const heapTotalMB = Math.round(used.heapTotal / 1024 / 1024);
-    logger.info(`🧠 [Memory] Heap used: ${heapUsedMB}MB, Total: ${heapTotalMB}MB`);
-
-    if (heapUsedMB > 400) {
-      logger.warn(`⚠️ [Memory] High memory usage: ${heapUsedMB}MB`);
-    }
-  }, 30000);
-
-  setInterval(() => {
-    if (global.gc) {
-      global.gc();
-      logger.info('🗑️ [Memory] Garbage collection triggered');
-    }
-  }, 60000);
-}
-
-// Keycloak health check and auto-fix
-async function checkKeycloakHealth() {
-  try {
-    const axios = require('axios');
-    const response = await axios.get(`${process.env.KEYCLOAK_URL}/health`, { 
-      httpsAgent: new (require('https').Agent)({ rejectUnauthorized: false }) 
-    });
-    logger.info('✅ Keycloak health check passed');
-    return true;
-  } catch (error) {
-    logger.warn('⚠️ Keycloak health check failed, attempting auto-fix...');
-    try {
-      const { execSync } = require('child_process');
-      execSync('node auto-fix-keycloak.js', { cwd: __dirname, stdio: 'inherit' });
-      logger.info('✅ Keycloak auto-fix completed');
-      return true;
-    } catch (fixError) {
-      logger.error('❌ Keycloak auto-fix failed:', fixError.message);
-      return false;
-    }
-  }
-}
-
-// Security middleware
-app.use(helmet());
-
-// Rate limiting
-// const limiter = rateLimit({
-//   windowMs: 15 * 60 * 1000, // 15 minutes
-//   max: 1000 // limit each IP to 1000 requests per windowMs (increased for testing)
-// });
-// app.use(limiter);
-
-// CORS configuration - Permissive for development
-const corsOptions = {
-  origin: true, // Allow all origins in development
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin', 'X-CAN-Principal-Id'],
-  optionsSuccessStatus: 200 // Some legacy browsers choke on 204
+// Track runtime resources for clean graceful shutdown
+const runtimeHandles = {
+  server: null,
+  sweeper: null,
+  intervals: [],
+  shuttingDown: false
 };
 
+// Security & observability middleware
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(createRequestContextMiddleware(logger));
+app.use(createMetricsMiddleware(metricsRegistry));
+
+// CORS configuration: explicit allow-list when configured, permissive in dev
+const corsOptions = {
+  origin:
+    config.cors.allowedOrigins.length > 0
+      ? (origin, callback) => {
+          if (!origin || config.cors.allowedOrigins.includes(origin)) {
+            return callback(null, true);
+          }
+          return callback(new Error(`Origin ${origin} not allowed by CORS`));
+        }
+      : true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'Accept',
+    'Origin',
+    'X-CAN-Principal-Id',
+    'X-Request-Id'
+  ],
+  optionsSuccessStatus: 200
+};
 app.use(cors(corsOptions));
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health check endpoint
-app.get('/health', (req, res) => {
+// Liveness probes (/health preserved for backward compatibility; /healthz follows k8s conventions)
+function livenessHandler(req, res) {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     memory: process.memoryUsage(),
-    version: '1.0.0'
+    version: '1.0.0',
+    requestId: req.requestId
+  });
+}
+
+app.get('/health', livenessHandler);
+app.get('/healthz', livenessHandler);
+
+// Readiness probe: verifies PostgreSQL and key-release configuration
+app.get('/readyz', async (req, res) => {
+  if (runtimeHandles.shuttingDown) {
+    return res.status(503).json({
+      status: 'draining',
+      timestamp: new Date().toISOString(),
+      requestId: req.requestId
+    });
+  }
+
+  const checks = {};
+  let ready = true;
+
+  try {
+    await db.sequelize.authenticate();
+    checks.database = { status: 'ok' };
+  } catch (err) {
+    ready = false;
+    checks.database = { status: 'error', message: err.message };
+  }
+
+  try {
+    const keyRelease = assertKeyReleaseProfile();
+    checks.keyRelease = {
+      status: 'ok',
+      backend: keyRelease.backend,
+      profile: keyRelease.profile
+    };
+  } catch (err) {
+    ready = false;
+    checks.keyRelease = { status: 'error', message: err.message };
+  }
+
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'not_ready',
+    timestamp: new Date().toISOString(),
+    checks,
+    requestId: req.requestId
   });
 });
 
-// API routes
+// Prometheus metrics exposition
+app.get('/metrics', (_req, res) => {
+  res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  res.send(metricsRegistry.renderPrometheus());
+});
+
+// Core API routes
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/contracts', contractsRouter);
@@ -195,9 +175,7 @@ app.use('/api/datasets', datasetsRouter);
 app.use('/api/did', didRouter);
 app.use('/api/dpdp', dpdpRouter);
 app.use('/api/signing', contractSigningRouter);
-// app.use('/api/training', trainingRouter); // Temporarily disabled due to duplicate class issues
 app.use('/api/ai-models', aiModelsRouter);
-// app.use('/api/ai-models', aiModelsUploadRouter); // Temporarily disabled due to middleware issues
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/global-deployment', globalDeploymentRouter);
 app.use('/api/blockchain', blockchainRouter);
@@ -205,48 +183,17 @@ app.use('/api/constraints', constraintsRouter);
 app.use('/api/depa', depaRouter);
 app.use('/api/tdc/training', tdcTrainingRouter);
 app.use('/api/tdc/inference', tdcInferenceRouter);
-// Confidential AI Network (CAN) parallel path (MVP)
+
+// Confidential AI Network (CAN) routes
 app.use('/api/can/jcs', canJcsRouter);
 app.use('/api/can/ccr', canCcrRouter);
 app.use('/api/can/provenance', canProvenanceRouter);
 app.use('/api/dev/huggingface', huggingfaceRouter);
 
-// Background escrow sweeper (MVP): enforce CAN deadlines even without API calls
-if (process.env.CAN_ESCROW_SWEEPER_ENABLED !== 'false' && process.env.NODE_ENV !== 'test') {
-  try {
-    const sweeper = new CANEscrowSweeper({
-      intervalMs: parseInt(process.env.CAN_ESCROW_SWEEPER_INTERVAL_MS || '5000', 10)
-    });
-    sweeper.start();
-    logger.info('✅ CAN escrow sweeper started');
-  } catch (e) {
-    logger.warn(`⚠️ CAN escrow sweeper not started: ${e.message}`);
-  }
-}
-
-// Contract template routes
+// Platform & template routes
 app.use('/api/contract-templates', contractTemplatesRouter);
-
-// SCITT CCF routes
 app.use('/api/scitt-ccf', scittCcfRouter);
-// app.use('/api/provenance', provenanceRouter); // Temporarily disabled due to logger dependency issue
-
-// TEE model decryption routes
-// app.use('/api/tee', teeModelDecryptionRouter); // Temporarily disabled due to middleware issues
-
-// Multi-cloud TEE provisioning routes
-// const multiCloudTEERouter = require('./routes/multi-cloud-tee'); // Temporarily disabled due to duplicate class issues
-// app.use('/api/multi-cloud-tee', multiCloudTEERouter);
-
-// Environment marketplace routes
-// const environmentMarketplaceRouter = require('./routes/environment-marketplace'); // Temporarily disabled due to middleware issues
-// app.use('/api/marketplace', environmentMarketplaceRouter);
-
-// Platform encryption routes
 app.use('/api/platform-encryption', platformEncryptionRouter);
-
-// Enhanced encryption routes
-const enhancedEncryptionRouter = require('./routes/enhanced-encryption');
 app.use('/api/enhanced-encryption', enhancedEncryptionRouter);
 
 // Role-specific routes
@@ -257,143 +204,195 @@ app.use('/api/tdc', tdcRouter);
 app.use('/api/tsp', tspRouter);
 app.use('/api/ccrp', tspRouter); // legacy alias
 
-// Infrastructure routes
+// Infrastructure & DP routes
 app.use('/api/infrastructure', infrastructureRouter);
-
-// Environment monitoring routes
-// const environmentMonitoringRouter = require('./routes/environment-monitoring'); // Temporarily disabled due to duplicate class issues
-// app.use('/api/infrastructure', environmentMonitoringRouter);
-
-// Differential privacy routes
 app.use('/api/dp', differentialPrivacyRouter);
 
-// Debug routes
-const debugRouter = require('./routes/debug');
-app.use('/api/debug', debugRouter);
+// Debug routes (disabled in production unless explicitly enabled)
+if (config.features.enableDebugRoutes) {
+  const debugRouter = require('./routes/debug');
+  app.use('/api/debug', debugRouter);
+}
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-  logger.error('Unhandled error:', err);
-  res.status(500).json({
-    error: 'Internal server error',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
-  });
-});
+// 404 & centralized error handling
+app.use('*', notFoundHandler);
+app.use(createErrorHandler(logger));
 
-// 404 handler
-app.use('*', (req, res) => {
-  res.status(404).json({
-    error: 'Not found',
-    message: `Route ${req.originalUrl} not found`
-  });
-});
+function startBackgroundMonitors() {
+  const memInterval = setInterval(() => {
+    const used = process.memoryUsage();
+    const heapUsedMB = Math.round(used.heapUsed / 1024 / 1024);
+    const heapTotalMB = Math.round(used.heapTotal / 1024 / 1024);
+    if (heapUsedMB > 400) {
+      logger.warn('High heap memory usage', { heapUsedMB, heapTotalMB });
+    } else {
+      logger.debug('Memory heartbeat', { heapUsedMB, heapTotalMB });
+    }
+  }, 30000);
+  memInterval.unref();
+  runtimeHandles.intervals.push(memInterval);
 
-// Initialize services and start server
+  if (config.features.sweeperEnabled && !config.isTest) {
+    try {
+      const sweeper = new CANEscrowSweeper({
+        intervalMs: config.features.sweeperIntervalMs
+      });
+      sweeper.start();
+      runtimeHandles.sweeper = sweeper;
+      logger.info('CAN escrow sweeper started', {
+        intervalMs: config.features.sweeperIntervalMs
+      });
+    } catch (err) {
+      logger.warn('CAN escrow sweeper failed to start', { error: err.message });
+    }
+  }
+}
+
+async function connectDatabaseWithRetry(maxAttempts = 3, delayMs = 2000) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      await db.sequelize.authenticate();
+      logger.info('Database connection established', { attempt });
+      return;
+    } catch (err) {
+      if (attempt === maxAttempts) {
+        throw err;
+      }
+      logger.warn('Database connection failed; retrying', {
+        attempt,
+        maxAttempts,
+        error: err.message
+      });
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
+async function bootstrapCanSchema() {
+  try {
+    await db.sequelize.query(
+      "ALTER TABLE can_jcs_jobs ADD COLUMN IF NOT EXISTS \"ccrProvider\" VARCHAR NOT NULL DEFAULT 'local';"
+    );
+    await db.sequelize.query(
+      'ALTER TABLE can_jcs_jobs ADD COLUMN IF NOT EXISTS "trainingJobId" VARCHAR;'
+    );
+    await db.sequelize.query(
+      'ALTER TABLE can_jcs_jobs ALTER COLUMN "contractId" TYPE TEXT USING "contractId"::text;'
+    );
+    await db.sequelize.query(
+      'ALTER TABLE can_ccr_sessions ALTER COLUMN "contractId" TYPE TEXT USING "contractId"::text;'
+    );
+  } catch (err) {
+    logger.warn('CAN schema bootstrap skipped', { error: err.message });
+  }
+
+  try {
+    const { ensureContractLifecycleEnums } = require('./services/ensureContractLifecycleEnums');
+    await ensureContractLifecycleEnums(db.sequelize);
+  } catch (err) {
+    logger.warn('Contract lifecycle enum bootstrap skipped', { error: err.message });
+  }
+}
+
 async function initializeServices() {
   try {
-    const { assertKeyReleaseProfile } = require('./services/keyReleaseClient');
+    logger.info('Starting CAN backend', { config: getRedactedSummary(config) });
+
     const keyRelease = assertKeyReleaseProfile();
-    console.log(`🔑 Key release: ${keyRelease.backend} (${keyRelease.namespace}), profile ${keyRelease.profile}`);
-
-    // Initialize email service
-    const emailService = require('./services/emailService');
-    // Email service is auto-initialized in constructor
-    console.log('✅ Email service initialized');
-
-    // Test database connection with retry
-    console.log('🔍 Testing database connection...');
-    let retries = 3;
-    while (retries > 0) {
-      try {
-        await db.sequelize.authenticate();
-        logger.info('Database connection established successfully.');
-        break;
-      } catch (error) {
-        retries--;
-        if (retries === 0) {
-          throw error;
-        }
-        console.log(`⚠️ Database connection failed, retrying... (${retries} attempts left)`);
-        await new Promise(resolve => setTimeout(resolve, 2000));
-      }
-    }
-
-    // Sync database schema from models (create if not exists)
-    console.log('🏗️  Syncing database schema from models...');
-    await db.sequelize.sync({ force: false });
-    console.log('✅ Database schema synced successfully from models');
-
-    // CAN schema bootstrap (idempotent). This avoids local/dev breakage when
-    // migrations haven't been applied yet.
-    try {
-      await db.sequelize.query(
-        "ALTER TABLE can_jcs_jobs ADD COLUMN IF NOT EXISTS \"ccrProvider\" VARCHAR NOT NULL DEFAULT 'local';"
-      );
-      await db.sequelize.query(
-        "ALTER TABLE can_jcs_jobs ADD COLUMN IF NOT EXISTS \"trainingJobId\" VARCHAR;"
-      );
-      // Platform contractId is string; ensure CAN tables use TEXT.
-      await db.sequelize.query(
-        "ALTER TABLE can_jcs_jobs ALTER COLUMN \"contractId\" TYPE TEXT USING \"contractId\"::text;"
-      );
-      await db.sequelize.query(
-        "ALTER TABLE can_ccr_sessions ALTER COLUMN \"contractId\" TYPE TEXT USING \"contractId\"::text;"
-      );
-    } catch (e) {
-      // Ignore if CAN tables don't exist yet; they will be created when CAN is used.
-      logger.warn(`⚠️ CAN schema bootstrap skipped: ${e.message}`);
-    }
-
-    try {
-      const { ensureContractLifecycleEnums } = require('./services/ensureContractLifecycleEnums');
-      await ensureContractLifecycleEnums(db.sequelize);
-    } catch (e) {
-      logger.warn(`⚠️ Contract lifecycle enum bootstrap skipped: ${e.message}`);
-    }
-
-    // Initialize blockchain service only if enabled
-    if (process.env.BLOCKCHAIN_ENABLED !== 'false') {
-      console.log('🔗 Initializing blockchain service...');
-      await blockchainService.initialize();
-      logger.info('Blockchain service initialized successfully.');
-    } else {
-      console.log('ℹ️  Blockchain service disabled in configuration (BLOCKCHAIN_ENABLED=false)');
-    }
-
-    // Check Keycloak health (temporarily disabled)
-    // await checkKeycloakHealth();
-    console.log('⚠️ Keycloak health check skipped for now');
-
-    // Start server
-    app.listen(PORT, () => {
-      logger.info(`Server is running on port ${PORT}`);
-      logger.info(`Health check: http://localhost:${PORT}/health`);
-      logger.info(`API base URL: http://localhost:${PORT}/api`);
+    logger.info('Key release profile verified', {
+      backend: keyRelease.backend,
+      namespace: keyRelease.namespace,
+      profile: keyRelease.profile
     });
 
+    // Initialize email service (self-initializes on require)
+    require('./services/emailService');
+
+    await connectDatabaseWithRetry(3, 2000);
+    await db.sequelize.sync({ force: false });
+    await bootstrapCanSchema();
+
+    if (config.features.blockchainEnabled) {
+      await blockchainService.initialize();
+      logger.info('Blockchain service initialized');
+    } else {
+      logger.info('Blockchain service disabled by configuration');
+    }
+
+    startBackgroundMonitors();
+
+    runtimeHandles.server = app.listen(PORT, () => {
+      logger.info('HTTP server listening', {
+        port: PORT,
+        healthUrl: `http://localhost:${PORT}/healthz`,
+        readinessUrl: `http://localhost:${PORT}/readyz`,
+        metricsUrl: `http://localhost:${PORT}/metrics`
+      });
+    });
+
+    return runtimeHandles.server;
   } catch (error) {
-    logger.error('Failed to initialize services:', error);
-    console.error('Full error details:', error);
-    console.error('Error stack:', error.stack);
+    logger.error('Failed to initialize backend services', {
+      error: error.message,
+      stack: error.stack
+    });
     process.exit(1);
   }
 }
 
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  logger.info('SIGTERM received, shutting down gracefully');
+async function gracefulShutdown(signal) {
+  if (runtimeHandles.shuttingDown) return;
+  runtimeHandles.shuttingDown = true;
+  logger.info('Shutdown signal received; draining resources', { signal });
+
+  const forceTimer = setTimeout(() => {
+    logger.error('Graceful shutdown timed out; forcing exit', {
+      timeoutMs: config.shutdownTimeoutMs
+    });
+    process.exit(1);
+  }, config.shutdownTimeoutMs);
+  forceTimer.unref();
+
+  for (const timer of runtimeHandles.intervals) {
+    clearInterval(timer);
+  }
+  runtimeHandles.intervals = [];
+
+  if (runtimeHandles.sweeper) {
+    runtimeHandles.sweeper.stop();
+    runtimeHandles.sweeper = null;
+  }
+
+  if (runtimeHandles.server) {
+    await new Promise((resolve) => runtimeHandles.server.close(() => resolve()));
+    runtimeHandles.server = null;
+  }
+
+  try {
+    await db.sequelize.close();
+  } catch (err) {
+    logger.warn('Error closing database pool during shutdown', { error: err.message });
+  }
+
+  clearTimeout(forceTimer);
+  logger.info('Graceful shutdown complete', { signal });
   process.exit(0);
+}
+
+process.on('SIGTERM', () => {
+  gracefulShutdown('SIGTERM');
 });
 
 process.on('SIGINT', () => {
-  logger.info('SIGINT received, shutting down gracefully');
-  process.exit(0);
+  gracefulShutdown('SIGINT');
 });
 
-// Export app for testing
+// Export app and helpers for testing / backwards compatibility
 module.exports = app;
+module.exports.logger = logger;
+module.exports.config = config;
+module.exports.gracefulShutdown = gracefulShutdown;
 
-// Start only when executed directly (avoid sync/listen/process.exit on require() from tests/tools)
 if (require.main === module) {
   initializeServices();
 }

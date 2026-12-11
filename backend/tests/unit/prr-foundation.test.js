@@ -1,0 +1,217 @@
+'use strict';
+
+const express = require('express');
+const request = require('supertest');
+const { validateEnv, getRedactedSummary } = require('../../config/env');
+const { redactValue } = require('../../services/logger');
+const { MetricsRegistry, createMetricsMiddleware, normalizeRouteLabel } = require('../../services/metricsService');
+const { createRequestContextMiddleware } = require('../../middleware/requestContext');
+const {
+  ValidationError,
+  NotFoundError,
+  asyncHandler,
+  notFoundHandler,
+  createErrorHandler
+} = require('../../middleware/errorHandler');
+
+describe('Google PRR Foundation (Config, Logging, Metrics, Error Handling)', () => {
+  describe('config/env.js', () => {
+    test('parses valid defaults cleanly', () => {
+      const cfg = validateEnv({ NODE_ENV: 'test' });
+      expect(cfg.nodeEnv).toBe('test');
+      expect(cfg.port).toBe(5001);
+      expect(cfg.isTest).toBe(true);
+      expect(cfg.features.sweeperEnabled).toBe(false);
+    });
+
+    test('fails fast on invalid PORT or NODE_ENV', () => {
+      expect(() => validateEnv({ NODE_ENV: 'invalid-env', PORT: '99999' })).toThrow(
+        /Invalid environment configuration/
+      );
+    });
+
+    test('enforces production invariants (DB + strong JWT_SECRET)', () => {
+      expect(() =>
+        validateEnv({
+          NODE_ENV: 'production',
+          JWT_SECRET: 'short'
+        })
+      ).toThrow(/Production requires DATABASE_URL/);
+
+      const ok = validateEnv({
+        NODE_ENV: 'production',
+        PORT: '8080',
+        DB_HOST: 'pg.internal',
+        DB_NAME: 'can_prod',
+        JWT_SECRET: 'a-very-strong-random-production-secret-key-64-chars-long-0000'
+      });
+      expect(ok.isProduction).toBe(true);
+      expect(ok.features.enableDebugRoutes).toBe(false);
+      expect(ok.logFormat).toBe('json');
+
+      const summary = getRedactedSummary(ok);
+      expect(JSON.stringify(summary)).not.toContain('JWT_SECRET');
+      expect(summary.port).toBe(8080);
+    });
+  });
+
+  describe('services/logger.js redaction', () => {
+    test('redacts sensitive fields recursively without mutating safe metadata', () => {
+      const redacted = redactValue({
+        requestId: 'req-123',
+        password: 'super-secret-password',
+        headers: {
+          authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig',
+          'x-request-id': 'req-123'
+        },
+        nested: {
+          privateKey: '-----BEGIN PRIVATE KEY-----',
+          dek: 'deadbeef',
+          contractId: 'CTR-001'
+        }
+      });
+
+      expect(redacted.requestId).toBe('req-123');
+      expect(redacted.password).toBe('[REDACTED]');
+      expect(redacted.headers.authorization).toBe('[REDACTED]');
+      expect(redacted.headers['x-request-id']).toBe('req-123');
+      expect(redacted.nested.privateKey).toBe('[REDACTED]');
+      expect(redacted.nested.dek).toBe('[REDACTED]');
+      expect(redacted.nested.contractId).toBe('CTR-001');
+    });
+  });
+
+  describe('services/metricsService.js', () => {
+    test('normalizes UUIDs and numeric IDs to prevent label cardinality explosion', () => {
+      expect(
+        normalizeRouteLabel({
+          originalUrl: '/api/contracts/550e8400-e29b-41d4-a716-446655440000?foo=1'
+        })
+      ).toBe('/api/contracts/:uuid');
+      expect(normalizeRouteLabel({ originalUrl: '/api/users/42/profile' })).toBe(
+        '/api/users/:id/profile'
+      );
+    });
+
+    test('renders valid Prometheus exposition text', () => {
+      const registry = new MetricsRegistry();
+      registry.recordHttpRequest({
+        method: 'GET',
+        route: '/api/contracts',
+        statusCode: 200,
+        durationSeconds: 0.042
+      });
+      registry.recordKeyReleaseDecision('denied', 'DEBUG_REFUSED');
+
+      const output = registry.renderPrometheus();
+      expect(output).toContain('can_http_requests_total{method="GET",route="/api/contracts",status_class="2xx"} 1');
+      expect(output).toContain('can_key_release_decisions_total{outcome="denied",reason="DEBUG_REFUSED"} 1');
+      expect(output).toContain('can_http_request_duration_seconds_count 1');
+    });
+  });
+
+  describe('middleware/requestContext.js & errorHandler.js', () => {
+    function buildApp() {
+      const noopLogger = {
+        info: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+        child() {
+          return this;
+        }
+      };
+      const registry = new MetricsRegistry();
+      const app = express();
+      app.use(createRequestContextMiddleware(noopLogger));
+      app.use(createMetricsMiddleware(registry));
+
+      app.get('/ok', (req, res) => {
+        res.json({ ok: true, requestId: req.requestId });
+      });
+
+      app.get(
+        '/bad-input',
+        asyncHandler(async () => {
+          throw new ValidationError('Invalid contract payload', { field: 'contractId' });
+        })
+      );
+
+      app.get(
+        '/missing',
+        asyncHandler(async () => {
+          throw new NotFoundError('Contract not found');
+        })
+      );
+
+      app.get(
+        '/boom',
+        asyncHandler(async () => {
+          throw new Error('Unexpected internal database details');
+        })
+      );
+
+      app.get('/metrics', (_req, res) => {
+        res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+        res.send(registry.renderPrometheus());
+      });
+
+      app.use('*', notFoundHandler);
+      app.use(createErrorHandler(noopLogger));
+      return { app, noopLogger };
+    }
+
+    test('propagates valid X-Request-Id and mints UUID when absent', async () => {
+      const { app } = buildApp();
+      const withHeader = await request(app).get('/ok').set('X-Request-Id', 'trace-abc-123');
+      expect(withHeader.status).toBe(200);
+      expect(withHeader.headers['x-request-id']).toBe('trace-abc-123');
+      expect(withHeader.body.requestId).toBe('trace-abc-123');
+
+      const generated = await request(app).get('/ok');
+      expect(generated.status).toBe(200);
+      expect(generated.headers['x-request-id']).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      );
+    });
+
+    test('formats operational and unexpected errors consistently with requestId', async () => {
+      const { app } = buildApp();
+
+      const bad = await request(app).get('/bad-input').set('X-Request-Id', 'req-val-1');
+      expect(bad.status).toBe(400);
+      expect(bad.body).toMatchObject({
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid contract payload',
+        requestId: 'req-val-1',
+        details: { field: 'contractId' }
+      });
+
+      const missing = await request(app).get('/missing').set('X-Request-Id', 'req-404');
+      expect(missing.status).toBe(404);
+      expect(missing.body.code).toBe('NOT_FOUND');
+
+      const route404 = await request(app).get('/does-not-exist').set('X-Request-Id', 'req-nf');
+      expect(route404.status).toBe(404);
+      expect(route404.body).toMatchObject({
+        error: 'Not found',
+        code: 'NOT_FOUND',
+        requestId: 'req-nf'
+      });
+
+      const prevEnv = process.env.NODE_ENV;
+      try {
+        process.env.NODE_ENV = 'production';
+        const boom = await request(app).get('/boom').set('X-Request-Id', 'req-500');
+        expect(boom.status).toBe(500);
+        expect(boom.body.message).toBe('Something went wrong');
+        expect(boom.body.requestId).toBe('req-500');
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+      }
+
+      const metrics = await request(app).get('/metrics');
+      expect(metrics.status).toBe(200);
+      expect(metrics.text).toContain('can_http_requests_total');
+    });
+  });
+});

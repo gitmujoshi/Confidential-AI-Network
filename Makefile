@@ -87,7 +87,7 @@ db-reset: ## Reset database (WARNING: This will delete all data)
 # Keycloak operations
 keycloak-setup: ## Setup Keycloak
 	@echo "🔐 Setting up Keycloak..."
-	docker exec backend-dev node setup-keycloak-simple.js
+	docker exec backend-dev node setup-keycloak-persistent.js
 
 keycloak-admin: ## Open Keycloak admin console
 	@echo "🔐 Opening Keycloak admin console..."

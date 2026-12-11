@@ -643,14 +643,6 @@ const realApiService = {
     const response = await api.get(url);
     return response.data;
   },
-  getUsers: async () => {
-    const response = await api.get('/api/admin/users');
-    return response.data.users;
-  },
-  getDataset: async (datasetId) => {
-    const response = await api.get(`/api/datasets/${datasetId}`);
-    return response.data;
-  },
   getUser: (userId) => api.get(`/api/users/${userId}`),
   getUserByWallet: async (walletAddress) => {
     console.log('🌐 [API] getUserByWallet called with address:', walletAddress);
@@ -862,7 +854,6 @@ const mockApiService = {
   updatePassword: () => { throw new Error('Mock API: updatePassword() not implemented for registration testing'); },
   firstLoginPassword: () => { throw new Error('Mock API: firstLoginPassword() not implemented for registration testing'); },
   refreshToken: () => { throw new Error('Mock API: refreshToken() not implemented for registration testing'); },
-  verifyDID: () => { throw new Error('Mock API: verifyDID() not implemented for registration testing'); },
   forgotPassword: () => { throw new Error('Mock API: forgotPassword() not implemented for registration testing'); },
   resetPassword: () => { throw new Error('Mock API: resetPassword() not implemented for registration testing'); },
   verifyResetToken: () => { throw new Error('Mock API: verifyResetToken() not implemented for registration testing'); },

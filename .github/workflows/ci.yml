@@ -1,0 +1,83 @@
+name: Presubmit CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-hygiene:
+    name: Repo Hygiene & Doc Anchors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - run: node scripts/verify-repo-hygiene.js
+
+  backend-unit:
+    name: Backend Unit Tests (Jest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+      - name: Build shared value-objects
+        run: |
+          cd shared/valueObjects
+          npm ci
+          npm run build
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          npm ci
+      - name: Run hermetic unit test suite
+        run: npm --prefix backend run test:unit
+
+  python-pqc-and-trainer:
+    name: Python PQC & Local Trainer Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python test dependencies
+        run: python -m pip install --upgrade pip pytest cryptography
+      - name: Run Python PQC & trainer unit tests
+        run: python -m pytest backend/local-training/tests -q
+      - name: Run guest_key & quote self-tests
+        run: |
+          python backend/local-training/guest_key.py selftest
+          python training/azure_guest_quote.py --self-test
+
+  frontend-build:
+    name: Frontend Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build shared value-objects
+        run: |
+          cd shared/valueObjects
+          npm ci
+          npm run build
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+      - name: Build frontend bundle
+        run: CI=false npm --prefix frontend run build

@@ -32,7 +32,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Build shared value-objects package
@@ -72,7 +72,15 @@ jobs:
         run: |
           cd backend
           npm start &
-          sleep 30
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5001/healthz > /dev/null; then
+              echo "Backend is healthy"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Backend failed to become healthy within 30s"
+          exit 1
         env:
           NODE_ENV: test
           PORT: 5001

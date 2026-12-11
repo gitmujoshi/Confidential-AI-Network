@@ -198,3 +198,8 @@ deployment/azure/terraform/environments/*
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Generated HTML test reports
+test-report.html
+backend/test-report.html
+

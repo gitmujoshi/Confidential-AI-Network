@@ -1139,7 +1139,7 @@ curl -s -X POST http://localhost:5001/api/dp/test \
 #### **Fix DP Database Issues**
 ```bash
 # Check if DP tables exist
-psql -h localhost -U mukeshjoshi -d contract_management -c "\dt" | grep -i privacy
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "\dt" | grep -i privacy
 
 # Run DP migration if tables are missing
 cd backend && node run-privacy-migration.js
@@ -1202,13 +1202,13 @@ cd backend && node run-privacy-migration.js
 **Manual Fix:**
 ```bash
 # Check database tables
-psql -h localhost -U mukeshjoshi -d contract_management -c "\dt" | grep -i privacy
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "\dt" | grep -i privacy
 
 # Check migration files
 ls -la backend/migrations/ | grep -i privacy
 
 # Run migration manually
-psql -h localhost -U mukeshjoshi -d contract_management -f backend/migrations/add-privacy-budget-tables.js
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -f backend/migrations/add-privacy-budget-tables.js
 ```
 
 #### **3. "Insufficient Privacy Budget" Error**
@@ -1244,10 +1244,10 @@ curl -s -X POST http://localhost:5001/api/dp/budget/contract-123/reset
 **Manual Fix:**
 ```bash
 # Check budget in database
-psql -h localhost -U mukeshjoshi -d contract_management -c "SELECT * FROM \"PrivacyBudgets\" WHERE \"contractId\" = 'contract-123';"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "SELECT * FROM \"PrivacyBudgets\" WHERE \"contractId\" = 'contract-123';"
 
 # Reset budget manually
-psql -h localhost -U mukeshjoshi -d contract_management -c "UPDATE \"PrivacyBudgets\" SET \"remainingEpsilon\" = \"initialEpsilon\", \"remainingDelta\" = \"initialDelta\", \"budgetStatus\" = 'ACTIVE' WHERE \"contractId\" = 'contract-123';"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "UPDATE \"PrivacyBudgets\" SET \"remainingEpsilon\" = \"initialEpsilon\", \"remainingDelta\" = \"initialDelta\", \"budgetStatus\" = 'ACTIVE' WHERE \"contractId\" = 'contract-123';"
 ```
 
 #### **4. "Invalid Privacy Parameters" Error**
@@ -1413,7 +1413,7 @@ curl -s -X POST http://localhost:5001/api/dp/test \
 top -p $(pgrep -f "node server.js")
 
 # Monitor database performance
-psql -h localhost -U mukeshjoshi -d contract_management -c "SELECT * FROM pg_stat_activity WHERE state = 'active';"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "SELECT * FROM pg_stat_activity WHERE state = 'active';"
 ```
 
 #### **2. High Memory Usage**
@@ -1505,7 +1505,7 @@ curl -s -X POST http://localhost:5001/api/contracts/apply-dp \
 curl -s http://localhost:5001/api/dp/mechanisms
 
 # Check DP database tables
-psql -h localhost -U mukeshjoshi -d contract_management -c "\dt" | grep -i privacy
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "\dt" | grep -i privacy
 
 # Check DP service logs
 tail -f logs/backend.log | grep -i "differential\|privacy\|dp"
@@ -1514,13 +1514,13 @@ tail -f logs/backend.log | grep -i "differential\|privacy\|dp"
 #### **Database Diagnostics**
 ```bash
 # Check privacy budget status
-psql -h localhost -U mukeshjoshi -d contract_management -c "SELECT * FROM \"PrivacyBudgets\" LIMIT 5;"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "SELECT * FROM \"PrivacyBudgets\" LIMIT 5;"
 
 # Check privacy operation logs
-psql -h localhost -U mukeshjoshi -d contract_management -c "SELECT * FROM \"PrivacyOperationsLogs\" ORDER BY timestamp DESC LIMIT 5;"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "SELECT * FROM \"PrivacyOperationsLogs\" ORDER BY timestamp DESC LIMIT 5;"
 
 # Check privacy budget logs
-psql -h localhost -U mukeshjoshi -d contract_management -c "SELECT * FROM \"PrivacyBudgetLogs\" ORDER BY timestamp DESC LIMIT 5;"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "SELECT * FROM \"PrivacyBudgetLogs\" ORDER BY timestamp DESC LIMIT 5;"
 ```
 
 #### **Performance Monitoring**
@@ -1543,9 +1543,9 @@ pkill -f "node server.js"
 docker-compose down
 
 # Clear DP database tables
-psql -h localhost -U mukeshjoshi -d contract_management -c "DROP TABLE IF EXISTS \"PrivacyOperationsLogs\";"
-psql -h localhost -U mukeshjoshi -d contract_management -c "DROP TABLE IF EXISTS \"PrivacyBudgetLogs\";"
-psql -h localhost -U mukeshjoshi -d contract_management -c "DROP TABLE IF EXISTS \"PrivacyBudgets\";"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "DROP TABLE IF EXISTS \"PrivacyOperationsLogs\";"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "DROP TABLE IF EXISTS \"PrivacyBudgetLogs\";"
+psql -h localhost -U "${DB_USER:-postgres}" -d contract_management -c "DROP TABLE IF EXISTS \"PrivacyBudgets\";"
 
 # Recreate DP tables
 cd backend && node run-privacy-migration.js
