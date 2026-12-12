@@ -18,10 +18,12 @@ function redactValue(value, depth = 0) {
   }
   if (typeof value === 'object') {
     if (value instanceof Error) {
+      /** @type {Error & { code?: string }} */
+      const errVal = value;
       return {
-        name: value.name,
-        message: value.message,
-        code: value.code
+        name: errVal.name,
+        message: errVal.message,
+        code: errVal.code
       };
     }
     const clean = {};
@@ -68,6 +70,7 @@ function createAppLogger(options = {}) {
     );
   }
 
+  /** @type {winston.transport[]} */
   const transports = [new winston.transports.Console({ silent: options.silent === true })];
 
   if (nodeEnv !== 'test' && options.enableFileTransport !== false) {

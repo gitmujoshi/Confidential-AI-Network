@@ -48,6 +48,7 @@ function assertProductionPqcPolicy(env = process.env) {
   const profile = String(env.CAN_KEY_RELEASE_PROFILE || '').trim().toLowerCase();
   const allowClassical = String(env.CAN_ALLOW_CLASSICAL_IN_PRODUCTION || '').trim().toLowerCase() === 'true';
   if (profile === 'production' && pqcMode(env) === 'classical' && !allowClassical) {
+    /** @type {Error & { statusCode?: number, code?: string }} */
     const err = new Error(
       'PQC_CLASSICAL_FORBIDDEN_IN_PRODUCTION: CAN_PQC_MODE=classical is refused when CAN_KEY_RELEASE_PROFILE=production. Use hybrid (default) or set CAN_ALLOW_CLASSICAL_IN_PRODUCTION=true for audited break-glass.',
     );
@@ -76,6 +77,9 @@ function x25519Raw(privateKey) {
   const pkcs8 = privateKey.export({ format: 'der', type: 'pkcs8' });
   const rawPrivate = Buffer.from(pkcs8.subarray(pkcs8.length - X_LEN));
   const jwk = crypto.createPublicKey(privateKey).export({ format: 'jwk' });
+  if (!jwk.x) {
+    throw new Error('Failed to export X25519 public key coordinate');
+  }
   return {
     privateKey: rawPrivate,
     publicKey: Buffer.from(jwk.x, 'base64url'),
@@ -173,8 +177,11 @@ function combine(ssX, ssKem, ephPublic, kemCiphertext, { hash = 'sha256', info =
   return Buffer.from(crypto.hkdfSync(hash, ikm, salt, info, 32));
 }
 
+/**
+ * @param {{ recipientPublicKey?: string, plaintext?: Buffer | Uint8Array | string, version?: number }} [params]
+ */
 async function sealHybridVersion({ recipientPublicKey, plaintext, version = 1 } = {}) {
-  const body = Buffer.isBuffer(plaintext) ? plaintext : Buffer.from(plaintext);
+  const body = Buffer.isBuffer(plaintext) ? plaintext : Buffer.from(plaintext || '');
   const { x25519, mlkem } = parseHybridPublic(recipientPublicKey, { version });
   const kemLib = loadKem();
   const kem = version === 2 ? kemLib.ml_kem1024 : kemLib.ml_kem768;
@@ -207,6 +214,9 @@ async function sealHybridVersion({ recipientPublicKey, plaintext, version = 1 } 
   return `${prefix}${packed.toString('base64url')}`;
 }
 
+/**
+ * @param {{ recipientPrivateKey?: Buffer | Uint8Array, mlkemSecretKey?: Buffer | Uint8Array, encapsulated?: string, version?: number }} [params]
+ */
 async function openHybridVersion({ recipientPrivateKey, mlkemSecretKey, encapsulated, version = 1 } = {}) {
   const prefix = version === 2 ? 'hybrid2.' : 'hybrid1.';
   const pkPrefix = version === 2 ? 'hybrid2.pk.' : 'hybrid1.pk.';
@@ -249,27 +259,33 @@ async function openHybridVersion({ recipientPrivateKey, mlkemSecretKey, encapsul
   }
 }
 
+/** @param {{ recipientPublicKey?: string, plaintext?: Buffer | Uint8Array | string }} [params] */
 async function hybridSeal({ recipientPublicKey, plaintext } = {}) {
   return sealHybridVersion({ recipientPublicKey, plaintext, version: 1 });
 }
 
+/** @param {{ recipientPrivateKey?: Buffer | Uint8Array, mlkemSecretKey?: Buffer | Uint8Array, encapsulated?: string }} [params] */
 async function hybridOpen({ recipientPrivateKey, mlkemSecretKey, encapsulated } = {}) {
   return openHybridVersion({ recipientPrivateKey, mlkemSecretKey, encapsulated, version: 1 });
 }
 
+/** @param {{ recipientPublicKey?: string, plaintext?: Buffer | Uint8Array | string }} [params] */
 async function hybrid2Seal({ recipientPublicKey, plaintext } = {}) {
   return sealHybridVersion({ recipientPublicKey, plaintext, version: 2 });
 }
 
+/** @param {{ recipientPrivateKey?: Buffer | Uint8Array, mlkemSecretKey?: Buffer | Uint8Array, encapsulated?: string }} [params] */
 async function hybrid2Open({ recipientPrivateKey, mlkemSecretKey, encapsulated } = {}) {
   return openHybridVersion({ recipientPrivateKey, mlkemSecretKey, encapsulated, version: 2 });
 }
 
+/** @param {{ recipientPublicKey?: string, plaintext?: Buffer | Uint8Array | string }} [params] */
 async function hybridSealAuto({ recipientPublicKey, plaintext } = {}) {
   const version = String(recipientPublicKey || '').startsWith('hybrid2.pk.') ? 2 : 1;
   return sealHybridVersion({ recipientPublicKey, plaintext, version });
 }
 
+/** @param {{ recipientPrivateKey?: Buffer | Uint8Array, mlkemSecretKey?: Buffer | Uint8Array, encapsulated?: string }} [params] */
 async function hybridOpenAuto({ recipientPrivateKey, mlkemSecretKey, encapsulated } = {}) {
   const version = String(encapsulated || '').startsWith('hybrid2.') ? 2 : 1;
   return openHybridVersion({ recipientPrivateKey, mlkemSecretKey, encapsulated, version });
@@ -289,6 +305,7 @@ async function generateMlDsa65() {
   };
 }
 
+/** @param {{ message?: Buffer | Uint8Array | string, signature?: Buffer | Uint8Array | string, publicKey?: Buffer | Uint8Array | string }} [params] */
 async function verifyMlDsa65({ message, signature, publicKey } = {}) {
   const { ml_dsa65 } = loadDsa();
   const body = Buffer.isBuffer(message) ? message : Buffer.from(String(message));
@@ -311,6 +328,7 @@ async function generateMlDsa87() {
   };
 }
 
+/** @param {{ message?: Buffer | Uint8Array | string, signature?: Buffer | Uint8Array | string, publicKey?: Buffer | Uint8Array | string }} [params] */
 async function verifyMlDsa87({ message, signature, publicKey } = {}) {
   const { ml_dsa87 } = loadDsa();
   const body = Buffer.isBuffer(message) ? message : Buffer.from(String(message));
@@ -323,6 +341,7 @@ async function generateMlDsaForProfile(env = process.env) {
   return pqcProfile(env) === 'level5' ? generateMlDsa87() : generateMlDsa65();
 }
 
+/** @param {{ algorithm?: string, message?: Buffer | Uint8Array | string, secretKey?: Buffer | Uint8Array | string }} [params] */
 async function signMlDsaRaw({ algorithm, message, secretKey } = {}) {
   const dsaLib = loadDsa();
   const dsa = algorithm === 'ML-DSA-87' ? dsaLib.ml_dsa87 : dsaLib.ml_dsa65;
@@ -331,6 +350,7 @@ async function signMlDsaRaw({ algorithm, message, secretKey } = {}) {
   return Buffer.from(dsa.sign(bytes, sk));
 }
 
+/** @param {{ algorithm?: string, message?: Buffer | Uint8Array | string, signature?: Buffer | Uint8Array | string, publicKey?: Buffer | Uint8Array | string }} [params] */
 async function verifyMlDsaAuto({ algorithm, message, signature, publicKey } = {}) {
   if (algorithm === 'ML-DSA-87') {
     return verifyMlDsa87({ message, signature, publicKey });

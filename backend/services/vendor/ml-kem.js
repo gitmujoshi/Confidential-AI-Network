@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* Generated from @noble/post-quantum@0.8.0 ml-kem.js. Rebuild with npm run build:pqc. */
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;

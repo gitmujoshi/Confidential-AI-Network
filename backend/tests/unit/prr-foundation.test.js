@@ -14,6 +14,8 @@ const {
   createErrorHandler
 } = require('../../middleware/errorHandler');
 const { buildOpenApiSpec } = require('../../docs/openapi');
+const { renderApiDocsHtml } = require('../../docs/openapiDocsHtml');
+const { validateRequest } = require('../../middleware/validateRequest');
 
 describe('Google PRR Foundation (Config, Logging, Metrics, Error Handling)', () => {
   describe('config/env.js', () => {
@@ -227,6 +229,52 @@ describe('Google PRR Foundation (Config, Logging, Metrics, Error Handling)', () 
       expect(spec.paths['/signing/sign']).toBeDefined();
       expect(spec.paths['/can/jcs/jobs']).toBeDefined();
       expect(spec.components.schemas.ErrorEnvelope).toBeDefined();
+    });
+
+    test('renders interactive Swagger UI HTML pointing to /api/openapi.json', () => {
+      const html = renderApiDocsHtml({ specUrl: '/api/openapi.json' });
+      expect(html).toContain('SwaggerUIBundle');
+      expect(html).toContain('/api/openapi.json');
+      expect(html).toContain('Confidential AI Network');
+    });
+  });
+
+  describe('middleware/validateRequest.js', () => {
+    test('rejects invalid payloads with structured per-field issues and allows valid ones', async () => {
+      const noopLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn(), child() { return this; } };
+      const app = express();
+      app.use(express.json());
+      app.use(createRequestContextMiddleware(noopLogger));
+      app.post(
+        '/jobs',
+        validateRequest({
+          allowUnknownBody: false,
+          body: {
+            contractId: { type: 'string', required: true, minLength: 3 },
+            epochs: { type: 'number', min: 1, max: 50 },
+            profile: { type: 'string', enum: ['level3', 'level5'] }
+          }
+        }),
+        (req, res) => res.status(201).json({ accepted: req.body })
+      );
+      app.use(createErrorHandler(noopLogger));
+
+      const invalid = await request(app)
+        .post('/jobs')
+        .set('X-Request-Id', 'req-schema-1')
+        .send({ contractId: 'x', epochs: 99, profile: 'level1', sneaky: true });
+      expect(invalid.status).toBe(400);
+      expect(invalid.body.code).toBe('VALIDATION_ERROR');
+      expect(invalid.body.requestId).toBe('req-schema-1');
+      expect(invalid.body.details.issues.map((i) => i.field)).toEqual(
+        expect.arrayContaining(['contractId', 'epochs', 'profile', 'sneaky'])
+      );
+
+      const valid = await request(app)
+        .post('/jobs')
+        .send({ contractId: 'CTR-100', epochs: 5, profile: 'level5' });
+      expect(valid.status).toBe(201);
+      expect(valid.body.accepted.profile).toBe('level5');
     });
   });
 });

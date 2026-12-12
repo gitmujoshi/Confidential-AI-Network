@@ -5,6 +5,7 @@
  */
 
 function deny(message, code) {
+  /** @type {Error & { code?: string, statusCode?: number }} */
   const err = new Error(message);
   err.code = code;
   err.statusCode = 409;
@@ -30,6 +31,9 @@ function reserveReleaseBudget(budget) {
   };
 }
 
+/**
+ * @param {{ profile?: string, claims?: Record<string, any>, contract?: Record<string, any> | null, budget?: Record<string, any> | null, now?: Date }} [params]
+ */
 function evaluateReleasePolicy({ profile, claims = {}, contract, budget, now = new Date() } = {}) {
   if (profile === 'production' && claims.tee_type === 'mock') {
     deny('Production policy refuses a mock TEE.', 'MOCK_TEE_REFUSED');

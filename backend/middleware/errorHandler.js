@@ -3,7 +3,11 @@
 const { logger: defaultLogger } = require('../services/logger');
 
 class AppError extends Error {
-  constructor(message, { statusCode = 500, code = 'INTERNAL_ERROR', details } = {}) {
+  /**
+   * @param {string} message
+   * @param {{ statusCode?: number, code?: string, details?: any }} [options]
+   */
+  constructor(message, { statusCode = 500, code = 'INTERNAL_ERROR', details = undefined } = {}) {
     super(message);
     this.name = this.constructor.name;
     this.statusCode = statusCode;

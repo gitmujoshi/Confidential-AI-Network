@@ -20,6 +20,7 @@ const { metricsRegistry, createMetricsMiddleware } = require('./services/metrics
 const { createRequestContextMiddleware } = require('./middleware/requestContext');
 const { createErrorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const { buildOpenApiSpec } = require('./docs/openapi');
+const { renderApiDocsHtml } = require('./docs/openapiDocsHtml');
 
 const db = require('./models');
 const BlockchainService = require('./services/blockchainService');
@@ -169,10 +170,18 @@ app.get('/metrics', (_req, res) => {
   res.send(metricsRegistry.renderPrometheus());
 });
 
-// Live OpenAPI 3.1.0 specification
+// Live OpenAPI 3.1.0 specification & interactive Swagger UI
 const openApiSpec = buildOpenApiSpec({ version: '1.0.0' });
+const openApiDocsPage = renderApiDocsHtml({ specUrl: '/api/openapi.json' });
 app.get('/api/openapi.json', (_req, res) => {
   res.json(openApiSpec);
+});
+app.get('/api/docs', (_req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data:;"
+  );
+  res.type('text/html; charset=utf-8').send(openApiDocsPage);
 });
 
 // Core API routes

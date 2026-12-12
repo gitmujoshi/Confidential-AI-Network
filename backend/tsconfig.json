@@ -17,6 +17,19 @@
     "types/**/*.d.ts",
     "config/env.js",
     "docs/openapi.js",
-    "services/metricsService.js"
+    "docs/openapiDocsHtml.js",
+    "middleware/requestContext.js",
+    "middleware/errorHandler.js",
+    "middleware/validateRequest.js",
+    "services/metricsService.js",
+    "services/migrationRunner.js",
+    "services/pqc.js",
+    "services/dualContractSigning.js",
+    "services/keyReleasePolicy.js",
+    "services/sevSnpQuote.js",
+    "services/tdxQuote.js"
+  ],
+  "exclude": [
+    "services/vendor/**"
   ]
 }
