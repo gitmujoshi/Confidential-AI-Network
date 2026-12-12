@@ -16,7 +16,7 @@ import {
   Stack,
   Divider,
 } from '@mui/material';
-import { ExpandMore, Code, ArrowForward } from '@mui/icons-material';
+import { ExpandMore, Code, ArrowForward, VerifiedUser, Lock, Shield, Hub } from '@mui/icons-material';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -199,16 +199,19 @@ const Login = () => {
         gridTemplateColumns: { xs: '1fr', md: '1.05fr 0.95fr' },
       }}
     >
-      {/* Brand panel — Stripe-style split auth */}
+      {/* Brand panel — Midnight Slate security console */}
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },
           flexDirection: 'column',
           justifyContent: 'space-between',
-          p: 6,
-          color: '#e2e8f0',
+          p: { md: 5, lg: 6 },
+          color: '#E2E8F0',
+          position: 'relative',
+          overflow: 'hidden',
           background:
-            'linear-gradient(135deg, #0d6efd 0%, #6610f2 100%)',
+            'radial-gradient(circle at 80% 18%, rgba(37, 99, 235, 0.34), transparent 48%), radial-gradient(circle at 18% 88%, rgba(13, 148, 136, 0.22), transparent 42%), linear-gradient(150deg, #070C16 0%, #0B1220 48%, #132240 100%)',
+          borderRight: '1px solid rgba(148, 163, 184, 0.14)',
         }}
       >
         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -216,47 +219,86 @@ const Login = () => {
             sx={{
               width: 40,
               height: 40,
-              borderRadius: '10px',
-              background: '#0d6efd',
+              borderRadius: '11px',
+              background: 'linear-gradient(135deg, #2563EB 0%, #0D9488 100%)',
               display: 'grid',
               placeItems: 'center',
-              fontWeight: 800,
-              color: '#fff',
+              color: '#FFFFFF',
+              boxShadow: '0 6px 18px rgba(37, 99, 235, 0.38)',
             }}
           >
-            CA
+            <VerifiedUser sx={{ fontSize: 22 }} />
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: 750, letterSpacing: '-0.02em' }}>
+            <Typography sx={{ fontWeight: 750, letterSpacing: '-0.02em', color: '#F8FAFC', fontSize: '1.05rem' }}>
               Confidential AI Network
             </Typography>
-            <Typography sx={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-              Secure multi-party contract console
+            <Typography sx={{ fontSize: '0.78rem', color: '#94A3B8' }}>
+              Multi-party governed AI &amp; contract console
             </Typography>
           </Box>
         </Stack>
 
-        <Box sx={{ maxWidth: 440 }}>
+        <Box sx={{ maxWidth: 460 }}>
+          <Typography
+            variant="overline"
+            sx={{
+              color: '#60A5FA',
+              letterSpacing: '0.12em',
+              display: 'inline-block',
+              mb: 1.5,
+            }}
+          >
+            ZERO-TRUST CONFIDENTIAL COMPUTING
+          </Typography>
           <Typography
             variant="h3"
             sx={{
-              fontWeight: 750,
-              letterSpacing: '-0.03em',
+              fontWeight: 800,
+              letterSpacing: '-0.035em',
               mb: 2,
-              color: '#f8fafc',
-              fontSize: { md: '2.35rem', lg: '2.6rem' },
+              color: '#F8FAFC',
+              fontSize: { md: '2.15rem', lg: '2.5rem' },
+              lineHeight: 1.15,
             }}
           >
-            Contracts, provenance, and confidential training — in one place.
+            Contracts, provenance, and confidential training — in one console.
           </Typography>
-          <Typography sx={{ color: '#94a3b8', fontSize: '1.05rem', lineHeight: 1.7 }}>
-            Sign in to manage datasets, negotiate Ricardian contracts, and run
-            privacy-preserving training across TDC, TDP, and TSP roles.
+          <Typography sx={{ color: '#CBD5E1', fontSize: '0.98rem', lineHeight: 1.65, mb: 3.5 }}>
+            Negotiate Ricardian contracts, verify hardware attestation quotes, and run
+            privacy-preserving training across TDC, TDP, TSP, and Auditor roles.
           </Typography>
+
+          <Stack spacing={1.25}>
+            {[
+              { icon: <Lock sx={{ fontSize: 16, color: '#60A5FA' }} />, text: 'Hybrid Post-Quantum key release (X25519 + ML-KEM-768/1024)' },
+              { icon: <Shield sx={{ fontSize: 16, color: '#2DD4BF' }} />, text: 'AMD SEV-SNP & Intel TDX hardware quote verification' },
+              { icon: <Hub sx={{ fontSize: 16, color: '#93C5FD' }} />, text: 'Tamper-evident SCITT CCF & Merkle provenance ledger' },
+            ].map((item) => (
+              <Stack
+                key={item.text}
+                direction="row"
+                spacing={1.25}
+                alignItems="center"
+                sx={{
+                  px: 1.5,
+                  py: 1,
+                  borderRadius: '10px',
+                  bgcolor: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(148, 163, 184, 0.14)',
+                }}
+              >
+                {item.icon}
+                <Typography sx={{ fontSize: '0.82rem', color: '#E2E8F0', fontWeight: 500 }}>
+                  {item.text}
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
         </Box>
 
-        <Typography sx={{ color: '#64748b', fontSize: '0.8rem' }}>
-          Built for regulated AI collaboration · DEPA · SCITT
+        <Typography sx={{ color: '#94A3B8', fontSize: '0.78rem' }}>
+          Built for regulated AI collaboration · DEPA /v1 · SCITT CCF · NIST PQC
         </Typography>
       </Box>
 
@@ -267,25 +309,49 @@ const Login = () => {
           alignItems: 'center',
           justifyContent: 'center',
           p: { xs: 3, sm: 5 },
-          bgcolor: '#f4f6f9',
+          bgcolor: '#F4F7FB',
         }}
       >
         <Paper
           elevation={0}
           sx={{
             width: '100%',
-            maxWidth: 420,
+            maxWidth: 430,
             p: { xs: 3, sm: 4 },
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 3,
+            border: '1px solid #E2E8F0',
+            borderRadius: 4,
+            boxShadow: '0 12px 36px rgba(15, 23, 42, 0.06)',
           }}
         >
-          <Typography variant="overline" color="text.secondary">
-            Welcome back
+          <Stack
+            direction="row"
+            spacing={1.25}
+            alignItems="center"
+            sx={{ display: { xs: 'flex', md: 'none' }, mb: 2.5 }}
+          >
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: '9px',
+                background: 'linear-gradient(135deg, #2563EB 0%, #0D9488 100%)',
+                display: 'grid',
+                placeItems: 'center',
+                color: '#FFFFFF',
+                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+              }}
+            >
+              <VerifiedUser sx={{ fontSize: 18 }} />
+            </Box>
+            <Typography sx={{ fontWeight: 750, letterSpacing: '-0.02em', fontSize: '0.98rem' }}>
+              Confidential AI Network
+            </Typography>
+          </Stack>
+          <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>
+            Console Sign In
           </Typography>
-          <Typography component="h1" variant="h4" sx={{ mt: 0.5, mb: 0.5, fontWeight: 750 }}>
-            Contract Management
+          <Typography component="h1" variant="h4" sx={{ mt: 0.5, mb: 0.5, fontWeight: 800, letterSpacing: '-0.025em' }}>
+            Welcome back
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             {oidcConfig?.loginMode === 'oidc_redirect'
@@ -358,21 +424,22 @@ const Login = () => {
           )}
 
           <Stack
-            direction={{ xs: 'column', sm: 'row' }}
+            direction="row"
             justifyContent="space-between"
-            alignItems={{ xs: 'stretch', sm: 'center' }}
+            alignItems="center"
             spacing={1}
-            sx={{ mt: 1.5 }}
+            sx={{ mt: 2, pt: 1.5, borderTop: '1px solid #F1F5F9' }}
           >
             <Button
-              fullWidth={false}
+              size="small"
               variant="text"
               onClick={() => navigate('/forgot-password')}
-              sx={{ justifyContent: 'flex-start', color: 'text.secondary', px: 0 }}
+              sx={{ color: 'text.secondary', px: 0.5, whiteSpace: 'nowrap', fontSize: '0.82rem' }}
             >
-              Forgot your password?
+              Forgot password?
             </Button>
             <Button
+              size="small"
               variant="text"
               onClick={() => {
                 localStorage.removeItem('authToken');
@@ -383,9 +450,9 @@ const Login = () => {
                 sessionStorage.setItem('navigatingToRegistration', 'true');
                 setTimeout(() => navigate('/register'), 100);
               }}
-              sx={{ fontWeight: 600, px: 0 }}
+              sx={{ fontWeight: 650, px: 0.5, whiteSpace: 'nowrap', fontSize: '0.82rem' }}
             >
-              Don't have an account? Sign Up
+              Create account →
             </Button>
           </Stack>
 

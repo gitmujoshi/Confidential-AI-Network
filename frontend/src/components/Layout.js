@@ -17,6 +17,7 @@ import {
   Avatar,
   Stack,
   Tooltip,
+  Divider,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -33,33 +34,53 @@ import {
   Add,
   CloudQueue,
   AccountTree,
+  VerifiedUser,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from 'react-query';
 import { useUser } from '../contexts/UserContext';
 import api from '../services/api';
 
-const drawerWidth = 268;
+const drawerWidth = 264;
 
 const roleChipSx = (role) => {
   const map = {
-    TDP: { bg: 'rgba(22, 78, 130, 0.12)', color: '#0e2c4b' },
-    TDC: { bg: 'rgba(15, 110, 86, 0.12)', color: '#0f6e56' },
-    TSP: { bg: 'rgba(61, 74, 92, 0.14)', color: '#243042' },
-    CCRP: { bg: 'rgba(61, 74, 92, 0.14)', color: '#243042' },
-    AppAdmin: { bg: 'rgba(180, 35, 24, 0.1)', color: '#8f1d16' },
-    Auditor: { bg: 'rgba(13, 110, 253, 0.1)', color: '#0d6efd' },
+    TDP: { bg: '#EFF6FF', color: '#1E40AF', border: '#BFDBFE' },
+    TDC: { bg: '#F0FDFA', color: '#0F766E', border: '#99F6E4' },
+    TSP: { bg: '#F1F5F9', color: '#334155', border: '#CBD5E1' },
+    CCRP: { bg: '#F1F5F9', color: '#334155', border: '#CBD5E1' },
+    AppAdmin: { bg: '#FFF1F2', color: '#9F1239', border: '#FECDD3' },
+    Auditor: { bg: '#F0F9FF', color: '#0369A1', border: '#BAE6FD' },
   };
-  const c = map[role] || { bg: 'rgba(100, 116, 139, 0.12)', color: '#475569' };
+  const c = map[role] || { bg: '#F1F5F9', color: '#475569', border: '#E2E8F0' };
   return {
     bgcolor: c.bg,
     color: c.color,
+    border: `1px solid ${c.border}`,
     fontWeight: 700,
     height: 24,
-    borderRadius: '6px',
+    borderRadius: '7px',
     '& .MuiChip-label': { px: 1 },
   };
 };
+
+const BrandMark = ({ size = 34 }) => (
+  <Box
+    sx={{
+      width: size,
+      height: size,
+      borderRadius: '9px',
+      background: 'linear-gradient(135deg, #2563EB 0%, #0D9488 100%)',
+      display: 'grid',
+      placeItems: 'center',
+      color: '#FFFFFF',
+      boxShadow: '0 4px 12px rgba(37, 99, 235, 0.35)',
+      flexShrink: 0,
+    }}
+  >
+    <VerifiedUser sx={{ fontSize: Math.round(size * 0.56) }} />
+  </Box>
+);
 
 const Layout = ({ children }) => {
   const navigate = useNavigate();
@@ -83,14 +104,14 @@ const Layout = ({ children }) => {
 
   const navigationItems = useMemo(
     () => [
-      { text: 'Dashboard', icon: <Dashboard fontSize="small" />, path: '/dashboard' },
-      { text: 'Datasets', icon: <Storage fontSize="small" />, path: '/datasets' },
-      { text: 'Contracts', icon: <Description fontSize="small" />, path: '/contracts' },
+      { text: 'Dashboard', icon: <Dashboard fontSize="small" />, path: '/dashboard', group: 'Workspace' },
+      { text: 'Datasets', icon: <Storage fontSize="small" />, path: '/datasets', group: 'Workspace' },
+      { text: 'Contracts', icon: <Description fontSize="small" />, path: '/contracts', group: 'Workspace' },
       ...(isTDC
         ? [
-            { text: 'Training', icon: <Psychology fontSize="small" />, path: '/tdc/training' },
-            { text: 'Inference', icon: <Biotech fontSize="small" />, path: '/tdc/inference' },
-            { text: 'CAN Jobs', icon: <Security fontSize="small" />, path: '/can/jobs' },
+            { text: 'Training', icon: <Psychology fontSize="small" />, path: '/tdc/training', group: 'Confidential Compute' },
+            { text: 'Inference', icon: <Biotech fontSize="small" />, path: '/tdc/inference', group: 'Confidential Compute' },
+            { text: 'CAN Jobs', icon: <Security fontSize="small" />, path: '/can/jobs', group: 'Confidential Compute' },
           ]
         : []),
       ...(currentUser?.partyType === 'TSP' || currentUser?.partyType === 'CCRP'
@@ -99,21 +120,24 @@ const Layout = ({ children }) => {
               text: 'Environments',
               icon: <CloudQueue fontSize="small" />,
               path: '/tsp/environments',
+              group: 'Clean Room Infra',
             },
             {
               text: 'Infrastructure',
               icon: <Security fontSize="small" />,
               path: '/tsp/infrastructure',
+              group: 'Clean Room Infra',
             },
             {
               text: 'Cloud Credentials',
               icon: <Security fontSize="small" />,
               path: '/tsp/cloud-credentials',
+              group: 'Clean Room Infra',
             },
           ]
         : []),
       ...(currentUser?.partyType === 'AppAdmin'
-        ? [{ text: 'Users', icon: <People fontSize="small" />, path: '/admin/users' }]
+        ? [{ text: 'Users', icon: <People fontSize="small" />, path: '/admin/users', group: 'Governance' }]
         : []),
       ...(currentUser?.partyType === 'Auditor' || currentUser?.partyType === 'AppAdmin'
         ? [
@@ -121,6 +145,7 @@ const Layout = ({ children }) => {
               text: 'Auditor',
               icon: <AccountTree fontSize="small" />,
               path: '/auditor/dashboard',
+              group: 'Governance',
             },
           ]
         : []),
@@ -128,15 +153,31 @@ const Layout = ({ children }) => {
         text: 'Notifications',
         icon: <Notifications fontSize="small" />,
         path: '/notifications',
+        group: 'Governance',
       },
       {
         text: 'Enterprise DID',
         icon: <Business fontSize="small" />,
         path: '/enterprise-did',
+        group: 'Governance',
       },
     ],
     [currentUser?.partyType, isTDC]
   );
+
+  const groupedItems = useMemo(() => {
+    const groups = [];
+    const map = new Map();
+    for (const item of navigationItems) {
+      if (!map.has(item.group)) {
+        const bucket = { name: item.group, items: [] };
+        map.set(item.group, bucket);
+        groups.push(bucket);
+      }
+      map.get(item.group).items.push(item);
+    }
+    return groups;
+  }, [navigationItems]);
 
   const pageTitle =
     navigationItems.find((item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`))
@@ -162,108 +203,136 @@ const Layout = ({ children }) => {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        bgcolor: '#ffffff',
-        color: '#212529',
+        bgcolor: '#0B1220',
+        color: '#E2E8F0',
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ px: 2.5, pt: 2.5, pb: 2, flexShrink: 0 }}>
+      {/* Brand header */}
+      <Box sx={{ px: 2.25, pt: 2.5, pb: 2, flexShrink: 0 }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Box
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: '9px',
-              background: '#0d6efd',
-              display: 'grid',
-              placeItems: 'center',
-              fontWeight: 800,
-              fontSize: 13,
-              color: '#fff',
-              letterSpacing: '-0.04em',
-            }}
-          >
-            CA
-          </Box>
+          <BrandMark size={36} />
           <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontWeight: 750,
                 fontSize: '0.95rem',
                 letterSpacing: '-0.02em',
-                color: '#212529',
+                color: '#F8FAFC',
                 lineHeight: 1.2,
               }}
             >
               Confidential AI
             </Typography>
-            <Typography sx={{ fontSize: '0.7rem', color: '#6c757d', mt: 0.25 }}>
+            <Typography sx={{ fontSize: '0.7rem', color: '#94A3B8', mt: 0.25, letterSpacing: '0.02em' }}>
               Network Console
             </Typography>
           </Box>
         </Stack>
       </Box>
 
-      <Box className="can-scroll" sx={{ px: 1.5, pb: 1, flex: 1, minHeight: 0, overflowY: 'auto' }}>
-        <Typography
-          variant="overline"
-          sx={{ px: 1.5, color: '#6c757d', display: 'block', mb: 0.5 }}
-        >
-          Navigate
-        </Typography>
-        <List disablePadding>
-          {navigationItems.map((item) => {
-            const isActive =
-              location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
-            return (
-              <ListItem key={item.text} disablePadding sx={{ mb: 0.25 }}>
-                <ListItemButton
-                  selected={isActive}
-                  onClick={() => go(item.path)}
-                  sx={{
-                    py: 1,
-                    px: 1.25,
-                    color: isActive ? '#ffffff' : '#495057',
-                    '&:hover': {
-                      bgcolor: 'rgba(13, 110, 253, 0.08)',
-                      color: '#0d6efd',
-                    },
-                    '&.Mui-selected': {
-                      bgcolor: '#0d6efd',
-                      color: '#ffffff',
-                      boxShadow: 'none',
-                      '&:hover': { bgcolor: '#0a58ca', color: '#ffffff' },
-                    },
-                  }}
-                >
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 36,
-                      color: isActive ? '#ffffff' : 'inherit',
-                    }}
-                  >
-                    {item.icon}
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={item.text}
-                    primaryTypographyProps={{
-                      fontSize: '0.875rem',
-                      fontWeight: isActive ? 650 : 500,
-                    }}
-                  />
-                  {item.text === 'Notifications' && unreadCount > 0 && (
-                    <Badge badgeContent={unreadCount} color="error" />
-                  )}
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
-        </List>
+      <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.12)', mx: 2, mb: 1.5 }} />
+
+      {/* Grouped navigation */}
+      <Box className="can-scroll" sx={{ px: 1, pb: 1.5, flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        {groupedItems.map((group, groupIdx) => (
+          <Box key={group.name} sx={{ mb: groupIdx === groupedItems.length - 1 ? 0 : 2 }}>
+            <Typography
+              variant="overline"
+              sx={{
+                px: 1.75,
+                color: '#64748B',
+                display: 'block',
+                mb: 0.65,
+                fontSize: '0.66rem',
+                letterSpacing: '0.1em',
+              }}
+            >
+              {group.name}
+            </Typography>
+            <List disablePadding>
+              {group.items.map((item) => {
+                const isActive =
+                  location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+                return (
+                  <ListItem key={item.text} disablePadding sx={{ mb: 0.35 }}>
+                    <ListItemButton
+                      selected={isActive}
+                      onClick={() => go(item.path)}
+                      sx={{
+                        position: 'relative',
+                        py: 0.9,
+                        px: 1.4,
+                        color: isActive ? '#FFFFFF' : '#94A3B8',
+                        borderRadius: '9px',
+                        '&::before': isActive
+                          ? {
+                              content: '""',
+                              position: 'absolute',
+                              left: 0,
+                              top: '20%',
+                              bottom: '20%',
+                              width: 3,
+                              borderRadius: '0 3px 3px 0',
+                              bgcolor: '#3B82F6',
+                            }
+                          : undefined,
+                        '&:hover': {
+                          bgcolor: isActive ? 'rgba(37, 99, 235, 0.24)' : 'rgba(148, 163, 184, 0.08)',
+                          color: '#F8FAFC',
+                        },
+                        '&.Mui-selected': {
+                          bgcolor: 'rgba(37, 99, 235, 0.2)',
+                          color: '#FFFFFF',
+                          '&:hover': { bgcolor: 'rgba(37, 99, 235, 0.26)' },
+                        },
+                      }}
+                    >
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 34,
+                          color: isActive ? '#60A5FA' : '#64748B',
+                        }}
+                      >
+                        {item.icon}
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={item.text}
+                        primaryTypographyProps={{
+                          fontSize: '0.84rem',
+                          fontWeight: isActive ? 650 : 500,
+                          letterSpacing: '-0.005em',
+                        }}
+                      />
+                      {item.text === 'Notifications' && unreadCount > 0 && (
+                        <Badge
+                          badgeContent={unreadCount}
+                          color="error"
+                          sx={{ '& .MuiBadge-badge': { fontSize: '0.68rem', height: 18, minWidth: 18 } }}
+                        />
+                      )}
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </Box>
+        ))}
       </Box>
 
-      <Box sx={{ flexShrink: 0, position: 'relative', zIndex: 1, bgcolor: '#ffffff', borderTop: '1px solid #dee2e6' }}>
-        <Box sx={{ px: 2, pt: 1.5 }}>
-          <Typography variant="overline" sx={{ color: '#6c757d', display: 'block', mb: 1 }}>
+      {/* Bottom quick actions & sign out */}
+      <Box
+        sx={{
+          flexShrink: 0,
+          bgcolor: 'rgba(15, 23, 42, 0.65)',
+          borderTop: '1px solid rgba(148, 163, 184, 0.14)',
+        }}
+      >
+        <Box sx={{ px: 2, pt: 1.75 }}>
+          <Typography
+            variant="overline"
+            sx={{ color: '#64748B', display: 'block', mb: 1, fontSize: '0.65rem' }}
+          >
             Quick actions
           </Typography>
           <Stack spacing={1}>
@@ -274,11 +343,7 @@ const Layout = ({ children }) => {
                 size="small"
                 startIcon={<Add />}
                 onClick={() => go('/contracts/create')}
-                sx={{
-                  justifyContent: 'flex-start',
-                  bgcolor: '#0d6efd',
-                  '&:hover': { bgcolor: '#0a58ca' },
-                }}
+                sx={{ justifyContent: 'flex-start' }}
               >
                 Create contract
               </Button>
@@ -291,11 +356,13 @@ const Layout = ({ children }) => {
               onClick={() => go('/datasets')}
               sx={{
                 justifyContent: 'flex-start',
-                color: '#212529',
-                borderColor: '#dee2e6',
+                color: '#E2E8F0',
+                bgcolor: 'rgba(255, 255, 255, 0.04)',
+                borderColor: 'rgba(148, 163, 184, 0.22)',
                 '&:hover': {
-                  borderColor: '#0d6efd',
-                  bgcolor: 'rgba(13, 110, 253, 0.06)',
+                  borderColor: 'rgba(96, 165, 250, 0.6)',
+                  bgcolor: 'rgba(37, 99, 235, 0.12)',
+                  color: '#FFFFFF',
                 },
               }}
             >
@@ -304,7 +371,7 @@ const Layout = ({ children }) => {
           </Stack>
         </Box>
 
-        <Box sx={{ p: 2, mt: 1 }}>
+        <Box sx={{ p: 1.75, mt: 0.75 }}>
           <Button
             fullWidth
             size="small"
@@ -314,8 +381,8 @@ const Layout = ({ children }) => {
             data-testid="logout-button"
             sx={{
               justifyContent: 'flex-start',
-              color: '#495057',
-              '&:hover': { color: '#b42318', bgcolor: 'rgba(180, 35, 24, 0.06)' },
+              color: '#94A3B8',
+              '&:hover': { color: '#FDA4AF', bgcolor: 'rgba(244, 63, 94, 0.12)' },
             }}
           >
             Sign out
@@ -334,7 +401,7 @@ const Layout = ({ children }) => {
           ml: { md: `${drawerWidth}px` },
         }}
       >
-        <Toolbar sx={{ gap: { xs: 0.75, sm: 1.5 }, px: { xs: 1.5, sm: 3 }, minHeight: { xs: 64, sm: 72 } }}>
+        <Toolbar sx={{ gap: { xs: 0.75, sm: 1.5 }, px: { xs: 1.5, sm: 3 }, minHeight: { xs: 60, sm: 66 } }}>
           <IconButton
             color="inherit"
             aria-label="open drawer"
@@ -348,15 +415,15 @@ const Layout = ({ children }) => {
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Typography
               variant="overline"
-              sx={{ display: { xs: 'none', md: 'block' }, color: 'text.secondary', lineHeight: 1 }}
+              sx={{ display: { xs: 'none', md: 'block' }, color: 'text.secondary', lineHeight: 1.1 }}
             >
-              Workspace
+              Confidential AI Network
             </Typography>
             <Typography
               variant="h6"
               component="div"
               noWrap
-              sx={{ fontSize: '1.05rem', fontWeight: 700, letterSpacing: '-0.02em' }}
+              sx={{ fontSize: '1.02rem', fontWeight: 750, letterSpacing: '-0.02em', color: 'text.primary' }}
             >
               {pageTitle}
             </Typography>
@@ -368,7 +435,15 @@ const Layout = ({ children }) => {
                 <IconButton
                   onClick={() => navigate('/notifications')}
                   size="small"
-                  sx={{ color: 'text.secondary' }}
+                  sx={{
+                    color: 'text.secondary',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: '9px',
+                    width: 34,
+                    height: 34,
+                    '&:hover': { bgcolor: '#F8FAFC', color: 'primary.main' },
+                  }}
                 >
                   <Badge badgeContent={unreadCount} color="error">
                     <Notifications fontSize="small" />
@@ -394,41 +469,58 @@ const Layout = ({ children }) => {
                     fontSize: '0.7rem',
                     height: 24,
                     borderColor: 'divider',
+                    bgcolor: '#F8FAFC',
                     color: 'text.secondary',
                   }}
                 />
               )}
 
-              <Tooltip title="Profile">
-                <IconButton onClick={() => navigate('/profile')} sx={{ p: 0.5 }}>
+              <Tooltip title="Account profile">
+                <Button
+                  onClick={() => navigate('/profile')}
+                  size="small"
+                  sx={{
+                    pl: 0.5,
+                    pr: { xs: 0.5, lg: 1.25 },
+                    py: 0.4,
+                    minWidth: 'auto',
+                    borderRadius: '999px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: '#FFFFFF',
+                    color: 'text.primary',
+                    '&:hover': { bgcolor: '#F8FAFC', borderColor: '#CBD5E1' },
+                  }}
+                >
                   <Avatar
                     sx={{
-                      width: 32,
-                      height: 32,
-                      bgcolor: 'primary.main',
-                      fontSize: '0.85rem',
+                      width: 28,
+                      height: 28,
+                      background: 'linear-gradient(135deg, #1D4ED8 0%, #0D9488 100%)',
+                      fontSize: '0.78rem',
                       fontWeight: 700,
+                      mr: { xs: 0, lg: 1 },
                     }}
                   >
                     {(currentUser.name || currentUser.email || 'U').charAt(0).toUpperCase()}
                   </Avatar>
-                </IconButton>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      display: { xs: 'none', lg: 'block' },
+                      maxWidth: 136,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      fontWeight: 600,
+                      fontSize: '0.82rem',
+                      color: 'text.primary',
+                    }}
+                  >
+                    {currentUser.name || currentUser.email}
+                  </Typography>
+                </Button>
               </Tooltip>
-
-              <Typography
-                variant="body2"
-                sx={{
-                  display: { xs: 'none', lg: 'block' },
-                  maxWidth: 140,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                  fontWeight: 600,
-                  color: 'text.primary',
-                }}
-              >
-                {currentUser.name || currentUser.email}
-              </Typography>
             </Stack>
           )}
         </Toolbar>
@@ -467,12 +559,12 @@ const Layout = ({ children }) => {
           minWidth: 0,
           height: '100%',
           overflow: 'auto',
-          pt: { xs: '80px', md: '88px' },
-          px: { xs: 1.5, sm: 2.5, md: 4 },
+          pt: { xs: '76px', md: '86px' },
+          px: { xs: 1.5, sm: 2.5, md: 3.5 },
           pb: 6,
         }}
       >
-        <Box sx={{ width: '100%', maxWidth: 1440, mx: 'auto' }}>{children}</Box>
+        <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto' }}>{children}</Box>
       </Box>
     </Box>
   );

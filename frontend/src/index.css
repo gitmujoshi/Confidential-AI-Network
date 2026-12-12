@@ -1,19 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 :root {
   color-scheme: light;
-  --can-ink: #122033;
-  --can-muted: #5c6b7e;
-  --can-surface: #eef1f5;
-  --can-line: #e3e8ef;
-  --can-accent: #0d6efd;
-  --can-accent-soft: rgba(13, 110, 253, 0.12);
-  --can-sidebar: #ffffff;
-  --can-hero-start: #0d6efd;
-  --can-hero-end: #6610f2;
-  --can-success: #0f6e56;
-  --can-warning: #9a6700;
-  --can-danger: #b42318;
+  --can-ink: #0f172a;
+  --can-muted: #475569;
+  --can-surface: #f4f7fb;
+  --can-line: #e2e8f0;
+  --can-accent: #1d4ed8;
+  --can-accent-bright: #2563eb;
+  --can-accent-soft: rgba(37, 99, 235, 0.09);
+  --can-sidebar: #0b1220;
+  --can-hero-start: #0b1220;
+  --can-hero-end: #172b52;
+  --can-success: #0f766e;
+  --can-warning: #b45309;
+  --can-danger: #be123c;
 }
 
 body {
@@ -22,7 +21,7 @@ body {
     'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f8f9fa;
+  background: var(--can-surface);
   color: var(--can-ink);
 }
 
@@ -59,12 +58,12 @@ body,
 
 .can-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b7c2ce transparent;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 .can-scroll::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 .can-scroll::-webkit-scrollbar-track {
@@ -72,14 +71,14 @@ body,
 }
 
 .can-scroll::-webkit-scrollbar-thumb {
-  background: #c5ced8;
+  background: #cbd5e1;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 .can-scroll::-webkit-scrollbar-thumb:hover {
-  background: #8b9aab;
+  background: #94a3b8;
   background-clip: padding-box;
   border: 2px solid transparent;
 }
@@ -105,13 +104,11 @@ pre {
 }
 
 .can-page-enter {
-  animation: can-fade-up 280ms ease-out;
+  animation: can-fade-up 240ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 /*
- * Compatibility layer for legacy utility classNames (Tailwind/Bootstrap leftovers).
- * Maps them onto the Confidential AI design tokens so dashboards/dialogs render
- * consistently without a full rewrite of every page.
+ * Compatibility layer for legacy utility classNames across role dashboards/dialogs.
  */
 .flex,
 .d-flex {
@@ -222,10 +219,10 @@ pre {
 }
 
 .rounded {
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .rounded-lg {
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .font-bold {
@@ -238,149 +235,171 @@ pre {
 .text-center {
   text-align: center;
 }
-/* Marketing role-dashboard cards: white surface, blue figure, uppercase label. */
+
+/* Executive KPI stat cards on role dashboards */
 .MuiCard-root:has(svg.text-3xl) {
-  border-radius: 12px;
-  border: 1px solid #dee2e6;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 .MuiCard-root:has(svg.text-3xl):hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
 }
 .MuiCardContent-root > .flex.items-center.justify-between:has(> svg.text-3xl) {
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: flex-start;
-  text-align: center;
-  gap: 0.35rem;
+  justify-content: space-between;
+  text-align: left;
+  gap: 0.85rem;
 }
 .MuiCardContent-root > .flex.items-center.justify-between:has(> svg.text-3xl) > div {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 0;
 }
 .MuiCard-root:has(svg.text-3xl) .MuiTypography-h4 {
-  order: -1;
-  color: #0d6efd;
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  color: #0f172a;
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.25rem;
 }
 .MuiCard-root:has(svg.text-3xl) .MuiTypography-body1,
 .MuiCard-root:has(svg.text-3xl) .MuiTypography-body2 {
-  color: #6c757d;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 svg.text-3xl {
-  width: 3rem;
-  height: 3rem;
-  padding: 0.7rem;
-  border-radius: 999px;
-  background: #212529;
-  color: #fff !important;
+  width: 2.85rem;
+  height: 2.85rem;
+  padding: 0.65rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+  color: #1d4ed8 !important;
+  border: 1px solid rgba(37, 99, 235, 0.14);
   box-sizing: border-box;
   flex-shrink: 0;
-  order: -2;
 }
 
+/* Executive Midnight Slate Hero Banner for Role Dashboards */
 .can-dash-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem 2rem;
-  margin-bottom: 0.25rem;
-  padding: 1.75rem 1.75rem 1.5rem;
-  border-radius: 12px;
-  color: #fff;
-  background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+  margin-bottom: 0.5rem;
+  padding: 1.75rem 2rem;
+  border-radius: 16px;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.34), transparent 48%),
+    radial-gradient(circle at 12% 95%, rgba(20, 184, 166, 0.18), transparent 42%),
+    linear-gradient(135deg, #0b1220 0%, #13213c 55%, #172b52 100%);
+  box-shadow: 0 12px 32px rgba(11, 18, 32, 0.14);
 }
 .can-dash-hero-copy {
   flex: 1 1 280px;
   min-width: 0;
 }
 .can-dash-hero h1 {
-  margin: 0 0 0.4rem;
-  color: #fff;
-  font-size: clamp(1.75rem, 2.4vw, 2.4rem);
-  font-weight: 700;
+  margin: 0 0 0.45rem;
+  color: #ffffff;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
 .can-dash-hero p {
   margin: 0;
-  max-width: 42rem;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 1.05rem;
-  line-height: 1.5;
+  max-width: 44rem;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
 .can-dash-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1rem;
+  margin-top: 1.15rem;
 }
 .can-dash-hero .MuiButton-contained {
-  background: #fff;
-  color: #0d6efd;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 .can-dash-hero .MuiButton-contained:hover {
-  background: #f8f9fa;
+  background: #f1f5f9;
 }
 .can-dash-hero .MuiButton-outlined {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.75);
+  color: #f8fafc;
+  border-color: rgba(226, 232, 240, 0.38);
+  background: rgba(255, 255, 255, 0.06);
 }
 .can-dash-hero .MuiButton-outlined:hover {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.14);
 }
 .can-dash-hero-user {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(8px);
 }
 .can-dash-hero-meta {
   text-align: right;
 }
 .can-dash-role {
   display: inline-block;
-  margin-bottom: 0.45rem;
-  padding: 0.35rem 0.75rem;
+  margin-bottom: 0.3rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 6px;
-  background: #fff;
-  color: #0d6efd;
-  font-size: 0.95rem;
-  font-weight: 600;
+  background: rgba(59, 130, 246, 0.24);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #bfdbfe;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .can-dash-welcome {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.85rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
 }
 .can-dash-name {
-  color: #fff;
+  color: #ffffff;
   font-weight: 700;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 .can-dash-avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.15rem;
+  background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1rem;
   flex-shrink: 0;
-}
-.can-dash-name {
-  overflow-wrap: anywhere;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
 }
 
 img,
@@ -404,7 +423,7 @@ canvas {
   .can-dash-hero {
     flex-direction: column;
     align-items: stretch;
-    padding: 1.25rem 1.1rem 1.15rem;
+    padding: 1.35rem 1.25rem;
     gap: 1rem;
   }
   .can-dash-hero-user {
@@ -414,10 +433,10 @@ canvas {
     text-align: left;
   }
   .can-dash-hero h1 {
-    font-size: 1.65rem;
+    font-size: 1.5rem;
   }
   .can-dash-hero p {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
   }
 }
 
@@ -426,7 +445,7 @@ canvas {
     flex: 1 1 100%;
   }
   .MuiCard-root:has(svg.text-3xl) .MuiTypography-h4 {
-    font-size: 2rem;
+    font-size: 1.625rem;
   }
   .MuiDialog-paper {
     margin: 12px;
@@ -440,6 +459,7 @@ canvas {
     flex: 1 1 auto;
   }
 }
+
 .text-gray-900 {
   color: var(--can-ink);
 }
@@ -459,7 +479,6 @@ canvas {
 .text-red-600 {
   color: var(--can-danger);
 }
-/* Remap former purple/indigo accents to slate/primary for brand consistency */
 .text-purple-600,
 .text-indigo-600 {
   color: #334155;
@@ -489,10 +508,10 @@ canvas {
   padding: 0.75rem 1rem;
   border-radius: 10px;
   border: 1px solid var(--can-line);
-  background: #fff;
+  background: #ffffff;
 }
 .alert-info {
   background: var(--can-accent-soft);
-  border-color: rgba(22, 78, 130, 0.2);
-  color: #0e2c4b;
+  border-color: rgba(29, 78, 216, 0.22);
+  color: #1e3a8a;
 }
