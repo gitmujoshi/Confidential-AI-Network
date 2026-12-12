@@ -84,7 +84,13 @@ def main() -> None:
         open_any_wrapped,
         _zero,
     )
+    from rust_guest_agent import find_rust_guest_agent, rust_keygen, rust_open_wrapped
 
+    rust_bin = (
+        None
+        if os.environ.get("CAN_DISABLE_RUST_GUEST_AGENT") == "1"
+        else find_rust_guest_agent()
+    )
     pqc_mode = os.environ.get("CAN_PQC_MODE", "hybrid").strip().lower()
     pqc_profile = os.environ.get("CAN_PQC_PROFILE", "level3").strip().lower()
     output_dir = Path(os.environ.get("OUTPUT_DIR", "/outputs"))
@@ -93,6 +99,7 @@ def main() -> None:
     if pqc_mode in ("classical", "off"):
         raw_private, hpke_public = generate_keypair()
         mlkem_secret = None
+        use_rust_open = False
         (output_dir / "guest-public.json").write_text(json.dumps({
             "hpkePublicKey": hpke_public,
             "pqcMode": "classical",
@@ -100,11 +107,16 @@ def main() -> None:
             "reportFormat": "SIMULATED",
         }))
     else:
-        kp = (
-            generate_hybrid2_keypair()
-            if pqc_profile in ("level5", "cnsa2", "cnsa-2.0", "cat5")
-            else generate_hybrid_keypair()
-        )
+        if rust_bin:
+            kp = rust_keygen(profile=pqc_profile, binary=rust_bin)
+            use_rust_open = True
+        else:
+            kp = (
+                generate_hybrid2_keypair()
+                if pqc_profile in ("level5", "cnsa2", "cnsa-2.0", "cat5")
+                else generate_hybrid_keypair()
+            )
+            use_rust_open = False
         raw_private = kp["x25519Private"]
         mlkem_secret = kp["mlkemSecret"]
         (output_dir / "guest-public.json").write_text(json.dumps({
@@ -125,7 +137,10 @@ def main() -> None:
             wrapped = item.get("wrappedKey")
             if not wrapped:
                 _fail("GUEST_KEY_MISSING")
-            opened = open_any_wrapped(wrapped, raw_private, mlkem_secret)
+            if use_rust_open and (wrapped.startswith("hybrid1.") or wrapped.startswith("hybrid2.")):
+                opened = rust_open_wrapped(wrapped, raw_private, mlkem_secret, binary=rust_bin)
+            else:
+                opened = open_any_wrapped(wrapped, raw_private, mlkem_secret)
             keys[(str(item.get("keyType") or ""), str(item.get("ownerId") or ""))] = opened
     finally:
         _zero(raw_private)

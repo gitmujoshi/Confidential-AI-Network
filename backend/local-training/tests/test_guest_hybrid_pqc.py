@@ -127,3 +127,23 @@ def test_run_manifest_records_safetensors_when_present(tmp_path: Path):
     assert manifest["artifact"]["serializationFormat"] == "safetensors+torch"
     assert manifest["artifact"]["safetensors"]["file"] == "model.safetensors"
     assert manifest["artifact"]["safetensors"]["bytes"] == len(b"safetensors-bytes")
+
+
+def test_rust_guest_agent_bridge_when_compiled():
+    import rust_guest_agent
+
+    rust_bin = rust_guest_agent.find_rust_guest_agent()
+    if not rust_bin:
+        pytest.skip("can-guest-agent binary not built in this environment")
+
+    dek = os.urandom(32)
+    kp = rust_guest_agent.rust_keygen(profile="level5", binary=rust_bin)
+    assert kp["hybridPublicKey"].startswith("hybrid2.pk.")
+    assert kp["backend"] == "rust-mlkem1024-zeroize"
+
+    wrapped = guest_key.hybrid2_seal(kp["hybridPublicKey"], dek)
+    opened = rust_guest_agent.rust_open_wrapped(
+        wrapped, kp["x25519Private"], kp["mlkemSecret"], binary=rust_bin
+    )
+    assert bytes(opened) == dek
+

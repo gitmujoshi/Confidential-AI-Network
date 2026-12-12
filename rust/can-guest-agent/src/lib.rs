@@ -428,6 +428,42 @@ pub fn encode_b64url(data: &[u8]) -> String {
     b64url_encode(data)
 }
 
+/// Request a hardware-signed attestation quote from the Linux kernel's
+/// `configfs-tsm` subsystem (`/sys/kernel/config/tsm/report/`), supported on
+/// AMD SEV-SNP and Intel TDX Linux >= 6.7 confidential guests.
+/// Fails closed with `CONFIGFS_TSM_UNAVAILABLE` on non-TEE hosts.
+pub fn request_configfs_tsm_quote(report_data: &[u8; 64]) -> Result<(String, Vec<u8>), String> {
+    let base = std::path::Path::new("/sys/kernel/config/tsm/report");
+    if !base.is_dir() {
+        return Err(
+            "CONFIGFS_TSM_UNAVAILABLE: /sys/kernel/config/tsm/report is not mounted on this host"
+                .into(),
+        );
+    }
+    let mut rand_suffix = [0u8; 8];
+    OsRng.fill_bytes(&mut rand_suffix);
+    let dir = base.join(format!("can-{}", b64url_encode(&rand_suffix)));
+    std::fs::create_dir(&dir).map_err(|e| format!("failed to allocate tsm report slot: {e}"))?;
+
+    let result = (|| -> Result<(String, Vec<u8>), String> {
+        std::fs::write(dir.join("inblob"), report_data)
+            .map_err(|e| format!("failed to write tsm inblob: {e}"))?;
+        let provider = std::fs::read_to_string(dir.join("provider"))
+            .unwrap_or_else(|_| "unknown".to_string())
+            .trim()
+            .to_string();
+        let outblob = std::fs::read(dir.join("outblob"))
+            .map_err(|e| format!("failed to read tsm outblob: {e}"))?;
+        if outblob.is_empty() {
+            return Err("CONFIGFS_TSM_EMPTY_QUOTE: hardware returned empty outblob".into());
+        }
+        Ok((provider, outblob))
+    })();
+
+    let _ = std::fs::remove_dir(&dir);
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -479,5 +515,14 @@ mod tests {
         let c = compute_report_data("nonce-2", "hybrid2.pk.abc");
         assert_eq!(a, b);
         assert_ne!(a, c);
+    }
+
+    #[test]
+    fn configfs_tsm_fails_closed_without_hardware() {
+        let rd = compute_report_data("nonce-hw", "hybrid2.pk.hw");
+        if !std::path::Path::new("/sys/kernel/config/tsm/report").is_dir() {
+            let err = request_configfs_tsm_quote(&rd).expect_err("must fail closed");
+            assert!(err.contains("CONFIGFS_TSM_UNAVAILABLE"));
+        }
     }
 }

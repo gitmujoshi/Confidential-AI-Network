@@ -26,6 +26,7 @@ const BlockchainService = require('./services/blockchainService');
 const blockchainService = new BlockchainService();
 const { CANEscrowSweeper } = require('./services/canEscrowSweeper');
 const { assertKeyReleaseProfile } = require('./services/keyReleaseClient');
+const { runPendingMigrations } = require('./services/migrationRunner');
 
 // Active API routers
 const authRouter = require('./routes/auth');
@@ -316,8 +317,17 @@ async function initializeServices() {
     require('./services/emailService');
 
     await connectDatabaseWithRetry(3, 2000);
-    await db.sequelize.sync({ force: false });
-    await bootstrapCanSchema();
+    if (String(process.env.DB_USE_MIGRATIONS || '').toLowerCase() === 'true') {
+      const migResult = await runPendingMigrations(db.sequelize, db.Sequelize, { logger });
+      logger.info('Database migrations verified', {
+        total: migResult.total,
+        alreadyApplied: migResult.alreadyApplied,
+        executed: migResult.executed.length
+      });
+    } else {
+      await db.sequelize.sync({ force: false });
+      await bootstrapCanSchema();
+    }
 
     if (config.features.blockchainEnabled) {
       await blockchainService.initialize();

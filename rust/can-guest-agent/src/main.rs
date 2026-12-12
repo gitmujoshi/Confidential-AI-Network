@@ -13,7 +13,7 @@ use std::process;
 
 use can_guest_agent::{
     compute_report_data, decrypt_canseal, encode_b64url, generate_hybrid_keypair, hybrid_open,
-    hybrid_seal, seal_canseal, HybridProfile,
+    hybrid_seal, request_configfs_tsm_quote, seal_canseal, HybridProfile,
 };
 use rand_core::{OsRng, RngCore};
 use serde::Deserialize;
@@ -89,6 +89,24 @@ fn run_bind_report_data(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn run_quote_tsm(args: &[String]) -> Result<(), String> {
+    if args.len() < 4 {
+        return Err("usage: can-guest-agent quote-tsm <nonce> <hybridPublicKey>".into());
+    }
+    let rd = compute_report_data(&args[2], &args[3]);
+    let (provider, quote) = request_configfs_tsm_quote(&rd)?;
+    println!(
+        "{}",
+        serde_json::json!({
+            "provider": provider,
+            "reportData": encode_b64url(&rd),
+            "quote": encode_b64url(&quote),
+            "quoteBytes": quote.len(),
+        })
+    );
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("");
@@ -98,8 +116,9 @@ fn main() {
         "keygen-hybrid2" => run_keygen(HybridProfile::Level5),
         "open-stdin" => run_open_stdin(),
         "bind-report-data" => run_bind_report_data(&args),
+        "quote-tsm" => run_quote_tsm(&args),
         _ => Err(
-            "usage: can-guest-agent selftest|keygen-hybrid|keygen-hybrid2|open-stdin|bind-report-data"
+            "usage: can-guest-agent selftest|keygen-hybrid|keygen-hybrid2|open-stdin|bind-report-data|quote-tsm"
                 .into(),
         ),
     };
