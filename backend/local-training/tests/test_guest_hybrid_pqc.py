@@ -50,8 +50,10 @@ def test_guest_hybrid_seal_open_and_zeroization():
     assert bytes(opened) == dek
 
     # Wrong ML-KEM key fails AES-256-GCM authentication
+    from cryptography.exceptions import InvalidTag
+
     other = guest_key.generate_hybrid_keypair()
-    with pytest.raises(Exception):
+    with pytest.raises((InvalidTag, ValueError)):
         guest_key.hybrid_open(kp["x25519Private"], other["mlkemSecret"], wrapped)
 
     guest_key._zero(kp["x25519Private"])

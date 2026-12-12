@@ -106,11 +106,11 @@ def _multiply_ntts(f: list[int], g: list[int]) -> list[int]:
 
 
 def _poly_add(a: list[int], b: list[int]) -> list[int]:
-    return [(x + y) % Q for x, y in zip(a, b)]
+    return [(x + y) % Q for x, y in zip(a, b, strict=True)]
 
 
 def _poly_sub(a: list[int], b: list[int]) -> list[int]:
-    return [(x - y) % Q for x, y in zip(a, b)]
+    return [(x - y) % Q for x, y in zip(a, b, strict=True)]
 
 
 def _sample_ntt(rho: bytes, j: int, i: int) -> list[int]:
@@ -260,10 +260,10 @@ def _decaps_params(dk: bytes, c: bytes, k: int, eta1: int, eta2: int, du: int, d
     c_prime = _kpke_encrypt(ek_pke, m_prime, r_prime, k, eta1, eta2, du, dv)
     same = 1 if len(c) == len(c_prime) else 0
     diff = 0
-    for a, b in zip(c, c_prime):
+    for a, b in zip(c, c_prime, strict=False):
         diff |= a ^ b
     mask = 0xFF if (same and diff == 0) else 0x00
-    return bytes((a & mask) | (b & (mask ^ 0xFF)) for a, b in zip(k_prime, k_bar))
+    return bytes((a & mask) | (b & (mask ^ 0xFF)) for a, b in zip(k_prime, k_bar, strict=True))
 
 
 def keygen(d: bytes | None = None, z: bytes | None = None) -> tuple[bytes, bytes]:
