@@ -6,8 +6,7 @@
  */
 
 const crypto = require('crypto');
-const fs = require('fs').promises;
-const path = require('path');
+const _fs = require('fs').promises;
 
 class SecureDataAccessService {
   constructor() {
@@ -132,7 +131,7 @@ class SecureDataAccessService {
       
       // Convert base64 strings back to buffers
       const encrypted = Buffer.from(encryptedData.data, 'base64');
-      const iv = Buffer.from(encryptedData.iv, 'base64');
+      const _iv = Buffer.from(encryptedData.iv, 'base64');
       const tag = Buffer.from(encryptedData.tag, 'base64');
       
       // Create decipher

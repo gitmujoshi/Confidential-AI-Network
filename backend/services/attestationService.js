@@ -5,7 +5,6 @@
  * across multiple cloud providers to ensure secure and trusted execution.
  */
 
-const crypto = require('crypto');
 
 class AttestationService {
   constructor() {

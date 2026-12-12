@@ -199,7 +199,7 @@ class LUKSEncryptionService {
           cipher: this.cipher,
           hash: this.hash,
           keySize: 256,
-          metadata: metadata
+          metadata: options.metadata || {}
         };
         
       } catch (error) {

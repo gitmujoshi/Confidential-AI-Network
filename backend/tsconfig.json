@@ -16,9 +16,11 @@
   "include": [
     "types/**/*.d.ts",
     "config/env.js",
+    "config/secrets.js",
     "docs/openapi.js",
     "docs/openapiDocsHtml.js",
     "middleware/requestContext.js",
+    "middleware/errorSanitizer.js",
     "middleware/errorHandler.js",
     "middleware/validateRequest.js",
     "services/metricsService.js",

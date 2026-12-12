@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../../config/secrets');
 const { ethers } = require('ethers');
 const db = require('../../models');
 const { authenticateToken, authRateLimit, logAuthEvent } = require('../../middleware/auth');
@@ -147,7 +148,7 @@ function createDidWalletRouter({ didService }) {
 
       const token = jwt.sign(
         { userId: user.id, walletAddress: user.walletAddress, email: user.email },
-        process.env.JWT_SECRET || 'your-secret-key',
+        getJwtSecret(),
         { expiresIn: '24h' }
       );
 

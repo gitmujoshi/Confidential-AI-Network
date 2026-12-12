@@ -1,7 +1,4 @@
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
-const { User, Contract, Signature, SigningEvent, UserKey, EnterpriseKey, SigningRequest } = require('../models');
-const keyManagementService = require('./keyManagementService');
+const { User, Contract, Signature, SigningEvent, UserKey, EnterpriseKey: _EnterpriseKey, SigningRequest: _SigningRequest } = require('../models');
 const signingKeyService = require('./signingKeyService');
 const scittCcfService = require('./scittCcfService');
 const AuditService = require('./auditService');

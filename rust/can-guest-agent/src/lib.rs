@@ -109,7 +109,7 @@ fn derive_aes_key(
 /// Generate an ephemeral X25519 + ML-KEM keypair for confidential key release.
 pub fn generate_hybrid_keypair(profile: HybridProfile) -> KeygenOutput {
     let mut rng = OsRng;
-    let x_secret = X25519Secret::random_from_rng(&mut rng);
+    let x_secret = X25519Secret::random_from_rng(rng);
     let x_public = X25519PublicKey::from(&x_secret);
     let x_priv_bytes = Zeroizing::new(x_secret.to_bytes());
     let x_pub_bytes = x_public.as_bytes();
@@ -191,7 +191,7 @@ pub fn hybrid_seal(hybrid_public_key: &str, plaintext: &[u8]) -> Result<String, 
     let recipient_x_pub = X25519PublicKey::from(x_pub_arr);
 
     let mut rng = OsRng;
-    let eph_secret = X25519Secret::random_from_rng(&mut rng);
+    let eph_secret = X25519Secret::random_from_rng(rng);
     let eph_public = X25519PublicKey::from(&eph_secret);
     let ss_x = Zeroizing::new(eph_secret.diffie_hellman(&recipient_x_pub).to_bytes());
 

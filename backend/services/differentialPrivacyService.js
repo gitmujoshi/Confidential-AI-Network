@@ -3,8 +3,6 @@
  * Implements differential privacy mechanisms for ContractFlow Pro
  */
 
-const crypto = require('crypto');
-const { promisify } = require('util');
 
 class DifferentialPrivacyService {
   constructor() {
@@ -187,7 +185,7 @@ class LaplaceMechanism {
    * Add Laplace noise to data
    */
   async addNoise(data, privacyParams, sensitivity) {
-    const { epsilon, delta } = privacyParams;
+    const { epsilon, delta: _delta } = privacyParams;
     const scale = sensitivity / epsilon;
     
     let output, noiseMetrics;
@@ -428,7 +426,7 @@ class PrivacyBudgetTracker {
    * Check if privacy budget allows the operation
    */
   async checkBudget(contractId, requestedEpsilon, requestedDelta) {
-    const db = await this.getDB();
+    const _db = await this.getDB();
     const currentBudget = await this.getCurrentBudget(contractId);
     
     if (!currentBudget) {

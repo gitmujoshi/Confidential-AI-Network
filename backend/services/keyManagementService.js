@@ -1,5 +1,4 @@
 const crypto = require('crypto');
-const { promisify } = require('util');
 
 class KeyManagementService {
   constructor() {
@@ -193,7 +192,7 @@ class KeyManagementService {
    * @returns {string} Decrypted private key
    */
   decryptPrivateKey(encryptedData, password) {
-    const { encrypted, iv, authTag, algorithm } = encryptedData;
+    const { encrypted, iv: _iv, authTag, algorithm } = encryptedData;
     const key = crypto.scryptSync(password, this.encryptionSalt, 32);
     const decipher = crypto.createDecipher(algorithm, key);
     
@@ -214,7 +213,7 @@ class KeyManagementService {
    */
   async generateSignature(data, privateKey, algorithm = this.defaultAlgorithm) {
     try {
-      const algorithmConfig = this.keyAlgorithms[algorithm];
+      const _algorithmConfig = this.keyAlgorithms[algorithm];
       
       // For ECDSA, we need to specify the hash algorithm
       const hashAlgorithm = algorithm === 'ECDSA-P256' ? 'sha256' : 'sha256';
@@ -246,7 +245,7 @@ class KeyManagementService {
    */
   async verifySignature(data, signature, publicKey, algorithm = this.defaultAlgorithm) {
     try {
-      const algorithmConfig = this.keyAlgorithms[algorithm];
+      const _algorithmConfig = this.keyAlgorithms[algorithm];
       
       // For ECDSA, we need to specify the hash algorithm
       const hashAlgorithm = algorithm === 'ECDSA-P256' ? 'sha256' : 'sha256';

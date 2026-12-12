@@ -3,7 +3,7 @@
  * Handles enterprise public key registration and management
  */
 
-const { User, EnterpriseKey, SigningRequest } = require('../models');
+const { User: _User, EnterpriseKey, SigningRequest: _SigningRequest } = require('../models');
 const crypto = require('crypto');
 
 class EnterpriseKeyService {

@@ -159,7 +159,7 @@ class EnhancedPlatformEncryptionService {
   async decryptData(encryptedData, tdcId, accessToken) {
     try {
       // Validate access token
-      const tokenPayload = await this.validateDataAccessToken(accessToken);
+      const _tokenPayload = await this.validateDataAccessToken(accessToken);
       
       // Determine decryption method
       const method = encryptedData.method || 'memory';

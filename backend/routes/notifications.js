@@ -103,7 +103,7 @@ router.get('/:userId', authenticateToken, logAuthEvent('GET_NOTIFICATIONS'), asy
 router.put('/:notificationId/read', authenticateToken, logAuthEvent('MARK_NOTIFICATION_READ'), async (req, res) => {
   try {
     const { notificationId } = req.params;
-    const { userId } = req.body;
+    const { userId: _userId } = req.body;
     const localUser = req.user.localUser;
 
     // Find the notification

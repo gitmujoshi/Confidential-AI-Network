@@ -25,7 +25,6 @@ const {
   getCloudIdpService,
 } = require('../services/cloudIdpRegistry');
 const db = require('../models');
-const axios = require('axios');
 const tokenBlacklist = require('../tokenBlacklist');
 
 async function attachDbUserFromIdpClaims(req, next, res, token, userInfo, authType) {
@@ -278,7 +277,8 @@ const authenticateToken = async (req, res, next) => {
     
     try {
       const jwt = require('jsonwebtoken');
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret-key');
+      const { getJwtSecret } = require('../config/secrets');
+      const decoded = jwt.verify(token, getJwtSecret());
       
       // Find user in database
       const user = await db.User.findOne({

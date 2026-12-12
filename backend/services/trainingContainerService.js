@@ -5,10 +5,9 @@
  * and monitoring training containers for AI model training.
  */
 
-const { spawn, exec } = require('child_process');
+const { spawn, exec: _exec } = require('child_process');
 const fs = require('fs').promises;
 const path = require('path');
-const crypto = require('crypto');
 
 class TrainingContainerService {
   constructor() {

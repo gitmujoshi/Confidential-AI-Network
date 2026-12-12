@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const { authenticateToken } = require('../middleware/auth');
 const keyManagementService = require('../services/keyManagementService');
 const db = require('../models');
-const { User, Contract, Signature, SigningEvent, UserKey } = db;
+const { User, Contract, Signature: _Signature, SigningEvent, UserKey } = db;
 
 // Get key management configuration (public endpoint)
 router.get('/config', (req, res) => {
@@ -594,7 +594,7 @@ router.get('/contracts/:contractId/signatures', authenticateToken, async (req, r
 // Get signing events for audit
 router.get('/events', authenticateToken, async (req, res) => {
   try {
-    const userId = req.user.localUser?.id || req.user.id;
+    const _userId = req.user.localUser?.id || req.user.id;
     const { limit = 50, offset = 0 } = req.query;
 
     // Only admin can view all events

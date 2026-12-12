@@ -335,7 +335,6 @@ async function createPkcs11SigningKey({ algorithm = 'ECDSA_P256', env = process.
   }
   try {
     // Optional native module installed on enterprise Linux HSM hosts.
-    // eslint-disable-next-line global-require, import/no-unresolved
     require('pkcs11js');
   } catch (_) {
     throw hsmUnavailable(

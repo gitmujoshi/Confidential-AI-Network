@@ -502,7 +502,7 @@ class BlockchainService {
 
     try {
       const tx = await this.provider.broadcastTransaction(signedTransaction);
-      const receipt = await tx.wait();
+      const _receipt = await tx.wait();
       
       return {
         success: true,

@@ -6,7 +6,6 @@
  */
 
 const { TSPAzureCredentials, User } = require('../models');
-const crypto = require('crypto');
 
 class TSPAzureCredentialsService {
   constructor() {
@@ -120,8 +119,9 @@ class TSPAzureCredentialsService {
    * @returns {boolean} Validation result
    */
   async validateCredentials(credentialId) {
+    let credentials = null;
     try {
-      const credentials = await TSPAzureCredentials.findByPk(credentialId);
+      credentials = await TSPAzureCredentials.findByPk(credentialId);
       
       if (!credentials) {
         throw new Error('Credentials not found');
@@ -378,7 +378,7 @@ class TSPAzureCredentialsService {
       try {
         // Test Azure provider
         const AzureProvider = require('./providers/azureProvider');
-        const azureProvider = new AzureProvider();
+        const _azureProvider = new AzureProvider();
         
         // Test basic connectivity
         const { ComputeManagementClient } = require('@azure/arm-compute');

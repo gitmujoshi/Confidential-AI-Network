@@ -18,29 +18,25 @@
 
 const express = require('express');
 const router = express.Router();
+const { getJwtSecret } = require('../config/secrets');
 const KeycloakService = require('../services/keycloakService');
 const keycloakService = new KeycloakService();
 const {
   getAuthProvider,
   isOidcAuthProvider,
-  getCloudIdpService,
   oidcProviderLabel,
 } = require('../services/cloudIdpRegistry');
 const db = require('../models');
 const tokenBlacklist = require('../tokenBlacklist');
 const { 
   authenticateToken, 
-  optionalAuth, 
-  authRateLimit, 
   logAuthEvent 
 } = require('../middleware/auth');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const rateLimit = require('express-rate-limit');
 const { ethers } = require('ethers');
 const DIDService = require('../services/didService');
 const didService = new DIDService();
-const crypto = require('crypto');
 const { createProfileOnboardingRouter } = require('./auth/profileOnboarding');
 const { createDidWalletRouter } = require('./auth/didWallet');
 const { createPasswordResetRouter } = require('./auth/passwordReset');
@@ -63,7 +59,6 @@ router.post('/register', logAuthEvent('REGISTER'), async (req, res) => {
       phoneNumber,
       website,
       location,
-      userType,
       walletAddress,
       publicKey,
       existingDID,
@@ -611,7 +606,7 @@ router.post('/login', logAuthEvent('LOGIN'), async (req, res) => {
           partyType: user.partyType,
           depaId: user.depaId 
         },
-        process.env.JWT_SECRET || 'dev-secret-key',
+        getJwtSecret(),
         { expiresIn: '24h' }
       );
       

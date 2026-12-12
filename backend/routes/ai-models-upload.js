@@ -21,7 +21,7 @@ const ScittIntegrationService = require('../services/scittIntegrationService');
 
 // Initialize services
 const provenanceService = new ProvenanceTrackingService();
-const encryptionService = new PlatformEncryptionService();
+const _encryptionService = new PlatformEncryptionService();
 const enhancedEncryptionService = new EnhancedPlatformEncryptionService();
 const scittService = ScittIntegrationService; // Already an instance
 

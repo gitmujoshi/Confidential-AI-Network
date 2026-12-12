@@ -18,6 +18,7 @@ const config = validateEnv(process.env);
 const { logger } = require('./services/logger');
 const { metricsRegistry, createMetricsMiddleware } = require('./services/metricsService');
 const { createRequestContextMiddleware } = require('./middleware/requestContext');
+const { createErrorSanitizerMiddleware } = require('./middleware/errorSanitizer');
 const { createErrorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const { buildOpenApiSpec } = require('./docs/openapi');
 const { renderApiDocsHtml } = require('./docs/openapiDocsHtml');
@@ -76,6 +77,7 @@ const runtimeHandles = {
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(createRequestContextMiddleware(logger));
+app.use(createErrorSanitizerMiddleware());
 app.use(createMetricsMiddleware(metricsRegistry));
 
 // CORS configuration: explicit allow-list when configured, permissive in dev

@@ -247,7 +247,7 @@ class GlobalDEPAIdService extends DEPAIdService {
    */
   registerDeployment(deploymentInfo) {
     try {
-      const { deploymentId, prefix, region, country, jurisdiction } = deploymentInfo;
+      const { deploymentId, prefix, region, country, jurisdiction: _jurisdiction } = deploymentInfo;
       
       // Validate required fields
       if (!deploymentId || !prefix || !region || !country) {

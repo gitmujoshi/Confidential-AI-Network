@@ -13,7 +13,6 @@
  */
 
 const redis = require('redis');
-const jwt = require('jsonwebtoken');
 const logger = require('../utils/logger');
 
 class SessionManagementService {

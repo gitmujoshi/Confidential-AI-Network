@@ -4,7 +4,6 @@ const fs = require('fs');
 const router = express.Router();
 const multer = require('multer');
 const db = require('../models');
-const { v4: uuidv4 } = require('uuid');
 const { authenticateToken } = require('../middleware/auth');
 const { persistUploadedFiles } = require('../services/datasetArtifactStorage');
 const { ACCEPT_ATTR } = require('../services/datasetIngestGate');

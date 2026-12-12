@@ -2,11 +2,14 @@ import json
 import os
 import sys
 import time
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from dp_config import _dp_number, _resolve_dp_config, resolve_dp_config
+from dp_config import (
+    _dp_number as _dp_number,
+    _resolve_dp_config,
+    resolve_dp_config as resolve_dp_config,
+)
 from ml_metadata import (
     assert_dp_budget,
     build_run_manifest,
@@ -20,10 +23,10 @@ from trainer_helpers import (
     _fast_dev,
     _find_staged_dataset,
     _first_catalog_model,
-    _has_imagefolder_layout,
-    _image_extensions,
+    _has_imagefolder_layout as _has_imagefolder_layout,
+    _image_extensions as _image_extensions,
     _infer_task,
-    _is_logistic_arch,
+    _is_logistic_arch as _is_logistic_arch,
     _load_hf_dataset,
     _now_iso,
     _resolve_architecture,
@@ -40,7 +43,6 @@ from trainers.tabular import train_tabular_csv_dir, train_tabular_iris
 
 
 def _build_vision_model(architecture: str, num_classes: int, fast: bool):
-    import torch
     import torch.nn as nn
     import torchvision.models as tv_models
 
@@ -171,7 +173,6 @@ def train_vision_image_folder(
 ) -> TrainResult:
     import torch
     from torch.utils.data import DataLoader, random_split
-    import torchvision
     from torchvision import transforms
     from torchvision.datasets import ImageFolder
 
@@ -221,7 +222,6 @@ def train_vision_image_folder(
 
 
 def train_vision_cifar10_small(out_dir: Path, epochs: int, fast: bool, architecture: str) -> TrainResult:
-    import torch
     from torch.utils.data import DataLoader, Subset
     import torchvision
     from torchvision import transforms

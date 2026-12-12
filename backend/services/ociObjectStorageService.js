@@ -36,9 +36,7 @@ function objectUri(bucket, objectName) {
 async function getObjectStorageClient() {
   try {
     // Optional dependency — not required for local Keycloak demos
-    // eslint-disable-next-line import/no-extraneous-dependencies, global-require
     const common = require('oci-common');
-    // eslint-disable-next-line import/no-extraneous-dependencies, global-require
     const objectstorage = require('oci-objectstorage');
     const provider = await new common.ConfigFileAuthenticationDetailsProvider();
     return new objectstorage.ObjectStorageClient({ authenticationDetailsProvider: provider });

@@ -48,7 +48,7 @@ router.get('/dashboard', authenticateToken, async (req, res) => {
     const totalDatasets = datasets.length;
     const activeContracts = contracts.filter(c => c.status === 'ACTIVE').length;
     const pendingContracts = contracts.filter(c => c.status.includes('PENDING')).length;
-    const activeBreaches = breaches.filter(b => b.status !== 'RESOLVED').length;
+    const _activeBreaches = breaches.filter(b => b.status !== 'RESOLVED').length;
 
     // Get recent activities
     const recentActivities = await AuditLog.findAll({

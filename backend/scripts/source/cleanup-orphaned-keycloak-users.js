@@ -16,7 +16,7 @@ const secretsPath = path.resolve(__dirname, '../../../secrets.env');
 require('dotenv').config({ path: configPath });
 try {
   require('dotenv').config({ path: secretsPath });
-} catch (_) {}
+} catch (_) { /* optional cleanup / probe ignored */ }
 
 const db = require('../../models');
 const KeycloakService = require('../../services/keycloakService');

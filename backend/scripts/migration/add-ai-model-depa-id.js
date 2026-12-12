@@ -74,7 +74,7 @@ main()
     console.error('❌ AI model DEPA ID migration failed:', err);
     try {
       await sequelize.close();
-    } catch (_) {}
+    } catch (_) { /* optional cleanup / probe ignored */ }
     process.exit(1);
   });
 

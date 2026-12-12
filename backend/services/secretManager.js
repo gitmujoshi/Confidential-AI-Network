@@ -18,7 +18,6 @@
  * - OCI
  */
 
-const crypto = require('crypto');
 
 class SecretManager {
   constructor() {

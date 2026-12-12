@@ -5,7 +5,7 @@
  * using Docker containers and local attestation simulation.
  */
 
-const { spawn, exec } = require('child_process');
+const { spawn, exec: _exec } = require('child_process');
 const fs = require('fs').promises;
 const path = require('path');
 const crypto = require('crypto');
@@ -145,7 +145,7 @@ class LocalTEEProvider {
       
       // Find container
       let container = null;
-      for (const [envId, env] of this.environments) {
+      for (const [_envId, env] of this.environments) {
         container = env.containers.find(c => c.id === containerId);
         if (container) break;
       }
@@ -177,7 +177,7 @@ class LocalTEEProvider {
       console.log(`🛑 Stopping local training container: ${containerId}`);
       
       // Find and stop container
-      for (const [envId, env] of this.environments) {
+      for (const [_envId, env] of this.environments) {
         const container = env.containers.find(c => c.id === containerId);
         if (container) {
           await this.stopLocalTrainingProcess(container);

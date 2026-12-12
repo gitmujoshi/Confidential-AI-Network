@@ -224,7 +224,7 @@ class ProvenanceTrackingService {
       };
       
       // Verify each node in the chain
-      for (const [nodeId, node] of session.nodes) {
+      for (const [nodeId] of session.nodes) {
         const nodeVerification = await this.verifyProvenanceNode(nodeId);
         chainVerification.nodeVerifications.push(nodeVerification);
       }
@@ -637,7 +637,7 @@ class ProvenanceTrackingService {
    * @returns {Object} Session
    */
   findSessionByNodeId(nodeId) {
-    for (const [sessionId, session] of this.provenanceTrees) {
+    for (const session of this.provenanceTrees.values()) {
       if (session.nodes.has(nodeId)) {
         return session;
       }

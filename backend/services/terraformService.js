@@ -8,7 +8,6 @@
 const { exec } = require('child_process');
 const fs = require('fs').promises;
 const path = require('path');
-const { v4: uuidv4 } = require('uuid');
 
 class TerraformService {
   constructor(workingDir = './deployment/azure/terraform/environments') {
@@ -878,9 +877,9 @@ chown -R training:training /home/training
 
 # Configure environment variables
 cat >> /home/training/.bashrc << EOF
-export CONTRACT_ID="${contract_id}"
-export ENVIRONMENT_ID="${environment_id}"
-export VM_INDEX="${vm_index}"
+export CONTRACT_ID="\${contract_id}"
+export ENVIRONMENT_ID="\${environment_id}"
+export VM_INDEX="\${vm_index}"
 export PYTHONPATH=/home/training/workspace
 EOF
 
@@ -906,9 +905,9 @@ chown training:training /home/training/startup.sh
 # Run startup script
 sudo -u training /home/training/startup.sh
 
-echo "Cloud-init completed for environment: ${environment_id}"
-echo "Contract ID: ${contract_id}"
-echo "VM Index: ${vm_index}"`;
+echo "Cloud-init completed for environment: \${environment_id}"
+echo "Contract ID: \${contract_id}"
+echo "VM Index: \${vm_index}"`;
   }
 
   /**

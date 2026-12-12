@@ -17,7 +17,7 @@ const rateLimit = require('express-rate-limit');
 const dpdpService = new DPDPService();
 
 // Rate limiting for DPDP endpoints
-const dpdpRateLimit = rateLimit({
+const _dpdpRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 50, // limit each IP to 50 requests per windowMs
   message: {

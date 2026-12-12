@@ -572,7 +572,7 @@ router.get('/recommendations',
         });
       }
 
-      const { user } = req;
+      const { user: _user } = req;
       const { category, budget, limit = 5 } = req.query;
 
       // Get active offerings

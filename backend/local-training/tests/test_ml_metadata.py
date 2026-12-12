@@ -6,7 +6,6 @@ No torch, opacus, or sklearn needed.
 
 import hashlib
 import json
-import os
 import sys
 import tempfile
 import unittest

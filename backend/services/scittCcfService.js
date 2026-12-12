@@ -18,7 +18,6 @@
 
 const { Op } = require('sequelize');
 const db = require('../models');
-const axios = require('axios');
 const ProvenanceService = require('./ProvenanceService');
 const { ContractId, Money, Duration, ValidationError } = require('@contract-management/value-objects');
 

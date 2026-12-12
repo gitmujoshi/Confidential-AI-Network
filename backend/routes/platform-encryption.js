@@ -134,7 +134,7 @@ router.post('/decrypt-data', authenticateToken, requireRole(['TDC']), async (req
 router.post('/create-data-access-token', authenticateToken, requireRole(['TDP']), async (req, res) => {
   try {
     const { tdcId, datasetId, purpose, contractId } = req.body;
-    const tdpId = req.user.id;
+    const _tdpId = req.user.id;
     
     if (!tdcId || !datasetId) {
       return res.status(400).json({

@@ -19,7 +19,6 @@ const {
   enhanceSecurity,
   manageSession,
   monitorUserBehavior,
-  securityAuditLog,
   securityHealthCheck,
   securityCleanup
 } = require('../middleware/securityEnhancement');

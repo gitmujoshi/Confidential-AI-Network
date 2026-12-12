@@ -5,7 +5,6 @@
  * federated learning, secure multi-party computation, and differential privacy.
  */
 
-const crypto = require('crypto');
 
 class PrivacyPreservingTrainingService {
   constructor() {
@@ -156,8 +155,7 @@ class PrivacyPreservingTrainingService {
       
       const {
         protocol = 'secure_sum',
-        threshold = 3,
-        parties = inputs.length
+        threshold = 3
       } = config;
       
       let result;

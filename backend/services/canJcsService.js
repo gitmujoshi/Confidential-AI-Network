@@ -577,7 +577,8 @@ class CANJcsService {
   _signBundle(payload) {
     // MVP signature: HMAC over JSON using a local secret.
     // Later phases: ECDSA-P256 signing key in KMS and publish public key in DID doc.
-    const secret = process.env.CAN_PLATFORM_SIGNING_SECRET || 'dev-can-signing-secret';
+    const { getPlatformSigningSecret } = require('../config/secrets');
+    const secret = getPlatformSigningSecret();
     const body = JSON.stringify(payload);
     return crypto.createHmac('sha256', secret).update(body).digest('hex');
   }

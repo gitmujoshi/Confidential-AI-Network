@@ -15,9 +15,11 @@ function signBody({ secret, timestamp, body }) {
   return crypto.createHmac('sha256', secret).update(base).digest('hex');
 }
 
+const { getWebhookSecret } = require('../config/secrets');
+
 class CANWebhookDispatcher {
   constructor({
-    secret = process.env.CAN_WEBHOOK_SECRET || 'dev-can-webhook-secret',
+    secret = getWebhookSecret(),
     timeoutMs = parseInt(process.env.CAN_WEBHOOK_TIMEOUT_MS || '5000', 10),
     maxAttempts = parseInt(process.env.CAN_WEBHOOK_MAX_ATTEMPTS || '3', 10)
   } = {}) {

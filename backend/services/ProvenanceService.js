@@ -1,7 +1,6 @@
 const MerkleTreeBuilder = require('./MerkleTreeBuilder');
 const HashCalculator = require('./HashCalculator');
 const ProofGenerator = require('./ProofGenerator');
-const { v4: uuidv4 } = require('uuid');
 
 class ProvenanceService {
   constructor() {

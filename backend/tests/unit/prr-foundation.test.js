@@ -3,9 +3,11 @@
 const express = require('express');
 const request = require('supertest');
 const { validateEnv, getRedactedSummary } = require('../../config/env');
+const { getJwtSecret, getPlatformSigningSecret, getWebhookSecret } = require('../../config/secrets');
 const { redactValue } = require('../../services/logger');
 const { MetricsRegistry, createMetricsMiddleware, normalizeRouteLabel } = require('../../services/metricsService');
 const { createRequestContextMiddleware } = require('../../middleware/requestContext');
+const { createErrorSanitizerMiddleware } = require('../../middleware/errorSanitizer');
 const {
   ValidationError,
   NotFoundError,
@@ -275,6 +277,50 @@ describe('Google PRR Foundation (Config, Logging, Metrics, Error Handling)', () 
         .send({ contractId: 'CTR-100', epochs: 5, profile: 'level5' });
       expect(valid.status).toBe(201);
       expect(valid.body.accepted.profile).toBe('level5');
+    });
+  });
+
+  describe('config/secrets.js & middleware/errorSanitizer.js', () => {
+    test('fails closed on missing or weak secrets in production and unifies dev defaults', () => {
+      expect(getJwtSecret({ NODE_ENV: 'development' })).toBe('dev-secret-key');
+      expect(getPlatformSigningSecret({ NODE_ENV: 'test' })).toBe('dev-can-signing-secret');
+      expect(getWebhookSecret({ NODE_ENV: 'test' })).toBe('dev-can-webhook-secret');
+
+      expect(() => getJwtSecret({ NODE_ENV: 'production' })).toThrow(/SECURITY_CONFIG_ERROR/);
+      expect(() =>
+        getJwtSecret({ NODE_ENV: 'production', JWT_SECRET: 'too-short' })
+      ).toThrow(/at least 32 characters/);
+
+      const strong = 's'.repeat(48);
+      expect(getJwtSecret({ NODE_ENV: 'production', JWT_SECRET: strong })).toBe(strong);
+    });
+
+    test('redacts internal DB/stack leaks on legacy 5xx JSON responses in production', async () => {
+      const noopLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn(), child() { return this; } };
+      const app = express();
+      app.use(createRequestContextMiddleware(noopLogger));
+      app.use(createErrorSanitizerMiddleware());
+      app.get('/legacy-500', (_req, res) => {
+        res.status(500).json({
+          error: 'Failed',
+          message: 'SequelizeDatabaseError: relation "users" does not exist',
+          details: 'at /app/backend/routes/foo.js:42',
+          stack: 'Error: boom\n    at ...'
+        });
+      });
+
+      const prev = process.env.NODE_ENV;
+      try {
+        process.env.NODE_ENV = 'production';
+        const res = await request(app).get('/legacy-500').set('X-Request-Id', 'req-san-1');
+        expect(res.status).toBe(500);
+        expect(res.body.requestId).toBe('req-san-1');
+        expect(res.body.stack).toBeUndefined();
+        expect(res.body.details).toBe('Internal server error');
+        expect(res.body.message).toBe('Internal server error');
+      } finally {
+        process.env.NODE_ENV = prev;
+      }
     });
   });
 });

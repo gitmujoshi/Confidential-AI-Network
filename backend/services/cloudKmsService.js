@@ -4,7 +4,6 @@
  */
 
 const crypto = require('crypto');
-const axios = require('axios');
 const azureKeyVault = require('./azureKeyVaultClient');
 
 class CloudKMSService {
@@ -290,7 +289,7 @@ class GoogleCloudKMSClient {
  */
 class OCIVaultClient {
   async sign(contractHash, keyId, credentials) {
-    const { compartmentId, vaultId, keyId: ociKeyId, userId, fingerprint, privateKey, region } = credentials;
+    const { compartmentId: _compartmentId, vaultId: _vaultId, keyId: ociKeyId, userId, fingerprint, privateKey, region } = credentials;
     
     // Note: In production, use oci-sdk
     const { KmsVaultClient, KmsCryptoClient } = require('oci-keymanagement');
@@ -304,7 +303,7 @@ class OCIVaultClient {
       region
     );
 
-    const kmsVaultClient = new KmsVaultClient({
+    const _kmsVaultClient = new KmsVaultClient({
       authenticationDetailsProvider: provider
     });
 

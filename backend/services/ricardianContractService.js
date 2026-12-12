@@ -13,7 +13,6 @@
  */
 
 const crypto = require('crypto');
-const { ethers } = require('ethers');
 const { Contract } = require('../models');
 const BlockchainService = require('./blockchainService');
 const DEPAIdService = require('./depaIdService');

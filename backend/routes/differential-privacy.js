@@ -105,7 +105,7 @@ router.get('/budget/:contractId', auth, async (req, res) => {
 router.get('/history/:contractId', auth, async (req, res) => {
   try {
     const { contractId } = req.params;
-    const { limit = 50, offset = 0, operationType, mechanism, startDate, endDate } = req.query;
+    const { limit = 50, offset = 0, operationType: _operationType, mechanism: _mechanism, startDate: _startDate, endDate: _endDate } = req.query;
     
     if (!contractId) {
       return res.status(400).json({ error: 'Contract ID is required' });
@@ -146,7 +146,7 @@ router.get('/history/:contractId', auth, async (req, res) => {
 router.get('/analytics/:contractId', auth, async (req, res) => {
   try {
     const { contractId } = req.params;
-    const { startDate, endDate } = req.query;
+    const { startDate: _startDate, endDate: _endDate } = req.query;
     
     if (!contractId) {
       return res.status(400).json({ error: 'Contract ID is required' });

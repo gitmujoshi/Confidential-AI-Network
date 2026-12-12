@@ -9,7 +9,7 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../../config.env') });
 try {
   require('dotenv').config({ path: path.resolve(__dirname, '../../../secrets.env') });
-} catch (_) {}
+} catch (_) { /* optional cleanup / probe ignored */ }
 
 const db = require('../../models');
 const DEPAIdService = require('../../services/depaIdService');
@@ -138,7 +138,7 @@ main()
     console.error('❌ Reset failed:', err);
     try {
       await db.sequelize.close();
-    } catch (_) {}
+    } catch (_) { /* optional cleanup / probe ignored */ }
     process.exit(1);
   });
 

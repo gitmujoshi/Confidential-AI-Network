@@ -11,7 +11,6 @@
  * - Compliance monitoring
  */
 
-const crypto = require('crypto');
 const db = require('../models');
 
 class DPDPService {

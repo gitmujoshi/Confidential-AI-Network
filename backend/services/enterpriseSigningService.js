@@ -51,7 +51,7 @@ class EnterpriseSigningService {
       const keyId = `ENT-${crypto.randomUUID()}`;
 
       // Store the enterprise key
-      const enterpriseKey = await EnterpriseKey.create({
+      const _enterpriseKey = await EnterpriseKey.create({
         keyId,
         userId,
         publicKey: JSON.stringify(publicKey),

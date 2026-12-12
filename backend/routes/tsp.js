@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { User, Contract, Notification, TSPAzureCredentials } = require('../models');
+const db = require('../models');
+const { User, Contract, Notification, TSPAzureCredentials: _TSPAzureCredentials } = db;
 const { authenticateToken } = require('../middleware/auth');
 const { normalizeTspCloudProviders } = require('../utils/tspCloudProviders');
 const { Op } = require('sequelize');

@@ -16,7 +16,6 @@ const { Contract, User, Dataset, AIModel, TrainingEnvironment, TrainingJob } = r
 const InfrastructureService = require('./infrastructureService');
 const NotificationService = require('./notificationService');
 const DataLoadingService = require('./dataLoadingService');
-const { v4: uuidv4 } = require('uuid');
 const { DifferentialPrivacyService } = require('./differentialPrivacyService');
 
 class TrainingService {
@@ -286,7 +285,7 @@ class TrainingService {
         
         // Create encryption key for training data
         const keyName = 'training-encryption-key';
-        const key = await keyVaultClient.vaults.beginCreateOrUpdate(
+        const _key = await keyVaultClient.vaults.beginCreateOrUpdate(
           resourceGroupName,
           keyVaultName,
           {

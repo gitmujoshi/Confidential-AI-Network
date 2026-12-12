@@ -4,10 +4,8 @@
 
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
 
 // Initialize DP service
-const dpService = require('../services/differentialPrivacyService');
 
 /**
  * @route GET /api/dp/mechanisms
@@ -70,7 +68,7 @@ router.get('/query-types', (req, res) => {
  */
 router.post('/test', async (req, res) => {
   try {
-    const { data, query, privacyParams } = req.body;
+    const { data, query: _query, privacyParams } = req.body;
     
     // Use test contract ID for testing
     const testParams = {

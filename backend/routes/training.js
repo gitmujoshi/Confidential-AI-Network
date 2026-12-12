@@ -219,7 +219,7 @@ router.get('/jobs', async (req, res) => {
 router.get('/logs/:jobId', async (req, res) => {
   try {
     const { jobId } = req.params;
-    const { lines = 100, follow = false } = req.query;
+    const { lines = 100, follow: _follow = false } = req.query;
     
     console.log(`📄 Getting training logs for job: ${jobId}`);
     

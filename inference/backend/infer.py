@@ -17,7 +17,7 @@ import json
 import pickle
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 
 IRIS_LABELS = ["setosa", "versicolor", "virginica"]

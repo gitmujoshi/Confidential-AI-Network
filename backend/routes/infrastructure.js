@@ -163,7 +163,7 @@ router.get('/environments', authenticateToken, async (req, res) => {
       includeOptions[0].where = contractPartyAccessOr(currentUserId);
     }
 
-    const { rows: environments, count: total } = await db.TrainingEnvironment.findAndCountAll({
+    const { rows: environments, count: _total } = await db.TrainingEnvironment.findAndCountAll({
       where: whereClause,
       include: includeOptions,
       order: [['createdAt', 'DESC']],

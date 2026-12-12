@@ -78,14 +78,9 @@ class DIDService {
    * @param {string} signature - The signature
    * @returns {Promise<boolean>} - True if signature is valid
    */
-  async verifySignature(did, message, signature) {
-    try {
-      // Mock implementation for testing
-      return true;
-    } catch (error) {
-      console.error('Error verifying signature:', error);
-      return false;
-    }
+  async verifySignature(_did, _message, _signature) {
+    // Mock implementation for testing
+    return true;
   }
 }
 

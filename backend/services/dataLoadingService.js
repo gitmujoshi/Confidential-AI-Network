@@ -13,9 +13,7 @@
  * - Synthetic datasets for testing
  */
 
-const fs = require('fs').promises;
-const path = require('path');
-const { v4: uuidv4 } = require('uuid');
+const _fs = require('fs').promises;
 
 class DataLoadingService {
   constructor() {
@@ -428,7 +426,6 @@ class DataLoadingService {
       samples = 1000,
       features = 10,
       classes = 2,
-      noise = 0.1,
       distribution = 'normal'
     } = config;
     

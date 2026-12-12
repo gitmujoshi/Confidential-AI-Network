@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../models');
 const { BlockchainService, NotificationService, ricardianContractService } = require('../services');
-const blockchainService = new BlockchainService();
+const _blockchainService = new BlockchainService();
 const notificationService = new NotificationService();
 const { authenticateToken } = require('../middleware/auth');
 const ContractValidationService = require('../services/contractValidationService');
@@ -18,30 +18,6 @@ const {
 const contractSigningService = require('../services/contractSigningService');
 const { endContract } = require('../services/contractLifecycleService');
 const { mergeDifferentialPrivacy } = require('../services/differentialPrivacyConfig');
-
-/**
- * Enhanced DID signature verification using DID service
- * Supports proper cryptographic verification for did:web, did:key, and did:ethr
- */
-async function verifyDIDSignature(did, message, signature) {
-  try {
-    console.log(`🔐 Verifying DID signature for: ${did}`);
-    console.log(`📝 Message: ${message}`);
-    console.log(`✍️ Signature: ${signature}`);
-
-    const DIDService = require('../services/didService');
-    const didService = new DIDService();
-
-    // Verify the signature using the enhanced DID service
-    const isValid = await didService.verifySignature(did, message, signature);
-    
-    console.log(`✅ DID signature verification result: ${isValid}`);
-    return isValid;
-  } catch (error) {
-    console.error('❌ Error verifying DID signature:', error);
-    return false;
-  }
-}
 
 /**
  * Contract Management Routes - Ricardian Contract Only
