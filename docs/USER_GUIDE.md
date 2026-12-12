@@ -1,6 +1,6 @@
 # Contract Management System — User Guide
 
-Last updated: 2026-12-08
+Last updated: 2026-12-11
 
 This guide is the order of work for a Training Data Provider (TDP), a Training Data Consumer (TDC), and a Confidential Clean Room Provider (CCRP, also called the TSP).
 
@@ -12,7 +12,7 @@ There are two flows. Do the portal flow first. Portal **Start training** now cre
 
 ## On this page
 
-1. [Sign in and choose a role](#1-sign-in-and-choose-a-role)
+1. [Sign in, console navigation, and roles](#1-sign-in-and-choose-a-role)
 2. [Configure before anyone trains](#2-configure-before-anyone-trains)
    - [Before a new TSP or TDC starts](#before-a-new-tsp-or-tdc-starts)
    - [Digital signing](#digital-signing)
@@ -26,12 +26,26 @@ There are two flows. Do the portal flow first. Portal **Start training** now cre
 
 ## 1. Sign in and choose a role
 
-### Logging in
+### Landing page & sign-in
 
-1. Navigate to the system URL.
-2. Enter your username and password.
-3. Change the password if prompted on the first login.
-4. Open the dashboard for your role.
+1. Navigate to the portal URL (`/`). The landing page displays live **Deployment Posture** (Deployment ID, region, jurisdiction, regulatory frameworks, and DEPA schema) along with **Create organization account**, **Sign in to console**, and **Product tour** links.
+2. Click **Sign in** (`/login`) to open the split-screen authentication console. Enter your email address and password (or click SSO when OIDC redirect mode is configured).
+3. Change the password if prompted on the first login (`/first-login`).
+4. You land on the role-specific dashboard inside the **Confidential AI Network Console**.
+
+### Console navigation & layout
+
+The portal uses a persistent **Midnight Slate navigation rail** grouped by workflow area, paired with a frosted top bar showing the active page title, **Notifications** bell with unread counter, your **Role badge**, monospace **DEPA ID** chip, and **Account profile** menu:
+
+| Navigation Group | Pages | Visible Roles |
+|---|---|---|
+| **Workspace** | **Dashboard**, **Datasets**, **Contracts** | All authenticated roles |
+| **Confidential Compute** | **Training**, **Inference**, **CAN Jobs** | TDC |
+| **Clean Room Infra** | **Environments**, **Infrastructure**, **Cloud Credentials** | TSP / CCRP |
+| **Governance** | **Users** (`AppAdmin`), **Auditor** (`Auditor` / `AppAdmin`), **Notifications**, **Enterprise DID** | Role-scoped + all roles |
+| **Quick actions** (rail footer) | **Create contract** (`TDC`), **Browse datasets** / **My datasets**, **Sign out** | All authenticated roles |
+
+Each role dashboard opens with a **Midnight Slate hero banner** (quick-action buttons + signed-in role badge) above KPI metric cards, a DEPA ID compliance panel, and live activity tables.
 
 ### User roles
 

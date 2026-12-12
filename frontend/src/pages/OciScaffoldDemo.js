@@ -51,12 +51,13 @@ function JsonBlock({ value, maxHeight = 360 }) {
       sx={{
         m: 0,
         p: 2,
-        bgcolor: '#1c1d1b',
-        color: '#e8e4da',
-        borderRadius: 1,
+        bgcolor: '#0B1220',
+        color: '#E2E8F0',
+        border: '1px solid #1E293B',
+        borderRadius: '10px',
         overflow: 'auto',
         fontSize: '0.78rem',
-        lineHeight: 1.45,
+        lineHeight: 1.5,
         maxHeight,
       }}
     >
@@ -72,14 +73,15 @@ function LogBlock({ text }) {
       sx={{
         m: 0,
         p: 2,
-        bgcolor: '#1c1d1b',
-        color: '#c8e6c9',
-        borderRadius: 1,
+        bgcolor: '#0B1220',
+        color: '#86EFAC',
+        border: '1px solid #1E293B',
+        borderRadius: '10px',
         overflow: 'auto',
         fontSize: '0.78rem',
-        lineHeight: 1.5,
+        lineHeight: 1.55,
         maxHeight: 420,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        fontFamily: '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
       }}
     >
       {text}
@@ -131,28 +133,45 @@ const OciScaffoldDemo = () => {
   const [tab, setTab] = useState(0);
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f4f2ec', pb: 6 }}>
-      <Box sx={{ borderBottom: '1px solid #d4cfc4', bgcolor: '#fffcf6', py: 2 }}>
-        <Container maxWidth={false}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', pb: 6 }}>
+      <Box
+        sx={{
+          color: '#F8FAFC',
+          background:
+            'radial-gradient(circle at 82% 18%, rgba(37, 99, 235, 0.34), transparent 46%), radial-gradient(circle at 14% 88%, rgba(13, 148, 136, 0.2), transparent 42%), linear-gradient(145deg, #070C16 0%, #0B1220 50%, #142444 100%)',
+          borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
+          py: 3.5,
+        }}
+      >
+        <Container maxWidth="xl">
+          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2} alignItems={{ sm: 'center' }}>
             <Box>
-              <Typography variant="overline" sx={{ color: '#0a5c45', fontWeight: 700, letterSpacing: 1 }}>
-                Confidential AI Network · OCI
+              <Typography variant="overline" sx={{ color: '#60A5FA', fontWeight: 750, letterSpacing: '0.1em' }}>
+                Confidential AI Network · OCI Product Tour
               </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>
+              <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.03em', color: '#FFFFFF', mt: 0.4, mb: 0.75 }}>
                 From registration to a live prediction
               </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 720 }}>
+              <Typography variant="body1" sx={{ color: '#CBD5E1', maxWidth: 740, lineHeight: 1.55 }}>
                 Full multi-party path on OCI: onboard parties (Identity Domains + Vault), publish data,
                 sign a Ricardian contract with confidential compute and OCI Vault KMS, train on OKE,
                 review provenance, then deploy and run a prediction.
               </Typography>
             </Box>
-            <Stack direction="row" spacing={1} alignItems="flex-start">
-              <Button variant="outlined" onClick={() => navigate('/')}>
+            <Stack direction="row" spacing={1.25} alignItems="center" sx={{ flexShrink: 0 }}>
+              <Button
+                variant="outlined"
+                onClick={() => navigate('/')}
+                sx={{
+                  color: '#F8FAFC',
+                  bgcolor: 'rgba(255, 255, 255, 0.06)',
+                  borderColor: 'rgba(226, 232, 240, 0.35)',
+                  '&:hover': { borderColor: '#FFFFFF', bgcolor: 'rgba(255, 255, 255, 0.14)' },
+                }}
+              >
                 Home
               </Button>
-              <Button variant="contained" onClick={() => navigate('/login')} sx={{ bgcolor: '#0a5c45' }}>
+              <Button variant="contained" onClick={() => navigate('/login')}>
                 Sign in to live app
               </Button>
             </Stack>
@@ -160,8 +179,8 @@ const OciScaffoldDemo = () => {
         </Container>
       </Box>
 
-      <Container maxWidth={false} sx={{ mt: 3 }}>
-        <Paper sx={{ px: 2, pt: 1 }}>
+      <Container maxWidth="xl" sx={{ mt: 3 }}>
+        <Paper sx={{ px: 2, pt: 0.75, borderRadius: '14px' }}>
           <Tabs
             value={tab}
             onChange={(_, v) => setTab(v)}

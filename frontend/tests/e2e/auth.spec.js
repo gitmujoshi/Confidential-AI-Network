@@ -25,7 +25,7 @@ test.describe('Authentication E2E Tests', () => {
   });
 
   test('should display login form on initial load', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Contract Management', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /welcome back|contract management/i })).toBeVisible();
     await expect(page.getByLabel(/email address/i)).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Password', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
@@ -99,11 +99,11 @@ test.describe('Authentication E2E Tests', () => {
     await logoutBtn.evaluate((el) => el.click());
 
     await expect(page).toHaveURL(/.*login/);
-    await expect(page.getByRole('heading', { name: /contract management/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /welcome back|contract management/i })).toBeVisible();
   });
 
   test('should handle forgot password flow', async ({ page }) => {
-    await page.getByRole('button', { name: /forgot your password\?/i }).click();
+    await page.getByRole('button', { name: /forgot (your )?password\?/i }).click();
     await expect(page).toHaveURL(/\/forgot-password/);
 
     await expect(page.getByRole('heading', { name: 'Forgot Password', exact: true })).toBeVisible();

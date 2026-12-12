@@ -4,7 +4,14 @@
 
 ## 📋 Overview
 
-This document outlines the complete flow for how Confidential Clean Room Providers (CCRPs) configure and offer their training environments for AI/ML model training. CCRPs provide the secure infrastructure where encrypted datasets and AI models are decrypted and trained within Trusted Execution Environments (TEEs).
+This document outlines the complete flow for how Confidential Clean Room Providers (CCRPs, labeled **TSP** in the console) configure and offer their training environments for AI/ML model training. CCRPs provide the secure infrastructure where encrypted datasets and AI models are decrypted and trained within Trusted Execution Environments (TEEs).
+
+### Console UI/UX Entry Points (TSP / CCRP)
+- **Sign in (`/login`)**: Split-screen Midnight Slate auth console → redirects to **TSP Dashboard** (`/tsp/dashboard`) with the **Cloud Provider** configuration card (Local, Azure AKS, GCP GKE, OCI OKE kubeconfig path).
+- **Clean-Room Environments (`Clean Room Infra → Environments` → `/tsp/environments`)**: Manage confidential compute environment offerings and active clean-room sessions.
+- **Infrastructure Provisioning (`Clean Room Infra → Infrastructure` → `/tsp/infrastructure`)**: Configure TEE pools, attestation profiles, and network isolation.
+- **Cloud Credentials (`Clean Room Infra → Cloud Credentials` → `/tsp/cloud-credentials`)**: Manage cloud provider bindings without exposing kubeconfig files on contracts.
+- **Co-sign Contracts (`Governance → Notifications` → `Workspace → Contracts`)**: Review TDP-approved contracts and co-sign with the TSP party signing key.
 
 ## 🏗️ Architecture Overview
 

@@ -624,15 +624,18 @@ const realApiService = {
 
   // Users
   getUsers: async (userContext) => {
-    // Admin can see all users
-    if (userContext?.partyType === 'AppAdmin') {
-      const response = await api.get('/api/admin/users');
-      return response.data;
+    let partyType = userContext?.partyType;
+    if (!partyType) {
+      try {
+        const stored = JSON.parse(localStorage.getItem('user') || localStorage.getItem('currentUser') || 'null');
+        partyType = stored?.partyType;
+      } catch (_e) {
+        partyType = undefined;
+      }
     }
-    
-    // Other users see limited user info (for dropdowns, etc.)
-    const response = await api.get('/api/users/public');
-    return response.data;
+    const endpoint = partyType === 'AppAdmin' ? '/api/admin/users' : '/api/users';
+    const response = await api.get(endpoint);
+    return Array.isArray(response.data) ? response.data : (response.data?.users || []);
   },
   getTSPUsers: async (cloudProvider = null) => {
     // Create a clean URL with only the parameters we want

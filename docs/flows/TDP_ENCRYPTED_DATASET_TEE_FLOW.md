@@ -6,6 +6,12 @@
 
 This document outlines the complete flow for how Training Data Providers (TDPs) upload and configure encrypted datasets that are only decrypted within Trusted Execution Environments (TEEs) as specified in contracts. This ensures maximum data privacy and security throughout the training process.
 
+### Console UI/UX Entry Points (TDP)
+- **Sign in (`/login`)**: Split-screen Midnight Slate auth console → redirects to **TDP Dashboard** (`/tdp/dashboard`).
+- **Publish Dataset (`Workspace → Datasets` or Hero CTA `+ Create Dataset` → `/datasets/add`)**: Multi-step dataset wizard covering Basic Info, Details, Privacy, Security/Encryption, Quality, Files/Storage URL, and Review.
+- **Review & Sign Contracts (`Governance → Notifications` → `Workspace → Contracts` → `/contracts/:contractId`)**: Inspect Ricardian contract terms, dataset binding, and sign with the registration party signing key.
+- **Identity & Compliance (`Governance → Enterprise DID` & Top Bar DEPA ID chip)**: Verify organization DID and DEPA identifier.
+
 ## 🏗️ Architecture Overview
 
 ```mermaid

@@ -78,10 +78,14 @@ permalink: /product-tour/
 <section class="home-section" id="local">
   <h2>Local path</h2>
   <p>
-    Tour captured from a real local run (<code>TRAINING_EXECUTION_MODE=local-docker</code>).
+    Tour captured from a real local run (<code>TRAINING_EXECUTION_MODE=local-docker</code>) on the
+    redesigned <strong>Confidential AI Network Console</strong> — featuring the Midnight Slate grouped
+    navigation rail (<code>Workspace</code>, <code>Confidential Compute</code>, <code>Clean Room Infra</code>,
+    <code>Governance</code>), frosted top status bar with role &amp; DEPA ID badges, executive KPI dashboards,
+    and split-screen sign-in.
     TSP here is the <strong>Local</strong> clean-room provider.
-    Screenshots from the Playwright lifecycle guide.
-    Covers contracts, training UX, provenance, inference, and Auditor review.
+    Screenshots are auto-captured by the Playwright lifecycle suite and cover contracts, training UX,
+    provenance, inference, and Auditor review.
     For Azure confidential VMs, Key Vault, and Secure Key Release,
     see the <a href="{% post_url 2026-08-17-azure-confidential-computing-deep-dive %}">Azure deep dive</a>.
   </p>

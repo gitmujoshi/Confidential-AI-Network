@@ -7,7 +7,7 @@ This document **unifies** material previously spread across user guides, flow sp
 | Item | Value |
 |------|--------|
 | Audience | Operators, integrators, AppAdmins, demo facilitators |
-| Status | Reflects code + design as of 2026-11 |
+| Status | Reflects code + executive Console UI/UX as of 2026-12 |
 | Companion demo | [LOCAL_DEMO_RUNBOOK.md](../training/LOCAL_DEMO_RUNBOOK.md) |
 | Glossary | [GLOSSARY.md](../GLOSSARY.md) |
 | Azure features & settings | [AZURE_FEATURES_AND_CONFIGURATION.md](../deployment/AZURE_FEATURES_AND_CONFIGURATION.md) — Entra, KV, DEK/MEK, train, Blob, SCITT |
@@ -59,6 +59,18 @@ flowchart LR
   K --> L[Encrypt / export model]
   L --> M[Destroy CCR / cleanup]
 ```
+
+### 1.4 Console UI/UX workflow map
+
+All portal stages run inside the **Confidential AI Network Console** (`frontend/`):
+
+- **Public entry (`/` & `/login`)**: Midnight Slate landing page with live **Deployment Posture** card, interactive **OCI Product Tour** (`/demo/oci-scaffolds`), and split-screen Keycloak/OIDC Sign In.
+- **Grouped Midnight Slate navigation rail**:
+  - **Workspace**: `Dashboard`, `Datasets`, `Contracts`
+  - **Confidential Compute** *(TDC)*: `Training`, `Inference`, `CAN Jobs`
+  - **Clean Room Infra** *(TSP / CCRP)*: `Environments`, `Infrastructure`, `Cloud Credentials`
+  - **Governance**: `Users` *(AppAdmin)*, `Auditor` *(Auditor / AppAdmin)*, `Notifications`, `Enterprise DID`
+- **Frosted top status bar**: Active view title, live notification bell badge, color-coded role pill (`TDC`, `TDP`, `TSP`, `AppAdmin`, `Auditor`), monospace DEPA ID chip, and profile menu.
 
 ---
 

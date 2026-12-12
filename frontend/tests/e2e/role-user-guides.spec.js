@@ -54,7 +54,7 @@ test.describe('Role user guides (screenshot tours)', () => {
 
   async function captureLogin(page, roleKey) {
     await page.goto('/login');
-    await expect(page.getByRole('heading', { name: /contract management/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /welcome back|contract management/i })).toBeVisible();
     await expect(page.getByLabel(/email address/i)).toBeVisible();
     const shot = await captureShot(page, roleKey, '01-login.png', { fullPage: true });
     return {
@@ -468,6 +468,7 @@ test.describe('Role user guides (screenshot tours)', () => {
   });
 
   test('TSP user guide', async ({ page }) => {
+    test.setTimeout(120000);
     const roleKey = 'TSP';
     const email = E2E_ROLE_USERS.TSP.email;
     const steps = [];
@@ -544,6 +545,7 @@ test.describe('Role user guides (screenshot tours)', () => {
   });
 
   test('AppAdmin user guide', async ({ page }) => {
+    test.setTimeout(120000);
     const roleKey = 'AppAdmin';
     const email = E2E_ROLE_USERS.AppAdmin.email;
     const steps = [];

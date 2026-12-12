@@ -120,7 +120,7 @@ async function gotoAndWait(page, url, waitFn) {
 }
 
 async function waitForHeading(page, name, timeout = 120000) {
-  await expect(page.getByRole('heading', { name })).toBeVisible({ timeout });
+  await expect(page.getByRole('heading', { name }).first()).toBeVisible({ timeout });
 }
 
 async function waitDashboard(page, partyLabel, welcome) {

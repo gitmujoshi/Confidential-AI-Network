@@ -6,6 +6,13 @@
 
 This document outlines the complete flow for how Training Data Consumers (TDCs) upload and configure encrypted AI models that are only decrypted within Trusted Execution Environments (TEEs) as specified in contracts. This ensures maximum model privacy and intellectual property protection throughout the training process.
 
+### Console UI/UX Entry Points (TDC)
+- **Sign in (`/login`)**: Split-screen Midnight Slate auth console → redirects to **TDC Dashboard** (`/tdc/dashboard`).
+- **Browse Datasets (`Workspace → Datasets`)** & **Create Contract (`Quick actions → Create contract` or Hero CTA `+ Create Contract` → `/contracts/create`)**: Select dataset(s), model/privacy parameters (including Differential Privacy), and clean-room TSP.
+- **Run Training & Inspect Provenance (`Confidential Compute → Training` → `/tdc/training`)**: Start training on signed contracts, inspect live logs, hardware/simulated attestation, and provenance receipts.
+- **Monitor Key Release & Escrow (`Confidential Compute → CAN Jobs` → `/can/jobs`)**: Track CAN JCS job state, owner broker key release, and hybrid PQC seal status.
+- **Deploy & Run Predictions (`Confidential Compute → Inference` → `/tdc/inference`)**: Register the trained artifact, deploy locally or to a TDC cluster, and execute policy-gated predictions.
+
 ## 🏗️ Architecture Overview
 
 ```mermaid

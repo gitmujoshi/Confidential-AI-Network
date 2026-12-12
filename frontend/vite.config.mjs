@@ -77,7 +77,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      port: Number(process.env.PORT || 3000),
+      port: Number(process.env.FRONTEND_PORT || 3000),
       strictPort: false,
       fs: {
         allow: [path.resolve(__dirname, '..')],

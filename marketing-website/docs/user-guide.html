@@ -72,18 +72,36 @@
         </div>
     </nav>
 
-<main class="container py-5" style="max-width: 860px;">
+<main class="container py-5" style="max-width: 920px;">
 <h1 class="display-5 fw-bold">User guide</h1>
-<p>Sign in with Keycloak. The dashboard follows your role. The <a href="https://blog.dpi-apps.space/product-tour/">product tour</a> is the screen-by-screen walkthrough.</p>
-<h2 class="h4 mt-4">Training Data Provider</h2>
-<p>Publish dataset metadata, open notifications, and sign the contract.</p>
-<h2 class="h4 mt-4">Training Data Consumer</h2>
-<p>Create the contract, choose the dataset and the provider, sign, then start training on the signed contract. Register and deploy a model when the job finishes.</p>
-<h2 class="h4 mt-4">Clean-room provider</h2>
-<p>On the Cloud Provider card, choose Local or name the AKS, GKE, or OKE cluster you already run. Save the kubeconfig path there. It is not written on the contract.</p>
+<p class="lead text-muted">Sign in with Keycloak on the split-screen console. The Midnight Slate navigation rail and role dashboard adapt automatically to your party role. For the screen-by-screen walkthrough with live screenshots, open the <a href="https://blog.dpi-apps.space/product-tour/">Product tour</a>.</p>
+
+<figure class="my-4">
+  <img src="../images/dashboard.png" alt="Confidential AI Network Console Dashboard" class="img-fluid rounded-3 border shadow-sm">
+  <figcaption class="small text-muted mt-2">Confidential AI Network Console — Midnight Slate navigation rail, frosted top status bar with role and DEPA ID chips, executive hero banner, and KPI metric cards.</figcaption>
+</figure>
+
+<h2 class="h4 mt-4">Console Navigation Groups</h2>
+<ul>
+  <li><strong>Workspace</strong> — Dashboard, Datasets, and Contracts (all authenticated roles).</li>
+  <li><strong>Confidential Compute</strong> — Training, Inference, and CAN Jobs (TDC).</li>
+  <li><strong>Clean Room Infra</strong> — Environments, Infrastructure, and Cloud Credentials (TSP / CCRP).</li>
+  <li><strong>Governance</strong> — Users (AppAdmin), Auditor workspace &amp; Merkle trees (Auditor / AppAdmin), Notifications, and Enterprise DID.</li>
+</ul>
+
+<h2 class="h4 mt-4">Training Data Provider (TDP)</h2>
+<p>Publish dataset metadata via <strong>Workspace → Datasets</strong> (or <strong>+ Create Dataset</strong> on the dashboard hero), review signature requests in <strong>Governance → Notifications</strong>, and sign the Ricardian contract with your registration signing key.</p>
+
+<h2 class="h4 mt-4">Training Data Consumer (TDC)</h2>
+<p>Create the contract from <strong>Quick actions → Create contract</strong>, select datasets, model/privacy settings, and a clean-room provider, then sign. Launch training under <strong>Confidential Compute → Training</strong>, monitor key release in <strong>CAN Jobs</strong>, and register/deploy models under <strong>Inference</strong>.</p>
+
+<h2 class="h4 mt-4">Clean-Room Provider (TSP / CCRP)</h2>
+<p>On the dashboard <strong>Cloud Provider</strong> card, choose Local or name the AKS, GKE, or OKE cluster you already operate and save the host kubeconfig path (never embedded in contracts). Manage pools and credentials under <strong>Clean Room Infra</strong>, then co-sign contracts after the TDP signs.</p>
+
 <h2 class="h4 mt-4">Auditor</h2>
-<p>Open the contract’s audit tree and verify a leaf against the sealed root.</p>
-<p class="mt-4 mb-0">Full write-up: <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/USER_GUIDE.md">user guide</a>.</p>
+<p>Open <strong>Governance → Auditor</strong> to inspect sealed contracts, open the <strong>Merkle audit tree</strong>, and run cryptographic leaf verification against the published root without write or signing privileges.</p>
+
+<p class="mt-4 mb-0">Canonical guides: <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/USER_GUIDE.md">Full User Guide</a> · <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/guides/role-user-guides/README.md">Per-Role Screenshot Guides</a> · <a href="https://blog.dpi-apps.space/product-tour/">Live Product Tour</a>.</p>
 </main>
 <footer class="py-4">
     <div class="container"><p class="mb-0">&copy; 2026 Confidential AI Network</p></div>
