@@ -74,7 +74,9 @@
 
 <main class="container py-5" style="max-width: 860px;">
 <h1 class="display-5 fw-bold">Testing</h1>
-<p>Unit tests use Jest. From <code>backend</code>, run <code>npm test</code> for the unit config. The gateway has its own Jest tests.</p>
+<p>Run the full zero-Docker local presubmit suite (repo &amp; doc hygiene across 264 Markdown docs, backend ESLint + TypeScript <code>checkJs</code> + Jest, Python <code>ruff</code> + <code>pytest</code>, Rust <code>clippy -D warnings</code> + <code>cargo test</code>, and frontend ESLint + Vite 5 build) from the repo root:</p>
+<pre class="bg-light p-3 rounded"><code>npm run ci:local
+npm run demo:walkthrough</code></pre>
 <p>End-to-end tests use Playwright from <code>frontend</code>. The suite that refreshes the product-tour screenshots is Chromium:</p>
 <pre class="bg-light p-3 rounded"><code>cd frontend
 BACKEND_URL=http://127.0.0.1:5001 npx playwright test tests/e2e --project=chromium --workers=1</code></pre>

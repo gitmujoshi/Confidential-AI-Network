@@ -77,8 +77,9 @@
 <p>The portal calls <code>/api</code> on port 5001 with a Keycloak bearer token. DEPA clients call <code>/v1</code> on port 8000. The gateway translates those calls. It does not run a second product.</p>
 <h2 class="h4 mt-4">Portal</h2>
 <ul>
-<li><code>GET /api/health</code> reports the API.</li>
-<li>Contracts, datasets, training, and audit use the signed-in user’s role.</li>
+<li><code>GET /healthz</code>, <code>GET /readyz</code>, and <code>GET /metrics</code> expose liveness, readiness (DB + key-release profile), and Prometheus metrics.</li>
+<li><code>GET /api/docs</code> serves interactive Swagger UI backed by <code>GET /api/openapi.json</code> (OpenAPI 3.1.0).</li>
+<li>Contracts, datasets, training, and audit use the signed-in user’s role and return unified <code>{ error, code, message, requestId }</code> envelopes.</li>
 <li><code>POST /api/can/jcs/jobs/:id/key-released</code> takes <code>keyType</code>, <code>attestedPublicKey</code>, and <code>wrappedKey</code>. The response has <code>keyStored: false</code>. A raw key field is rejected.</li>
 </ul>
 <h2 class="h4 mt-4">DEPA /v1</h2>

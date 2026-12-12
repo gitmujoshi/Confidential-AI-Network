@@ -74,10 +74,10 @@
 
 <main class="container py-5" style="max-width: 860px;">
 <h1 class="display-5 fw-bold">Architecture</h1>
-<p>Three processes serve one database. React on port 3000, Express on port 5001, and the DEPA gateway on port 8000. Keycloak on <code>https://localhost:8443</code> signs people in. PostgreSQL stores contracts, jobs, and the audit tree.</p>
+<p>Three processes serve one database: React 18 (Vite 5) on port 3000, Express (Node 20 + TypeScript <code>checkJs</code>) on port 5001, and the DEPA gateway on port 8000. Inside confidential guests, <code>rust/can-guest-agent</code> provides a minimal-TCB Rust boundary for hybrid ML-KEM-768/1024 + X25519 key release, deterministic <code>zeroize</code>, and Linux <code>configfs-tsm</code> quote binding. Keycloak on <code>https://localhost:8443</code> signs people in, and PostgreSQL stores contracts, jobs, and the audit tree.</p>
 <p>A Local contract trains on this machine. Azure and Google Cloud submit to the cluster named on the contract and on the provider’s Cloud Provider card. Oracle uses the existing OKE runner. AWS training returns 501 and does not create a job.</p>
 <p>The gateway is a translation layer for <code>/v1</code>. Organization onboarding checks a compact credential. A tombstone appends an audit row for an auditor or administrator. It is not a filing with an external records office.</p>
-<p class="mt-4 mb-0">Full write-up: <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/ARCHITECTURE.md">system architecture</a>.</p>
+<p class="mt-4 mb-0">Full write-up: <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/ARCHITECTURE_MAP.md">architecture map</a> and <a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/ARCHITECTURE.md">system architecture</a>.</p>
 </main>
 <footer class="py-4">
     <div class="container"><p class="mb-0">&copy; 2026 Confidential AI Network</p></div>
