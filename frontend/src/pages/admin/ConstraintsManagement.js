@@ -35,18 +35,12 @@ import {
   TableRow,
   Paper,
   Grid,
-  Stack,
-  Alert,
   CircularProgress,
-  Tooltip
 } from '@mui/material';
 import {
   Add as AddIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
-  DragIndicator as DragIcon,
-  Visibility as ViewIcon,
-  Settings as SettingsIcon
 } from '@mui/icons-material';
 import { apiService } from '../../services/api';
 import { toast } from 'react-hot-toast';
@@ -55,8 +49,8 @@ const ConstraintsManagement = () => {
   const [activeTab, setActiveTab] = useState(0);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState(null);
-  const [selectedField, setSelectedField] = useState(null);
+  const [_selectedCategory, _setSelectedCategory] = useState(null);
+  const [_selectedField, _setSelectedField] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogType, setDialogType] = useState(''); // 'category', 'field', 'value'
   const [dialogMode, setDialogMode] = useState(''); // 'create', 'edit', 'view'
@@ -136,13 +130,12 @@ const ConstraintsManagement = () => {
     
     try {
       const endpoint = getEndpoint();
-      let response;
       
       if (dialogMode === 'create') {
-        response = await apiService.post(endpoint, formData);
+        await apiService.post(endpoint, formData);
         toast.success(`${dialogType} created successfully`);
       } else {
-        response = await apiService.put(`${endpoint}/${formData.id}`, formData);
+        await apiService.put(`${endpoint}/${formData.id}`, formData);
         toast.success(`${dialogType} updated successfully`);
       }
       

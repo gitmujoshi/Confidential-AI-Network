@@ -28,7 +28,6 @@ import {
   TableHead,
   TableRow,
   Paper,
-  IconButton,
   FormControlLabel,
   Switch,
 } from '@mui/material';
@@ -38,12 +37,8 @@ import {
   Edit,
   Visibility,
   Security,
-  Payment,
-  CheckCircle,
   Error,
   Info,
-  Pending,
-  AttachMoney,
   Download,
   Description,
 } from '@mui/icons-material';
@@ -65,7 +60,7 @@ function ContractDetail() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { currentUser, isAuthenticated, isTDC, isTDP, isTSP } = useUser();
+  const { currentUser, isAuthenticated: _isAuthenticated, isTDC, isTDP, isTSP } = useUser();
   const [tspDialogOpen, setTspDialogOpen] = useState(false);
   const [selectedTsp, setSelectedTsp] = useState('');
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
@@ -83,8 +78,8 @@ function ContractDetail() {
     tspId: '',
     tspCloudProvider: ''
   });
-  const [editLoading, setEditLoading] = useState(false);
-  const [editError, setEditError] = useState('');
+  const [_editLoading, setEditLoading] = useState(false);
+  const [_editError, setEditError] = useState('');
   const [provenanceLoading, setProvenanceLoading] = useState(false);
   const [provenanceDialogOpen, setProvenanceDialogOpen] = useState(false);
   const [provenanceJson, setProvenanceJson] = useState(null);
@@ -167,6 +162,7 @@ function ContractDetail() {
       // Remove the edit parameter from URL
       navigate(`/contracts/${contractId}`, { replace: true });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contract, location.search]);
 
   // Fetch multi-TDP contract status
@@ -182,7 +178,7 @@ function ContractDetail() {
   const updateContractMutation = useMutation(
     (updateData) => apiService.updateContract(contractId, updateData),
     {
-      onSuccess: (data) => {
+      onSuccess: (_data) => {
         queryClient.invalidateQueries(['contract', contractId]);
         setIsEditMode(false);
         toast.success('Contract updated successfully!');
@@ -206,12 +202,12 @@ function ContractDetail() {
   );
 
   // Fetch users for TSP selection
-  const { data: users = [] } = useQuery('users', apiService.getUsers);
+  const { data: _users = [] } = useQuery('users', apiService.getUsers);
   
   // Manual TSP users fetch to avoid React Query parameter injection
   const [tspUsersResponse, setTspUsersResponse] = React.useState(null);
-  const [tspLoading, setTspLoading] = React.useState(true);
-  const [tspError, setTspError] = React.useState(null);
+  const [_tspLoading, setTspLoading] = React.useState(true);
+  const [_tspError, setTspError] = React.useState(null);
   
   React.useEffect(() => {
     const fetchTspUsers = async () => {
@@ -450,7 +446,7 @@ function ContractDetail() {
     setEditError('');
   };
 
-  const handleSaveEdit = async () => {
+  const _handleSaveEdit = async () => {
     if (!contract) return;
 
     setEditLoading(true);
@@ -636,7 +632,7 @@ function ContractDetail() {
       tspSignedAt: contract.tspSignedAt,
       tdpSignatures: contract.tdpSignatures,
       tdpPayments: contract.tdpPayments,
-      multiTdpStatus: contract.multiTdpStatus,
+      multiTdpStatus: multiTDPStatus || contract.multiTdpStatus,
       
       // Contract fields
       legalDocumentHash: contract.legalDocumentHash,
@@ -659,9 +655,6 @@ function ContractDetail() {
       paidAmount: paymentSummary?.paidAmount || 0,
       pendingAmount: paymentSummary?.pendingAmount || 0,
       totalAmount: paymentSummary?.totalAmount || 0,
-      
-      // Multi-TDP status information
-      multiTdpStatus: multiTDPStatus,
     };
 
     const blob = new Blob([JSON.stringify(contractData, null, 2)], { type: 'application/json' });

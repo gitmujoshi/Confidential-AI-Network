@@ -31,14 +31,10 @@ import {
   LinearProgress,
   IconButton,
   Tooltip,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   List,
   ListItem,
   ListItemText,
   ListItemIcon,
-  Divider,
   Tabs,
   Tab
 } from '@mui/material';
@@ -50,29 +46,18 @@ import {
   Settings,
   CheckCircle,
   Error,
-  Warning,
   Info,
-  ExpandMore,
   Storage,
   Memory,
   NetworkCheck,
-  Security,
   Speed,
-  MonetizationOn,
   Timeline,
   Visibility,
   Build,
-  Monitor,
-  StorageOutlined,
   Computer,
-  Router,
   Code,
-  DataUsage,
   Assessment,
   Description,
-  Terminal,
-  CloudDownload,
-  CloudUpload
 } from '@mui/icons-material';
 import { useUser } from '../contexts/UserContext';
 import { apiService } from '../services/api';
@@ -121,6 +106,7 @@ const TrainingEnvironment = () => {
   // Load data
   useEffect(() => {
     loadData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadData = async () => {

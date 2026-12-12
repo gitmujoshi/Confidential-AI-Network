@@ -21,8 +21,8 @@ export const UserProvider = ({ children }) => {
   const queryClient = useQueryClient();
 
   // Multi-deployment support
-  const [deploymentStatus, setDeploymentStatus] = useState(null);
-  const [globalDEPAIdValidation, setGlobalDEPAIdValidation] = useState(null);
+  const [deploymentStatus, _setDeploymentStatus] = useState(null);
+  const [globalDEPAIdValidation, _setGlobalDEPAIdValidation] = useState(null);
 
   // Load deployment status on mount - TEMPORARILY DISABLED
   // useEffect(() => {
@@ -195,6 +195,7 @@ export const UserProvider = ({ children }) => {
     };
 
     initializeAccount();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 

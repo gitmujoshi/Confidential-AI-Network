@@ -20,11 +20,7 @@ import {
   FormControlLabel,
   Switch,
   FormHelperText,
-  Autocomplete,
   CircularProgress,
-  InputAdornment,
-  Tooltip,
-  IconButton,
   Paper,
   Stack,
   Divider,
@@ -34,17 +30,7 @@ import {
   ArrowForward,
   Save,
   Upload,
-  Info,
-  Security,
-  AttachMoney,
-  Storage,
-  Dataset as DatasetIcon,
-  Label,
-  Visibility,
-  VisibilityOff,
-  Lock,
   Add as AddIcon,
-  Delete as DeleteIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext';
@@ -60,7 +46,6 @@ import {
   QUALITY_METRICS,
   COMPLIANCE_REQUIREMENTS,
   DATASET_CATEGORIES,
-  getConstraintsByClassification,
   validateProcessingLocation,
   getRecommendedValues
 } from '../config/datasetConstraints';

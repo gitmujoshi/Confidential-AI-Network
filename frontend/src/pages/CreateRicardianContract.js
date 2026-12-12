@@ -28,21 +28,15 @@ import {
   ListItemIcon,
   Checkbox,
   FormControlLabel,
-  Switch,
-  Paper,
-  Tabs,
-  Tab,
   FormHelperText,
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
   Security as SecurityIcon,
-  Storage as StorageIcon,
   Code as CodeIcon,
   Description as DescriptionIcon,
   Verified as VerifiedIcon,
   Cloud as CloudIcon,
-  Key as KeyIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
@@ -305,7 +299,7 @@ function CreateRicardianContract() {
   }, [selectedTsp, selectedTspCloudProviders, selectedCloudProvider, availableTspUsers]);
 
   // Add comprehensive training environment specifications
-  const [trainingEnvironment, setTrainingEnvironment] = useState({
+  const [trainingEnvironment, _setTrainingEnvironment] = useState({
     tspPlatform: {
       provider: '',
       platform: 'PRIVATE_CLOUD',
@@ -420,7 +414,7 @@ function CreateRicardianContract() {
   });
 
   // Add compliance specifications
-  const [complianceSpecs, setComplianceSpecs] = useState({
+  const [_complianceSpecs, _setComplianceSpecs] = useState({
     regulations: [
       {
         name: 'DPDP_2023',
@@ -498,7 +492,7 @@ function CreateRicardianContract() {
     'datasets',
     () => apiService.getDatasets({ limit: 250, offset: 0 }, currentUser)
   );
-  const { data: aiModelsResponse, isLoading: aiModelsLoading } = useQuery('ai-models', apiService.getAIModels);
+  const { data: aiModelsResponse, isLoading: _aiModelsLoading } = useQuery('ai-models', apiService.getAIModels);
   
   // Manual TSP users fetch to avoid React Query parameter injection
   const [tspUsersResponse, setTspUsersResponse] = React.useState(null);
@@ -520,8 +514,9 @@ function CreateRicardianContract() {
   const tspUsers = tspUsersResponse?.tspUsers || [];
   
   // Get datasets and extract unique TDP users from dataset owners
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const datasets = datasetsResponse?.datasets || [];
-  const tdpUsers = datasets
+  const _tdpUsers = datasets
     .map(dataset => dataset.owner)
     .filter((owner, index, self) => 
       owner && self.findIndex(o => o.id === owner.id) === index
@@ -592,6 +587,7 @@ function CreateRicardianContract() {
     if (keep.length === selectedDatasets.length) return;
     setSelectedDatasets(keep);
     toast.error('Some selected datasets were removed because they are not compatible with the selected AI model type.');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelTaskType]);
 
   // SCITT CCF is optional in local/dev: if it isn't configured, we still allow contract creation

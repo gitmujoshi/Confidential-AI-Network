@@ -5,21 +5,19 @@
  * interface preferences, notification settings, and workflow customization.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box, Grid, Card, CardContent, Typography, TextField, Button, Switch,
   FormControlLabel, Select, MenuItem, FormControl, InputLabel, Tabs, Tab,
-  Alert, Divider, Chip, Avatar, Slider, RadioGroup, Radio, FormLabel,
-  List, ListItem, ListItemText, ListItemSecondaryAction, IconButton,
-  Paper, Accordion, AccordionSummary, AccordionDetails, Badge
+  Divider, Avatar, Slider, RadioGroup, Radio, FormLabel,
 } from '@mui/material';
 import {
   Person as PersonIcon, Notifications as NotificationsIcon, 
-  Palette as PaletteIcon, Language as LanguageIcon, Security as SecurityIcon,
-  Dashboard as DashboardIcon, ExpandMore as ExpandMoreIcon, Save as SaveIcon,
-  Edit as EditIcon, Visibility as VisibilityIcon, Email as EmailIcon,
-  Sms as SmsIcon, Phone as PhoneIcon, Schedule as ScheduleIcon,
-  VolumeUp as VolumeUpIcon, Brightness4 as DarkModeIcon,
+  Palette as PaletteIcon, Security as SecurityIcon,
+  Dashboard as DashboardIcon, Save as SaveIcon,
+  Email as EmailIcon,
+  Schedule as ScheduleIcon,
+  Brightness4 as DarkModeIcon,
   Brightness7 as LightModeIcon, Tune as TuneIcon
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
@@ -123,7 +121,7 @@ const UserPreferences = () => {
   });
 
   // Fetch user preferences
-  const { data: userPrefs, isLoading } = useQuery(
+  const { data: _userPrefs, isLoading } = useQuery(
     ['user-preferences', currentUser?.id],
     async () => {
       const response = await apiService.get('/api/users/preferences');
@@ -146,7 +144,7 @@ const UserPreferences = () => {
       return response.data;
     },
     {
-      onSuccess: (data) => {
+      onSuccess: (_data) => {
         toast.success('Preferences saved successfully');
         queryClient.invalidateQueries('user-preferences');
         // Update user context if needed

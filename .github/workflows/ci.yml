@@ -106,5 +106,7 @@ jobs:
         run: |
           cd frontend
           npm ci
-      - name: Build frontend bundle
-        run: CI=false npm --prefix frontend run build
+      - name: Lint frontend (zero warnings) & build with Vite
+        run: |
+          npm --prefix frontend run lint
+          npm --prefix frontend run build

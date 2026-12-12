@@ -28,7 +28,7 @@ export const CONSTRAINT_UTILS = {
   ],
   
   // Get constraint info by category and field
-  getConstraintInfo: (category, field) => {
+  getConstraintInfo: (category, _field) => {
     const constraints = {
       datasets: () => import('./datasetConstraints'),
       contracts: () => import('./contractConstraints'),
@@ -40,22 +40,24 @@ export const CONSTRAINT_UTILS = {
   },
   
   // Validate value against constraint
-  validateValue: (category, field, value) => {
+  validateValue: (_category, _field, _value) => {
     // Implementation would validate value against specific constraints
     return { valid: true, message: '' };
   },
   
   // Get recommended values based on context
-  getRecommendedValues: (category, field, context = {}) => {
+  getRecommendedValues: (_category, _field, _context = {}) => {
     // Implementation would return recommended values based on context
     return [];
   }
 };
 
 // Export default constraint configuration
-export default {
+const constraintsConfig = {
   datasets: () => import('./datasetConstraints'),
   contracts: () => import('./contractConstraints'),
   tsp: () => import('./tspConstraints'),
   tdc: () => import('./tdcConstraints')
 };
+
+export default constraintsConfig;

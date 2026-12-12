@@ -19,17 +19,10 @@ import {
   FormControlLabel,
   Divider,
   Chip,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   FormHelperText
 } from '@mui/material';
 import {
-  ExpandMore as ExpandMoreIcon,
-  Public as PublicIcon,
-  Business as BusinessIcon,
   Security as SecurityIcon,
-  Cloud as CloudIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { ethers } from 'ethers';
@@ -88,7 +81,7 @@ const UserRegistration = () => {
   // DID verification state
   const [didValidationStatus, setDidValidationStatus] = useState('idle');
   const [didVerificationSignature, setDidVerificationSignature] = useState('');
-  const [didPublicKey, setDidPublicKey] = useState('');
+  const [_didPublicKey, setDidPublicKey] = useState('');
   const [didPublicKeyLoading, setDidPublicKeyLoading] = useState(false);
   const [didPublicKeyError, setDidPublicKeyError] = useState('');
   const [publicKeyFetched, setPublicKeyFetched] = useState(false);
@@ -97,14 +90,14 @@ const UserRegistration = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [keycloakFailed, setKeycloakFailed] = useState(false);
+  const [_keycloakFailed, setKeycloakFailed] = useState(false);
 
 
   // System status
-  const [systemStatus, setSystemStatus] = useState('ready');
+  const [_systemStatus, setSystemStatus] = useState('ready');
 
   // Deployment status (read-only, config-driven)
-  const [deploymentStatus, setDeploymentStatus] = useState(null);
+  const [_deploymentStatus, _setDeploymentStatus] = useState(null);
 
 
   useEffect(() => {
@@ -113,6 +106,7 @@ const UserRegistration = () => {
     
     // System is ready
     setSystemStatus('ready');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 

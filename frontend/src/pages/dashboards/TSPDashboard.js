@@ -15,7 +15,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   LinearProgress,
   Alert,
 } from '@mui/material';
@@ -29,7 +28,6 @@ import {
   Assessment,
   PlayArrow,
   Verified,
-  Storage,
 } from '@mui/icons-material';
 import DashboardHero from '../../components/DashboardHero';
 import { useUser } from '../../contexts/UserContext';
@@ -78,9 +76,9 @@ const TSPDashboard = () => {
 
   // Calculate metrics
   const totalEnvironments = environments.length;
-  const totalContracts = contracts.length;
+  const _totalContracts = contracts.length;
   const activeContracts = contracts.filter(c => c.status === 'ACTIVE').length;
-  const pendingContracts = contracts.filter(c => c.status.includes('PENDING')).length;
+  const _pendingContracts = contracts.filter(c => c.status.includes('PENDING')).length;
   const cpuUtilization = resources.cpuUtilization || 0;
   const memoryUtilization = resources.memoryUtilization || 0;
   const verifiedAttestations = attestation.verifiedCount || 0;

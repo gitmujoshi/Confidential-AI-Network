@@ -137,7 +137,7 @@ const FirstLoginWizard = () => {
     setError('');
 
     try {
-      const response = await apiService.updatePassword({
+      const _response = await apiService.updatePassword({
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       });
@@ -164,7 +164,7 @@ const FirstLoginWizard = () => {
     }
   };
 
-  const handleSkip = () => {
+  const _handleSkip = () => {
     // For now, don't allow skipping - password change is required
     setError('Password change is required for security. Please set a new password to continue.');
   };

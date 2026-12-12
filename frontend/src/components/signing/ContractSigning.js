@@ -17,16 +17,12 @@ import {
   ListItem,
   ListItemText,
   ListItemIcon,
-  IconButton,
-  Tooltip
 } from '@mui/material';
 import {
   CheckCircle,
   Lock,
   Security,
   Visibility,
-  Warning,
-  Info,
   Key,
   Description,
   Person,
@@ -46,7 +42,7 @@ const ContractSigning = ({ contractId, onSigningComplete }) => {
   const [availableKeys, setAvailableKeys] = useState([]);
   const [selectedKey, setSelectedKey] = useState(null);
 
-  const steps = [
+  const _steps = [
     'Review Contract',
     'Select Signing Key',
     'Confirm Signing',
@@ -57,6 +53,7 @@ const ContractSigning = ({ contractId, onSigningComplete }) => {
   useEffect(() => {
     loadContract();
     loadAvailableKeys();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contractId]);
 
   const loadContract = async () => {

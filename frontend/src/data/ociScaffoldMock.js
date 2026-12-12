@@ -465,7 +465,7 @@ export const OCI_INFERENCE_MOCK = {
   },
 };
 
-export default {
+const ociScaffoldMock = {
   OCI_SCAFFOLD_FLAGS,
   OCI_SHARED,
   OCI_ONBOARDING_MOCK,
@@ -481,3 +481,5 @@ export default {
   buildOciKmsConfigs,
   applyOciTspEnvironmentDefaults,
 };
+
+export default ociScaffoldMock;

@@ -32,11 +32,16 @@
   "devDependencies": {
     "@craco/craco": "^7.1.0",
     "@playwright/test": "^1.40.0",
-    "playwright": "^1.40.0"
+    "@vitejs/plugin-react": "^4.7.0",
+    "playwright": "^1.40.0",
+    "vite": "^5.4.21"
   },
   "scripts": {
-    "start": "NODE_OPTIONS='--max-old-space-size=2048' PORT=3000 craco start",
-    "build": "NODE_OPTIONS='--max-old-space-size=4096' craco build",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 3000",
+    "lint": "eslint src --max-warnings=0",
+    "build:legacy-craco": "NODE_OPTIONS='--max-old-space-size=4096' craco build",
     "test": "craco test",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
@@ -68,7 +73,17 @@
     "extends": [
       "react-app",
       "react-app/jest"
-    ]
+    ],
+    "rules": {
+      "no-unused-vars": [
+        "warn",
+        {
+          "argsIgnorePattern": "^_",
+          "varsIgnorePattern": "^_",
+          "destructuredArrayIgnorePattern": "^_"
+        }
+      ]
+    }
   },
   "browserslist": {
     "production": [

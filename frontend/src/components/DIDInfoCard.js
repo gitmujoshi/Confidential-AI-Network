@@ -18,7 +18,6 @@ import {
   Security,
   CheckCircle,
   Error,
-  Warning,
   Info,
   ContentCopy
 } from '@mui/icons-material';

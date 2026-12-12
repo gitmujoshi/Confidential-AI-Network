@@ -7,17 +7,11 @@ import {
   Typography,
   Chip,
   Avatar,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
   IconButton,
   FormControl,
   InputLabel,
   Select,
   MenuItem,
-  Divider,
   Button,
   Table,
   TableBody,
@@ -43,7 +37,6 @@ import {
   ViewList,
   ViewModule,
   Search,
-  Sort,
 } from '@mui/icons-material';
 import { useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router-dom';

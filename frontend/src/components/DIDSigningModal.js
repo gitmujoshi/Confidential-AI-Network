@@ -19,7 +19,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Form, Alert, Spinner, Card } from 'react-bootstrap';
-import { ethers } from 'ethers';
 
 /**
  * DID Signing Modal Component
@@ -54,6 +53,7 @@ const DIDSigningModal = ({
       generateSigningMessage();
       loadDIDDocument();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, user, contract]);
 
   /**

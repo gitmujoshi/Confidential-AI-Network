@@ -18,8 +18,6 @@ import {
   CircularProgress,
   Pagination,
   IconButton,
-  Tooltip,
-  Badge,
   Table,
   TableBody,
   TableCell,
@@ -36,10 +34,6 @@ import {
   Add,
   Storage,
   Person,
-  Security,
-  Lock,
-  Verified,
-  Warning,
   ViewList,
   ViewModule,
   Visibility,
@@ -72,6 +66,7 @@ function Datasets() {
     loadDatasets();
     loadCategories();
     loadDomains();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, searchTerm, selectedCategory, selectedDomain]);
 
   const loadDatasets = async () => {

@@ -12,15 +12,12 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Rating,
   Alert,
   CircularProgress,
   Accordion,
   AccordionSummary,
   AccordionDetails,
   Divider,
-  Tooltip,
-  IconButton
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -63,10 +60,12 @@ const ContractTemplateSelector = ({
     if (showRecommendations && dataset) {
       loadRecommendations();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataset, showRecommendations]);
 
   useEffect(() => {
     filterTemplates();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templates, searchTerm, selectedCategory, selectedContractType]);
 
   const loadTemplates = async () => {

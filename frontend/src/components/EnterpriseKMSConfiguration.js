@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Card,
@@ -14,20 +14,13 @@ import {
   Alert,
   CircularProgress,
   Chip,
-  Divider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   IconButton,
-  Tooltip
 } from '@mui/material';
 import {
-  ExpandMore as ExpandMoreIcon,
   Cloud as CloudIcon,
   Security as SecurityIcon,
   CheckCircle as CheckCircleIcon,
   Error as ErrorIcon,
-  Info as InfoIcon,
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon
 } from '@mui/icons-material';
@@ -40,7 +33,7 @@ const EnterpriseKMSConfiguration = ({ onConfigurationComplete, onCancel }) => {
   const [success, setSuccess] = useState('');
   const [showSecrets, setShowSecrets] = useState({});
   const [testResults, setTestResults] = useState({});
-  const [expandedProvider, setExpandedProvider] = useState('');
+  const [_expandedProvider, _setExpandedProvider] = useState('');
 
   const [kmsConfig, setKmsConfig] = useState({
     provider: 'azure',
@@ -145,8 +138,8 @@ const EnterpriseKMSConfiguration = ({ onConfigurationComplete, onCancel }) => {
     setError('');
     setSuccess('');
 
+    const providerConfig = providers.find(p => p.id === provider);
     try {
-      const providerConfig = providers.find(p => p.id === provider);
       const credentials = kmsConfig.credentials;
       
       // Validate required fields
@@ -189,7 +182,7 @@ const EnterpriseKMSConfiguration = ({ onConfigurationComplete, onCancel }) => {
           timestamp: new Date().toISOString()
         }
       }));
-      setError(`Failed to connect to ${providerConfig.name}: ${error.message}`);
+      setError(`Failed to connect to ${providerConfig?.name || provider}: ${error.message}`);
     } finally {
       setTesting(false);
     }

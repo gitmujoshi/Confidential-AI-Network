@@ -5,19 +5,19 @@
  * environment parameters, and user preferences.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-  Box, Grid, Card, CardContent, Typography, TextField, Button, Switch,
+  Box, Grid, Card, CardContent, Typography, TextField, Switch,
   FormControlLabel, Select, MenuItem, FormControl, InputLabel, Tabs, Tab,
-  Accordion, AccordionSummary, AccordionDetails, Alert, Divider, Chip,
-  List, ListItem, ListItemText, ListItemSecondaryAction, IconButton,
-  Dialog, DialogTitle, DialogContent, DialogActions, Slider
+  Alert, Divider, Chip,
+  IconButton,
+  Slider
 } from '@mui/material';
 import {
-  Settings as SettingsIcon, Security as SecurityIcon, Cloud as CloudIcon,
-  ExpandMore as ExpandMoreIcon, Edit as EditIcon, Save as SaveIcon,
+  Settings as SettingsIcon, Security as SecurityIcon,
+  Edit as EditIcon, Save as SaveIcon,
   Refresh as RefreshIcon, Warning as WarningIcon, CheckCircle as CheckIcon,
-  Storage as StorageIcon, Network as NetworkIcon, MonitorHeart as MonitorIcon
+  MonitorHeart as MonitorIcon
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { apiService } from '../services/api';
@@ -25,7 +25,7 @@ import { useUser } from '../contexts/UserContext';
 import toast from 'react-hot-toast';
 
 const SystemConfiguration = () => {
-  const { currentUser } = useUser();
+  const { currentUser: _currentUser } = useUser();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState(0);
   const [editingSection, setEditingSection] = useState(null);
@@ -98,7 +98,7 @@ const SystemConfiguration = () => {
   });
 
   // Fetch current configuration
-  const { data: currentConfig, isLoading } = useQuery(
+  const { data: _currentConfig, isLoading } = useQuery(
     'system-configuration',
     async () => {
       try {

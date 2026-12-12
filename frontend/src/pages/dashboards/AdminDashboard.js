@@ -15,7 +15,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   Alert,
   LinearProgress,
 } from '@mui/material';
@@ -27,8 +26,6 @@ import {
   Security,
   Warning,
   CheckCircle,
-  Error,
-  Visibility,
   Settings,
   Assessment,
   Storage as StorageIcon,
@@ -85,10 +82,10 @@ const AdminDashboard = () => {
 
   // Get recent activities
   const recentUsers = users.slice(0, 5);
-  const recentContracts = contracts.slice(0, 5);
+  const _recentContracts = contracts.slice(0, 5);
   const recentBreaches = breaches.slice(0, 5);
 
-  const getStatusColor = (status) => {
+  const _getStatusColor = (status) => {
     switch (status) {
       case 'ACTIVE': return 'success';
       case 'PENDING': return 'warning';

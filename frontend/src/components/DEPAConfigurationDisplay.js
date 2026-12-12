@@ -5,16 +5,10 @@ import {
   Typography,
   Box,
   Grid,
-  Chip,
-  Collapse,
-  IconButton,
   Alert,
   CircularProgress,
-  Divider,
-  Paper
 } from '@mui/material';
 import {
-  Public as PublicIcon,
   Business as BusinessIcon
 } from '@mui/icons-material';
 import { apiService } from '../services/api';
@@ -35,7 +29,7 @@ const DEPAConfigurationDisplay = ({
   user, 
   compact = false, 
   showDeploymentInfo = true,
-  title = "DEPA ID Configuration"
+  _title = "DEPA ID Configuration"
 }) => {
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(false);

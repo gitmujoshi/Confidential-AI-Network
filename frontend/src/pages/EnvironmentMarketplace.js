@@ -5,19 +5,19 @@
  * offered by TSPs across multiple cloud providers.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box, Grid, Card, CardContent, Typography, Button, TextField, Select, MenuItem, 
   FormControl, InputLabel, Chip, Rating, Pagination, CircularProgress, Alert,
   Dialog, DialogTitle, DialogContent, DialogActions, Accordion, AccordionSummary,
-  AccordionDetails, Tabs, Tab, Paper, Divider, Avatar, IconButton, Tooltip,
-  Slider, Switch, FormControlLabel, Backdrop, Fade
+  AccordionDetails, Tabs, Tab, Paper, Divider, Avatar, IconButton,
+  Slider, Switch, FormControlLabel, Fade
 } from '@mui/material';
 import {
   Search as SearchIcon, FilterList as FilterIcon, Star as StarIcon,
   CloudQueue as CloudIcon, Security as SecurityIcon, Speed as SpeedIcon,
-  Memory as MemoryIcon, Storage as StorageIcon, MonetizationOn as PriceIcon,
-  Verified as VerifiedIcon, TrendingUp as TrendingIcon, BookmarkBorder as BookmarkIcon,
+  Memory as MemoryIcon, MonetizationOn as PriceIcon,
+  BookmarkBorder as BookmarkIcon,
   ExpandMore as ExpandMoreIcon, Close as CloseIcon, Settings as SettingsIcon
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
@@ -44,7 +44,7 @@ const EnvironmentMarketplace = () => {
     certifications: []
   });
   const [sortBy, setSortBy] = useState('relevance');
-  const [sortOrder, setSortOrder] = useState('desc');
+  const [sortOrder, _setSortOrder] = useState('desc');
   const [page, setPage] = useState(1);
   const [limit] = useState(12);
 
@@ -67,7 +67,7 @@ const EnvironmentMarketplace = () => {
     data: marketplaceData,
     isLoading: isLoadingResults,
     error: searchError,
-    refetch: refetchResults
+    refetch: _refetchResults
   } = useQuery(
     ['marketplace-search', searchQuery, filters, sortBy, sortOrder, page],
     async () => {
@@ -116,7 +116,7 @@ const EnvironmentMarketplace = () => {
       return response.data;
     },
     {
-      onSuccess: (data) => {
+      onSuccess: (_data) => {
         toast.success('Booking request created successfully!');
         setBookingDialogOpen(false);
         setBookingForm({

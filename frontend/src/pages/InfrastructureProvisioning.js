@@ -28,17 +28,12 @@ import {
   MenuItem,
   Switch,
   FormControlLabel,
-  LinearProgress,
   IconButton,
   Tooltip,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   List,
   ListItem,
   ListItemText,
   ListItemIcon,
-  Divider
 } from '@mui/material';
 import {
   Cloud,
@@ -51,21 +46,17 @@ import {
   Error,
   Warning,
   Info,
-  ExpandMore,
   Storage,
   Memory,
-  NetworkCheck,
   Security,
   Speed,
   MonetizationOn,
   Timeline,
   Visibility,
-  VisibilityOff,
   Build,
   Monitor,
   StorageOutlined,
   Computer,
-  Router
 } from '@mui/icons-material';
 import { useUser } from '../contexts/UserContext';
 import { apiService } from '../services/api';
@@ -112,6 +103,7 @@ const InfrastructureProvisioning = () => {
   // Load environments
   useEffect(() => {
     loadEnvironments();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadEnvironments = async () => {

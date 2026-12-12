@@ -21,7 +21,6 @@ import {
   Chip,
   Grid,
   Paper,
-  Divider,
   CircularProgress,
   Table,
   TableBody,
@@ -30,7 +29,6 @@ import {
   TableHead,
   TableRow,
   IconButton,
-  Tooltip
 } from '@mui/material';
 import {
   Security,
@@ -38,10 +36,8 @@ import {
   History,
   Refresh,
   PlayArrow,
-  Stop,
   Settings,
   Info,
-  Warning,
   CheckCircle
 } from '@mui/icons-material';
 import { api } from '../services/api';
@@ -82,6 +78,7 @@ const DifferentialPrivacyManager = ({ contractId, onPrivacyChange }) => {
       loadOperationHistory();
       loadAnalytics();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contractId]);
 
   /**

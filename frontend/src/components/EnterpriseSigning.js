@@ -19,10 +19,6 @@ import {
   CircularProgress,
   Grid,
   Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Stepper,
   Step,
   StepLabel,
@@ -155,7 +151,7 @@ const EnterpriseSigning = ({ contractId, onSigningComplete }) => {
     }
   };
 
-  const steps = [
+  const _steps = [
     'Select Enterprise Key',
     'Configure KMS',
     'Sign Contract'

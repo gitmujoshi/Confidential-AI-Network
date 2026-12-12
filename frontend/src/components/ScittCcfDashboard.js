@@ -9,13 +9,6 @@ import {
   Alert,
   CircularProgress,
   Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -30,7 +23,6 @@ import {
   CheckCircle as CheckCircleIcon,
   Error as ErrorIcon,
   Warning as WarningIcon,
-  Info as InfoIcon,
   Refresh as RefreshIcon,
   Settings as SettingsIcon,
   SwapHoriz as SwapHorizIcon,
@@ -121,7 +113,7 @@ const ScittCcfDashboard = () => {
     }
   };
 
-  const getHealthColor = (status) => {
+  const _getHealthColor = (status) => {
     switch (status) {
       case 'healthy':
         return 'success.main';

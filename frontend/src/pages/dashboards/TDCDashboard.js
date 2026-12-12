@@ -15,19 +15,15 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   LinearProgress,
 } from '@mui/material';
 import {
   Storage,
   Description,
   Add,
-  TrendingUp,
   Payment,
   Search,
   PlayArrow,
-  CheckCircle,
-  Pending,
   Assessment,
   Security,
 } from '@mui/icons-material';
@@ -97,8 +93,8 @@ const TDCDashboard = () => {
   // Calculate metrics
   const totalDatasets = datasets.length;
   const totalContracts = contracts.length;
-  const activeContracts = contracts.filter(c => c.status === 'ACTIVE').length;
-  const pendingContracts = contracts.filter(c => c.status.includes('PENDING')).length;
+  const _activeContracts = contracts.filter(c => c.status === 'ACTIVE').length;
+  const _pendingContracts = contracts.filter(c => c.status.includes('PENDING')).length;
   const totalSpent = payments.totalSpent || 0;
   const activeTraining = training.filter(t => t.status === 'ACTIVE').length;
 

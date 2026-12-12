@@ -5,26 +5,18 @@ import {
   Card,
   CardContent,
   Typography,
-  Button,
   TextField,
   Chip,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemSecondaryAction,
   IconButton,
   Alert,
   AlertTitle,
   Checkbox,
-  FormControlLabel,
 } from '@mui/material';
 import {
   Remove,
   Person,
   Storage,
-  Add,
   Security,
-  Lock,
 } from '@mui/icons-material';
 import HuggingfaceHubBadge from './HuggingfaceHubBadge';
 import { extractHfFromDataset } from '../utils/huggingface';
@@ -79,7 +71,7 @@ const MultiDatasetSelector = ({
       {selectedDatasets.length > 0 && (
         <Alert severity="info" sx={{ mb: 2 }}>
           <AlertTitle>Selected Datasets ({selectedDatasets.length}/{maxDatasets})</AlertTitle>
-          {selectedDatasets.map((dataset, index) => (
+          {selectedDatasets.map((dataset, _index) => (
             <Box key={dataset.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
               <Typography variant="body2" sx={{ flex: 1 }}>
                 {dataset.name} - ${datasetPrices[dataset.id] || dataset.price}

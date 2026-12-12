@@ -10,14 +10,6 @@ import {
   Alert,
   CircularProgress,
   Chip,
-  Divider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   FormControlLabel,
   Switch,
   Stepper,
@@ -31,15 +23,8 @@ import {
   Domain,
   Security,
   CheckCircle,
-  Error,
   Warning,
-  Info,
-  ExpandMore,
   VerifiedUser,
-  Public,
-  Lock,
-  CorporateFare,
-  Person
 } from '@mui/icons-material';
 import { apiService } from '../services/api';
 
@@ -69,14 +54,14 @@ const EnterpriseDIDRegistration = ({ onDIDChange, onValidationChange }) => {
   });
   
   // Validation states
-  const [domainValidated, setDomainValidated] = useState(false);
-  const [didValidated, setDidValidated] = useState(false);
+  const [_domainValidated, setDomainValidated] = useState(false);
+  const [_didValidated, setDidValidated] = useState(false);
   const [didAvailable, setDidAvailable] = useState(false);
   const [validationResult, setValidationResult] = useState(null);
 
   // Load supported DID methods
-  const [supportedMethods, setSupportedMethods] = useState([]);
-  const [loadingMethods, setLoadingMethods] = useState(false);
+  const [_supportedMethods, setSupportedMethods] = useState([]);
+  const [_loadingMethods, setLoadingMethods] = useState(false);
 
   useEffect(() => {
     loadSupportedMethods();

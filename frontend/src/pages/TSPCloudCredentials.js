@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Container,
-  Paper,
   Typography,
   Box,
   Grid,
@@ -18,29 +17,11 @@ import {
   Alert,
   CircularProgress,
   Chip,
-  Divider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
   IconButton,
-  Tooltip,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  LinearProgress,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tabs,
-  Tab,
   AlertTitle
 } from '@mui/material';
 import {
@@ -50,16 +31,7 @@ import {
   Error,
   Warning,
   Info,
-  ExpandMore,
   Refresh,
-  Settings,
-  VerifiedUser,
-  Lock,
-  Speed,
-  Storage,
-  Memory,
-  NetworkCheck,
-  MonetizationOn,
   Visibility,
   VisibilityOff,
   Add,
@@ -79,11 +51,11 @@ const TSPCloudCredentials = () => {
   const [loading, setLoading] = useState(false);
   const [validating, setValidating] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [success, _setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [testDialogOpen, setTestDialogOpen] = useState(false);
-  const [testResults, setTestResults] = useState(null);
-  const [selectedProvider, setSelectedProvider] = useState('AZURE');
+  const [_testDialogOpen, _setTestDialogOpen] = useState(false);
+  const [_testResults, _setTestResults] = useState(null);
+  const [_selectedProvider, _setSelectedProvider] = useState('AZURE');
   const [credentials, setCredentials] = useState([]);
   const [selectedCredential, setSelectedCredential] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -110,20 +82,20 @@ const TSPCloudCredentials = () => {
   });
 
   // Cloud provider specific fields
-  const [azureFields, setAzureFields] = useState({
+  const [azureFields, _setAzureFields] = useState({
     subscriptionId: '',
     tenantId: '',
     clientId: '',
     clientSecret: ''
   });
 
-  const [awsFields, setAwsFields] = useState({
+  const [awsFields, _setAwsFields] = useState({
     accessKeyId: '',
     secretAccessKey: '',
     region: 'us-east-1'
   });
 
-  const [gcpFields, setGcpFields] = useState({
+  const [gcpFields, _setGcpFields] = useState({
     projectId: '',
     serviceAccountKey: ''
   });

@@ -14,7 +14,6 @@ import {
   Select,
   MenuItem,
   Chip,
-  Alert,
   Table,
   TableBody,
   TableCell,
@@ -25,24 +24,18 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  IconButton,
-  Tooltip,
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  Divider
 } from '@mui/material';
 import {
   Add as AddIcon,
   Cloud as CloudIcon,
-  Language as LanguageIcon,
-  Security as SecurityIcon,
   CheckCircle as CheckCircleIcon,
   Error as ErrorIcon,
   ExpandMore as ExpandMoreIcon,
   Refresh as RefreshIcon,
   Settings as SettingsIcon,
-  Public as PublicIcon,
   Business as BusinessIcon
 } from '@mui/icons-material';
 import { useUser } from '../contexts/UserContext';
@@ -50,7 +43,7 @@ import { apiService } from '../services/api';
 import toast from 'react-hot-toast';
 
 const GlobalDeploymentManagement = () => {
-  const { currentUser } = useUser();
+  const { currentUser: _currentUser } = useUser();
   const [loading, setLoading] = useState(false);
   const [deploymentStatus, setDeploymentStatus] = useState(null);
   const [jurisdictions, setJurisdictions] = useState([]);

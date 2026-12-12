@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Card,
@@ -25,9 +25,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  TextField,
   Tooltip,
-  Badge,
   CircularProgress
 } from '@mui/material';
 import {
@@ -40,20 +38,14 @@ import {
   NetworkCheck,
   Security,
   Verified,
-  Speed,
   Warning,
   CheckCircle,
   Error as ErrorIcon,
-  Visibility,
-  Edit,
-  Delete,
-  Add,
   CloudQueue,
-  Timeline,
   Assessment
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { Line, Doughnut, Bar } from 'react-chartjs-2';
+import { Line, Doughnut } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -93,7 +85,7 @@ const TSPEnvironmentMonitoring = () => {
   const [actionDialogOpen, setActionDialogOpen] = useState(false);
   const [actionType, setActionType] = useState('');
   const [refreshInterval, setRefreshInterval] = useState(30000); // 30 seconds
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh, _setAutoRefresh] = useState(true);
 
   // Fetch environments data
   const { data: environmentsData, isLoading: environmentsLoading, refetch: refetchEnvironments } = useQuery(

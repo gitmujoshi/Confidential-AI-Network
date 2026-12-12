@@ -43,7 +43,7 @@ const FirstLoginWizardSimple = () => {
     setError('');
 
     try {
-      const response = await apiService.firstLoginPassword({
+      const _response = await apiService.firstLoginPassword({
         email: currentUser.email,
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword

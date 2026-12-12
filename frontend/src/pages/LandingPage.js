@@ -26,13 +26,12 @@ import {
   CheckCircle as CheckCircleIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import DEPAConfigurationDisplay from '../components/DEPAConfigurationDisplay';
 import apiService from '../services/api';
 
 const LandingPage = () => {
   const navigate = useNavigate();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const _isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [depaConfig, setDepaConfig] = useState(null);
   const [depaConfigLoading, setDepaConfigLoading] = useState(true);
   const [depaConfigError, setDepaConfigError] = useState(null);

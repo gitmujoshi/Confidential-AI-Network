@@ -8,11 +8,6 @@ import {
   Grid,
   Chip,
   Avatar,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemAvatar,
-  Divider,
   FormControl,
   InputLabel,
   Select,
@@ -36,20 +31,17 @@ import {
   Business,
   LocationOn,
   Language,
-  Phone,
-  Email,
   Search,
   FilterList,
   ViewModule,
   ViewList,
   Visibility,
 } from '@mui/icons-material';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 
 const TSPCard = ({ tsp, onTSPClick }) => {
-  const getStatusColor = (status) => {
+  const _getStatusColor = (status) => {
     switch (status) {
       case 'ACTIVE': return 'success';
       case 'PENDING': return 'warning';

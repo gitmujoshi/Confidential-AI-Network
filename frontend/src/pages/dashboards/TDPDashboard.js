@@ -15,7 +15,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   LinearProgress,
 } from '@mui/material';
 import {
@@ -24,7 +23,6 @@ import {
   Payment,
   TrendingUp,
   Add,
-  Visibility,
   CheckCircle,
   Pending,
   MonetizationOn,

@@ -1,4 +1,3 @@
-import { ContractId, Money, Duration, ValidationError } from '@contract-management/value-objects';
 import ContractValidationService from '../services/contractValidationService';
 
 describe('Frontend Contract Validation Service', () => {

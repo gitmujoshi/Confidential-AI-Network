@@ -21,8 +21,6 @@ import {
   FormControlLabel,
   Switch,
   Divider,
-  IconButton,
-  Tooltip
 } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import PersonIcon from '@mui/icons-material/Person';

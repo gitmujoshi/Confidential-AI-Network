@@ -155,7 +155,7 @@ mockStorage.notifications = [...mockNotifications];
 // Mock API service
 export const mockApiService = {
   // Generic HTTP methods (simulated)
-  get: async (url, config) => {
+  get: async (url, _config) => {
     await delay();
     console.log('🔧 [Mock API] GET:', url);
     
@@ -175,7 +175,7 @@ export const mockApiService = {
     return { data: null };
   },
 
-  post: async (url, data, config) => {
+  post: async (url, data, _config) => {
     await delay();
     console.log('🔧 [Mock API] POST:', url, data);
     
@@ -212,13 +212,13 @@ export const mockApiService = {
     return { data: { success: true } };
   },
 
-  put: async (url, data, config) => {
+  put: async (url, data, _config) => {
     await delay();
     console.log('🔧 [Mock API] PUT:', url, data);
     return { data: { success: true } };
   },
 
-  delete: async (url, config) => {
+  delete: async (url, _config) => {
     await delay();
     console.log('🔧 [Mock API] DELETE:', url);
     return { data: { success: true } };
@@ -516,13 +516,13 @@ export const mockApiService = {
   },
 
   // Notifications
-  getNotifications: async (userId, params) => {
+  getNotifications: async (userId, _params) => {
     await delay();
     console.log('🔧 [Mock API] Get Notifications for user:', userId);
     return { data: mockStorage.notifications.filter(n => n.userId === parseInt(userId)) };
   },
 
-  markNotificationAsRead: async (notificationId, data) => {
+  markNotificationAsRead: async (notificationId, _data) => {
     await delay();
     console.log('🔧 [Mock API] Mark Notification as Read:', notificationId);
     return { data: { success: true } };

@@ -16,7 +16,6 @@ import {
   Extension,
   Security,
   CheckCircle,
-  Info,
 } from '@mui/icons-material';
 
 const MetaMaskGuide = ({ onInstallClick, isOptional = true }) => {

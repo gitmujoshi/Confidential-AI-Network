@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -18,27 +18,9 @@ import {
   CircularProgress,
   Grid,
   Paper,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Chip,
-  Tooltip,
   FormControlLabel,
   Switch,
-  RadioGroup,
-  Radio,
-  FormLabel,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   LinearProgress
 } from '@mui/material';
 import {
@@ -46,18 +28,12 @@ import {
   CloudUpload,
   Security,
   Verified,
-  Info,
-  ExpandMore,
   Check,
   Warning,
   Error as ErrorIcon,
-  Visibility,
-  Download,
-  Delete,
-  Edit
 } from '@mui/icons-material';
 import { useDropzone } from 'react-dropzone';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from 'react-query';
 import { useUser } from '../contexts/UserContext';
 import { apiService } from '../services/api';
 import { AI_MODEL_TYPES, AI_MODEL_ARCHITECTURES } from '../config/tdcConstraints';
@@ -215,7 +191,7 @@ const TDCModelUpload = () => {
       return response;
     },
     {
-      onSuccess: (data) => {
+      onSuccess: (_data) => {
         toast.success('AI model uploaded successfully!');
         queryClient.invalidateQueries('aiModels');
         navigate('/dashboard');
