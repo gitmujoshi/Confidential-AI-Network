@@ -1,6 +1,19 @@
 # Scripts
 
-Operational scripts are grouped by purpose. **Root wrappers** (`./start-system.sh`, `./manage-scitt-ccf.sh`, `./dev-start.sh`, `./fix-auth.sh`) delegate here so docs and CI keep working.
+Operational and verification scripts are grouped by purpose. **Root wrappers** (`./start-system.sh`, `./manage-scitt-ccf.sh`, `./dev-start.sh`, `./fix-auth.sh`) delegate here so docs and CI stay consistent.
+
+## Canonical Verification & CI Commands
+
+```bash
+npm run ci:local               # Full local presubmit: hygiene + TS typecheck + Jest + pytest + ESLint + Vite build
+npm run verify:hygiene         # scripts/verify-repo-hygiene.js (LICENSE, .nvmrc, doc anchors, zero hardcoded paths)
+npm run demo:walkthrough       # scripts/demo-walkthrough.js (~250ms zero-Docker PQC + TDX + Merkle walkthrough)
+npm --prefix backend run typecheck
+npm --prefix backend run test:unit
+npm --prefix frontend run lint
+npm --prefix frontend run build
+cargo test --manifest-path rust/can-guest-agent/Cargo.toml
+```
 
 ## Layout
 
@@ -14,7 +27,9 @@ Operational scripts are grouped by purpose. **Root wrappers** (`./start-system.s
 | `e2e/` | End-to-end test runner (`run-e2e-tests.js`) |
 | `lib/` | Shared shell helpers (`common.sh` — repo root + Docker Compose) |
 
-## Common entry points
+Unreferenced legacy one-off scripts are archived under `archive/legacy-code/scripts/`.
+
+## Common Runtime Entry Points
 
 ```bash
 ./start-system.sh              # → scripts/startup/start-system.sh
@@ -25,7 +40,7 @@ npm run status                 # → scripts/status.js
 npm run test:e2e               # → scripts/e2e/run-e2e-tests.js
 ```
 
-## Configuration examples
+## Configuration Examples
 
 Copy from `config/examples/` into the repo root as needed:
 

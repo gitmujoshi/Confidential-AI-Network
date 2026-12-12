@@ -38,7 +38,7 @@
 | Topic | Doc |
 |-------|-----|
 | Glossary | [GLOSSARY.md](GLOSSARY.md) |
-| APIs | [api/API_REFERENCE.md](api/API_REFERENCE.md) · [api/COMPLETE_API_SPECIFICATIONS.md](api/COMPLETE_API_SPECIFICATIONS.md) |
+| APIs | [api/API_REFERENCE.md](api/API_REFERENCE.md) · [api/COMPLETE_API_SPECIFICATIONS.md](api/COMPLETE_API_SPECIFICATIONS.md) · Live `/api/docs` & `/api/openapi.json` |
 | DEPA `/v1` façade | [api/DEPA_V1_FACADE.md](api/DEPA_V1_FACADE.md) · [gateway/README.md](../gateway/README.md) |
 | Contract signing (tech) | [features/contract-signing/CONTRACT_SIGNING_TECHNICAL_REFERENCE.md](features/contract-signing/CONTRACT_SIGNING_TECHNICAL_REFERENCE.md) |
 | Data model | [architecture/DATA_MODEL_REFERENCE.md](architecture/DATA_MODEL_REFERENCE.md) |
@@ -52,7 +52,8 @@
 
 | Topic | Doc |
 |-------|-----|
-| System architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| System architecture | [ARCHITECTURE.md](ARCHITECTURE.md) · [ARCHITECTURE_MAP.md](../ARCHITECTURE_MAP.md) |
+| **Rust TEE guest agent** (minimal-TCB ML-KEM/X25519 + `configfs-tsm`) | [rust/can-guest-agent/README.md](../rust/can-guest-agent/README.md) |
 | **UML 4+1 views** (logical / process / development / physical / scenarios) | [architecture/UML_4PLUS1_ARCHITECTURE.md](architecture/UML_4PLUS1_ARCHITECTURE.md) |
 | **ML training design** (interfaces, evaluation, differential privacy, reproducibility, failure modes, review findings) | [architecture/ML_TRAINING_DESIGN.md](architecture/ML_TRAINING_DESIGN.md) |
 | **Enterprise Linux on-premises architecture** (zero public cloud, Linux TEE, tools/libraries, PQC readiness) | [architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md](architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md) |
@@ -128,4 +129,4 @@ Superseded indexes, root stubs, conversion exports, and old implementation summa
 
 When updating docs: edit the canonical file, link from this home page, follow [DOC_STYLE.md](DOC_STYLE.md).
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
