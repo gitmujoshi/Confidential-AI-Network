@@ -1,17 +1,17 @@
-# 🔌 API Reference
+# API Reference
 
 Complete API documentation for the Contract Management System. This reference consolidates all API-related documentation.
 
 PRD clients use the gateway at `http://localhost:8000/v1`. That surface covers organization credentials, a verified SEV-SNP quote, and an append-only provenance tombstone. See [DEPA_V1_FACADE.md](DEPA_V1_FACADE.md). The portal uses the `/api` routes below.
 
-## 📋 Table of Contents
+## Table of Contents
 
 1. [Authentication](#authentication)
 2. [User Management](#user-management)
 3. [Confidential AI Network (CAN)](#confidential-ai-network-can)
-3. [SCITT CCF Integration API](#-scitt-ccf-integration-api)
+3. [SCITT CCF Integration API](#scitt-ccf-integration-api)
 4. [Contract Management](#contract-management)
-5. [Contract Signing](#-contract-signing)
+5. [Contract Signing](#contract-signing)
 6. [Dataset Management](#dataset-management)
 7. [Cloud Credentials](#cloud-credentials)
 8. [Blockchain Integration](#blockchain-integration)
@@ -19,7 +19,7 @@ PRD clients use the gateway at `http://localhost:8000/v1`. That surface covers o
 10. [Error Handling](#error-handling)
 11. [Rate Limiting](#rate-limiting)
 
-## 🔐 Authentication
+## Authentication
 
 ### **Base URL**
 ```
@@ -32,7 +32,7 @@ Authorization: Bearer <access_token>
 Content-Type: application/json
 ```
 
-## 🤝 Confidential AI Network (CAN)
+## Confidential AI Network (CAN)
 
 CAN APIs are a **separate namespace** under `/api/can/*` for the CAN workflow (JCS + CCR + provenance).
 
@@ -267,7 +267,7 @@ POST /auth/register
 }
 ```
 
-## 👥 User Management
+## User Management
 
 ### **Get User Profile**
 ```http
@@ -646,7 +646,7 @@ GET /auth/nonce/:walletAddress
 }
 ```
 
-## 🔗 SCITT CCF Integration API
+## SCITT CCF Integration API
 
 ### **SCITT CCF Health & Status**
 ```http
@@ -789,7 +789,7 @@ PUT /api/scitt-ccf/migration/mode
 }
 ```
 
-## 📄 Contract Management
+## Contract Management
 
 ### **List Contracts**
 ```http
@@ -963,7 +963,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## ✍️ Contract Signing
+## Contract Signing
 
 ### **Get Signing Configuration**
 ```http
@@ -1232,7 +1232,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## ✍️ Contract Signing
+## Contract Signing
 
 ### **Get Signing Configuration**
 ```http
@@ -1501,7 +1501,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## ✍️ Contract Signing
+## Contract Signing
 
 ### **Get Signing Configuration**
 ```http
@@ -1770,7 +1770,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## 📊 Dataset Management
+## Dataset Management
 
 ### **List Datasets**
 ```http
@@ -1946,7 +1946,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## ☁️ Cloud Credentials
+## Cloud Credentials
 
 ### **List Cloud Credentials**
 ```http
@@ -2052,7 +2052,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## ⛓️ Blockchain Integration
+## Blockchain Integration
 
 ### **Get Contract on Blockchain**
 ```http
@@ -2112,7 +2112,7 @@ Authorization: Bearer <access_token>
 }
 ```
 
-## 🔐 Differential Privacy
+## Differential Privacy
 
 The differential privacy API provides comprehensive privacy-preserving data analysis capabilities with budget tracking and audit logging.
 
@@ -2487,7 +2487,7 @@ GET /dp/analytics/:contractId
    - Plan for periodic budget resets
    - Consider seasonal or project-based resets
 
-## ❌ Error Handling
+## Error Handling
 
 ### **Error Response Format**
 ```json
@@ -2527,7 +2527,7 @@ GET /dp/analytics/:contractId
 }
 ```
 
-## 🚦 Rate Limiting
+## Rate Limiting
 
 ### **Rate Limit Headers**
 ```http
@@ -2557,13 +2557,13 @@ X-RateLimit-Reset: 1640995200
 | File uploads | 5 requests | 1 minute |
 | Blockchain | 20 requests | 1 minute |
 
-## 📚 Related Documentation
+## Related Documentation
 
-- **[Quick Start](QUICK_START.md)** - Get started in 5 minutes
-- **[Setup Guide](SETUP.md)** - Complete installation and configuration
-- **[User Guide](USER_GUIDE.md)** - How to use the system
-- **[Developer Guide](DEVELOPER_GUIDE.md)** - Development workflows
-- **[Troubleshooting](TROUBLESHOOTING.md)** - Common issues and solutions
+- **[Quick Start](../getting-started/QUICK_START.md)** - Get started in 5 minutes
+- **[Setup Guide](../getting-started/SETUP.md)** - Complete installation and configuration
+- **[User Guide](../USER_GUIDE.md)** - How to use the system
+- **[Developer Guide](../DEVELOPER_GUIDE.md)** - Development workflows
+- **[Troubleshooting](../getting-started/TROUBLESHOOTING.md)** - Common issues and solutions
 
 ---
 

@@ -3,7 +3,7 @@
 Deploys SPIRE Server + Agent (Helm hardened chart), OIDC Discovery Provider,
 ClusterSPIFFEID entries for CAN workloads, and ConfigMaps with `SPIFFE_*` settings.
 
-Design: [OCI_SPIFFE_SPIRE_WIF.md](../../../../docs/deployment/OCI_SPIFFE_SPIRE_WIF.md)  
+Design: [OCI_SPIFFE_SPIRE_WIF.md](../../../../../docs/deployment/OCI_SPIFFE_SPIRE_WIF.md)  
 Helm overlay: [helm/spire](../../../helm/spire/)
 
 ## Usage

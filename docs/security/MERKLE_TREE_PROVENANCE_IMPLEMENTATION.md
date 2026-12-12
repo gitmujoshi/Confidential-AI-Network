@@ -9,13 +9,13 @@
 
 ## Table of Contents
 
-1. [Executive Summary](#executive-summary)
-2. [Merkle Tree Provenance Overview](#merkle-tree-provenance-overview)
-3. [Provenance Node Types](#provenance-node-types)
-4. [Provenance Capture Process](#provenance-capture-process)
-5. [Provenance Verification](#provenance-verification)
-6. [Model Audit Capabilities](#model-audit-capabilities)
-7. [Implementation Details](#implementation-details)
+1. [Executive Summary](#1-executive-summary)
+2. [Merkle Tree Provenance Overview](#2-merkle-tree-provenance-overview)
+3. [Provenance Node Types](#3-provenance-node-types)
+4. [Provenance Capture Process](#4-provenance-capture-process)
+5. [Provenance Verification](#5-provenance-verification)
+6. [Model Audit Capabilities](#6-model-audit-capabilities)
+7. [Implementation Details](#7-implementation-details)
 
 ---
 

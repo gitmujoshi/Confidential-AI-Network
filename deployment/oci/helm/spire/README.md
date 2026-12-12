@@ -56,4 +56,4 @@ kubectl -n spire logs job/spire-smoke-svid
 
 ## Design reference
 
-[OCI_SPIFFE_SPIRE_WIF.md](../../../docs/deployment/OCI_SPIFFE_SPIRE_WIF.md) — Phase 1.
+[OCI_SPIFFE_SPIRE_WIF.md](../../../../docs/deployment/OCI_SPIFFE_SPIRE_WIF.md) — Phase 1.

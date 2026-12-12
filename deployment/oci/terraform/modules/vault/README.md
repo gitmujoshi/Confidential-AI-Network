@@ -8,8 +8,8 @@ signing keys, and SSE-KMS on Object Storage buckets.
 | `oci_kms_vault` | Secrets vault in `cms-{env}-data` compartment |
 | `oci_kms_key` | Master / CMK for encryption & signing key material |
 
-Design: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.3  
-Security: [OCI_SECURITY_ARCHITECTURE.md](../../../../docs/production/OCI_SECURITY_ARCHITECTURE.md) §8.3 (Vault & keys)
+Design: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.3  
+Security: [OCI_SECURITY_ARCHITECTURE.md](../../../../../docs/production/OCI_SECURITY_ARCHITECTURE.md) §8.3 (Vault & keys)
 
 ## Intended use
 
@@ -48,7 +48,7 @@ Root stack: `enable_vault = false` (opt-in).
 ## IAM (follow-on)
 
 Grant dynamic groups / service users read access via policies in
-[OCI_IAM_AND_EDGE_CONFIG.md](../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md):
+[OCI_IAM_AND_EDGE_CONFIG.md](../../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md):
 
 ```text
 Allow dynamic-group cms-{env}-oke-workloads to use keys in compartment cms-{env}-data

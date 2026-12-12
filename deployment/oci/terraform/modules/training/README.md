@@ -10,9 +10,9 @@ local-docker / backend pod Docker socket.
 | `kubernetes_config_map` | Embedded Job template YAML + trainer image |
 | `kubernetes_manifest` (optional) | Smoke Job for dev validation |
 
-Design: [OCI_READINESS.md](../../../../docs/deployment/OCI_READINESS.md) Phase 3  
+Design: [OCI_READINESS.md](../../../../../docs/deployment/OCI_READINESS.md) Phase 3  
 Template: [helm/training](../../../helm/training/)  
-Features: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.7
+Features: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.7
 
 ## Usage
 

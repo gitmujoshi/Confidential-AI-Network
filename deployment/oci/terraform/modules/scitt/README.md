@@ -4,9 +4,9 @@
 integration on OCI. Does **not** install the CCF chart — operators apply OKE
 Deployment/Service separately after reviewing the architecture.
 
-Design: [SCITT_CCF_ARCHITECTURE.md](../../../../docs/features/scitt/SCITT_CCF_ARCHITECTURE.md)  
-Features: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.9  
-Readiness: [OCI_READINESS.md](../../../../docs/deployment/OCI_READINESS.md) Phase 5
+Design: [SCITT_CCF_ARCHITECTURE.md](../../../../../docs/features/scitt/SCITT_CCF_ARCHITECTURE.md)  
+Features: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.9  
+Readiness: [OCI_READINESS.md](../../../../../docs/deployment/OCI_READINESS.md) Phase 5
 
 ## Usage
 

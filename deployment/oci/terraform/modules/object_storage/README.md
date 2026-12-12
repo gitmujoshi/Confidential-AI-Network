@@ -9,8 +9,8 @@ uploads with OCI Object Storage.
 | `cms-{env}-training-outputs` | OKE Job / trainer output objects |
 | `cms-{env}-artifacts` | Registered model artifacts (SSE-KMS) |
 
-Design: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.8  
-IAM buckets: [OCI_IAM_AND_EDGE_CONFIG.md](../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md) §12
+Design: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §3.8  
+IAM buckets: [OCI_IAM_AND_EDGE_CONFIG.md](../../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md) §12
 
 ## Usage
 

@@ -1,10 +1,10 @@
 # User Training Guide
 
-## 🎓 **Complete Training Guide for AI Model Training Environment**
+## **Complete Training Guide for AI Model Training Environment**
 
 This guide provides comprehensive training instructions for all user roles in the AI model training environment.
 
-## 📋 **Table of Contents**
+## **Table of Contents**
 
 1. [System Overview](#system-overview)
 2. [User Roles & Permissions](#user-roles--permissions)
@@ -16,7 +16,7 @@ This guide provides comprehensive training instructions for all user roles in th
 8. [Troubleshooting](#troubleshooting)
 9. [Best Practices](#best-practices)
 
-## 🏗️ **System Overview**
+## **System Overview**
 
 ### **What is the AI Model Training Environment?**
 The AI Model Training Environment is a secure, privacy-preserving platform that enables:
@@ -34,7 +34,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
 - 📈 **Real-time Monitoring**: Comprehensive monitoring and alerting
 - 🔄 **Automated Workflows**: Streamlined training processes
 
-## 👥 **User Roles & Permissions**
+## **User Roles & Permissions**
 
 ### **1. TDC (Training Data Consumer)**
 **Role**: Organizations that need data for AI model training
@@ -76,7 +76,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
 - Handle compliance issues
 - System maintenance
 
-## 🎯 **TDC (Training Data Consumer) Workflow**
+## **TDC (Training Data Consumer) Workflow**
 
 ### **Step 1: Login and Dashboard Access**
 1. **Navigate to the platform**: `https://training.example.com`
@@ -157,7 +157,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
    - Download model files
    - Review provenance report
 
-## 🏢 **TDP (Training Data Provider) Workflow**
+## **TDP (Training Data Provider) Workflow**
 
 ### **Step 1: Login and Data Management**
 1. **Access TDP Dashboard**:
@@ -225,7 +225,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
    - Export analytics data
    - Monitor privacy budget usage
 
-## 🏗️ **CCRP (Confidential Clean Room Provider) Workflow**
+## **CCRP (Confidential Clean Room Provider) Workflow**
 
 ### **Step 1: Environment Management**
 1. **Access CCRP Dashboard**:
@@ -284,7 +284,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
    - Create audit trails
    - Document training execution
 
-## 👨‍💼 **AppAdmin Workflow**
+## **AppAdmin Workflow**
 
 ### **Step 1: System Administration**
 1. **Access Admin Dashboard**:
@@ -345,7 +345,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
    - Handle system issues
    - Perform backups
 
-## 🔧 **Common Tasks**
+## **Common Tasks**
 
 ### **Password Management**
 1. **Change Password**:
@@ -383,7 +383,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
    - Test API calls
    - Monitor API usage
 
-## 🚨 **Troubleshooting**
+## **Troubleshooting**
 
 ### **Common Issues**
 
@@ -423,7 +423,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
 3. **Contact Support**: Email or phone support
 4. **Community Forum**: Ask questions in community
 
-## 📚 **Best Practices**
+## **Best Practices**
 
 ### **Security Best Practices**
 1. **Use Strong Passwords**: Complex passwords with special characters
@@ -453,7 +453,7 @@ The AI Model Training Environment is a secure, privacy-preserving platform that 
 4. **Training**: Stay updated with new features
 5. **Feedback**: Provide feedback for improvements
 
-## 📞 **Support and Resources**
+## **Support and Resources**
 
 ### **Support Channels**
 - **Email Support**: support@training.example.com

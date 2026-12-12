@@ -1,10 +1,10 @@
-# 🏗️ System Architecture
+# System Architecture
 
 > **Documentation map:** Canonical docs live under topic folders — see **[README.md](README.md)**. Deep dives: [architecture/](architecture/), [features/](features/), [security/](security/), [production/](production/).
 
 Complete technical architecture documentation for the Contract Management System. This guide consolidates all architecture and technical design information.
 
-## 📋 Table of Contents
+## Table of Contents
 
 1. [System Overview](#system-overview)
 2. [Architecture Components](#architecture-components)
@@ -26,7 +26,7 @@ Complete technical architecture documentation for the Contract Management System
 17. [Deployment Architecture](#deployment-architecture)
 18. [Testing Architecture](#testing-architecture)
 
-## 🎯 System Overview
+## System Overview
 
 ### **High-Level Architecture**
 
@@ -81,7 +81,7 @@ graph TB
 - **Secret Management**: HashiCorp Vault
 - **Cloud Providers**: AWS, Azure, GCP, OCI
 
-## 🤝 Confidential AI Network (CAN)
+## Confidential AI Network (CAN)
 
 The **Confidential AI Network (CAN)** is a **parallel “CAN path”** implemented alongside the existing portal workflow. It is designed to align with the design doc trust model:
 
@@ -132,7 +132,7 @@ Portal **Start training** runs this sequence on the local profile and records a 
   - **MVP (dev/test)**: `X-CAN-Principal-Id` header (`backend/middleware/canPrincipalAuth.js`)
   - **Target**: certificate-based principal auth + short-lived tokens (per design doc)
 
-## 🧩 Architecture Components
+## Architecture Components
 
 ### **Frontend Layer**
 ```
@@ -232,7 +232,7 @@ Database Schema:
 └── environment_resources  # Environment resource tracking
 ```
 
-## 🔗 SCITT CCF Integration Architecture
+## SCITT CCF Integration Architecture
 
 ### **What is SCITT CCF?**
 
@@ -508,7 +508,7 @@ graph TB
 - **Audit Trail**: Cryptographic proof of all operations
 - **Compliance**: Meets regulatory requirements for data handling
 
-## 🔗 Merkle Tree Provenance Architecture
+## Merkle Tree Provenance Architecture
 
 ### **Overview**
 
@@ -655,7 +655,7 @@ class TrainingOrchestrationService {
 | Proof Generation | O(log n) | 500+ proofs/sec | Verification |
 | Chain Verification | O(n) | 50+ chains/sec | Audit compliance |
 
-## 🌐 Multi-Cloud TEE Provisioning Architecture
+## Multi-Cloud TEE Provisioning Architecture
 
 ### **Overview**
 
@@ -820,7 +820,7 @@ sequenceDiagram
 - **Consensus Verification**: Multi-provider attestation consensus
 - **Continuous Monitoring**: Real-time attestation status monitoring
 
-## 🤖 TDC Model Upload & TEE Integration Architecture
+## TDC Model Upload & TEE Integration Architecture
 
 ### **Overview**
 
@@ -1031,7 +1031,7 @@ const response = await fetch('/api/tee/decrypt-model', {
 - **Audit Trail**: Complete audit trail of all operations
 - **Provenance Integration**: Model operations tracked in provenance system
 
-## 📊 CCRP Environment Monitoring Architecture
+## CCRP Environment Monitoring Architecture
 
 ### **Overview**
 
@@ -1405,8 +1405,9 @@ async getUserEnvironments(userId) {
     new Date(b.createdAt) - new Date(a.createdAt)
   );
 }
+```
 
-## 🔐 Contract Signing Architecture
+## Contract Signing Architecture
 
 ### **Unified Signing Services**
 
@@ -1535,7 +1536,7 @@ CREATE TABLE signing_requests (
 );
 ```
 
-## 🔐 Authentication & Authorization
+## Authentication & Authorization
 
 ### **Keycloak Integration**
 
@@ -1583,7 +1584,7 @@ CREATE TABLE signing_requests (
 - **Token Blacklisting**: Support for token revocation
 - **Audit Logging**: Comprehensive authentication logs
 
-## 🗄️ Database Design
+## Database Design
 
 ### **Core Tables**
 
@@ -1678,7 +1679,7 @@ CREATE INDEX idx_datasets_type ON datasets(type);
 CREATE INDEX idx_datasets_provider ON datasets(provider);
 ```
 
-## 🔌 API Architecture
+## API Architecture
 
 ### **RESTful API Design**
 
@@ -1791,7 +1792,7 @@ http://localhost:5001/api
 }
 ```
 
-## 🎨 Frontend Architecture
+## Frontend Architecture
 
 ### **Component Hierarchy**
 ```
@@ -1825,7 +1826,7 @@ App
 - **Dynamic Routes**: Contract details, dataset details
 - **Nested Routes**: Dashboard with sub-navigation
 
-## ⛓️ Legacy System Integration (Deprecated)
+## Legacy System Integration (Deprecated)
 
 > **Note**: The system has migrated from traditional blockchain to SCITT CCF ledger for improved performance and security. The legacy system integration is maintained for backward compatibility and gradual migration.
 
@@ -1877,7 +1878,7 @@ contract ContractManager {
 - **Fallback Support**: Legacy system fallback if SCITT CCF unavailable
 - **Gradual Migration**: Existing contracts remain on legacy system
 
-## 🔐 Secret Management
+## Secret Management
 
 ### **Multi-Cloud Secret Management**
 
@@ -1947,7 +1948,7 @@ class AzureProvider {
 }
 ```
 
-## 🔐 Differential Privacy Architecture
+## Differential Privacy Architecture
 
 ### **Overview**
 The differential privacy system provides privacy-preserving data analysis with mathematical guarantees of privacy protection. It implements multiple noise mechanisms, budget tracking, and comprehensive audit logging.
@@ -2267,7 +2268,7 @@ async applyDPToContractData(contractId, data, query, privacyParams) {
 - **Mechanism Selection**: Automatic mechanism recommendation
 - **Budget Planning**: Predictive budget allocation
 
-## 🛡️ Security Architecture
+## Security Architecture
 
 ### **Security Layers**
 
@@ -2301,7 +2302,7 @@ async applyDPToContractData(contractId, data, query, privacyParams) {
 - **Resource-Level Security**: Resource-specific access
 - **Audit Logging**: Authorization audit trails
 
-## 🚀 Deployment Architecture
+## Deployment Architecture
 
 ### **Development Environment**
 
@@ -2388,7 +2389,7 @@ volumes:
 - **Caching**: Redis for session storage
 - **CDN**: Static asset delivery
 
-## 📊 Performance Architecture
+## Performance Architecture
 
 ### **Performance Optimization**
 - **Database Indexing**: Optimized query performance
@@ -2404,7 +2405,7 @@ volumes:
 - **Error Tracking**: Comprehensive error logging
 - **User Analytics**: Usage analytics
 
-## 🔐 LUKS Encryption Architecture
+## LUKS Encryption Architecture
 
 ### **Overview**
 
@@ -2587,7 +2588,7 @@ else:
 - Chunked parallel processing
 - Progress tracking and resumable operations
 
-## 🧪 Testing Architecture
+## Testing Architecture
 
 ### **Updated Test Suite Structure**
 
@@ -2665,7 +2666,7 @@ LEGACY_SYSTEM_ENABLED: 'false'
 KEYCLOAK_ENABLED: 'true'
 ```
 
-## 📚 Related Documentation
+## Related Documentation
 
 ---
 

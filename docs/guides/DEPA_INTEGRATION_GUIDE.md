@@ -1,4 +1,4 @@
-./start# DEPA Integration Guide
+# DEPA Integration Guide
 
 ## 🎯 **Overview**
 

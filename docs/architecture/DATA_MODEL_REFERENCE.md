@@ -1,4 +1,4 @@
-cd# 📊 **Contract Management System - Data Model Reference**
+# Contract Management System - Data Model Reference
 
 ## 🎯 **Purpose**
 This document serves as the **single source of truth** for all data model definitions, associations, and configurations. All development must reference this document.

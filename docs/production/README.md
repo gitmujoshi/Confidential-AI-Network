@@ -92,7 +92,7 @@ Follow the links below by topic. OCI and Azure each have a **step-by-step new-en
 | AWS IAM and edge configuration | [../deployment/AWS_IAM_AND_EDGE_CONFIG.md](../deployment/AWS_IAM_AND_EDGE_CONFIG.md) |
 | GCP IAM and edge configuration | [../deployment/GCP_IAM_AND_EDGE_CONFIG.md](../deployment/GCP_IAM_AND_EDGE_CONFIG.md) |
 | Application security practices | [SECURITY_GUIDE.md](SECURITY_GUIDE.md) |
-| SIEM / audit export (Splunk, Sentinel, OCI, webhook) | [SIEM_INTEGRATION_FRAMEWORK.md](SIEM_INTEGRATION_FRAMEWORK.md) · [../deployment/siem/README.md](../deployment/siem/README.md) |
+| SIEM / audit export (Splunk, Sentinel, OCI, webhook) | [SIEM_INTEGRATION_FRAMEWORK.md](SIEM_INTEGRATION_FRAMEWORK.md) · [../../deployment/siem/README.md](../../deployment/siem/README.md) |
 | **NIST / CIS requirements met** | [../compliance/SECURITY_CONTROLS_NIST_CIS_MAPPING.md](../compliance/SECURITY_CONTROLS_NIST_CIS_MAPPING.md) |
 
 ### Observability and resilience

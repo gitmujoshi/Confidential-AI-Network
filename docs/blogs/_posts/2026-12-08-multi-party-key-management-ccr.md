@@ -17,7 +17,7 @@ canonical: docs/security/KEY_MANAGEMENT_DESIGN.md
 
 The two uploaded copies of this paper are the same file. This note is that design, with the review kept separate from the design so a target is not read as a shipped control.
 
-The status words in [section 13](#13-security-properties-and-residual-risk) describe a companion reference package named `can_keys`. That package is not this repository. "Implemented" there is not a statement about the CAN API that is deployed.
+The status words in [section 12](#12-properties-and-residual-risk) describe a companion reference package named `can_keys`. That package is not this repository. "Implemented" there is not a statement about the CAN API that is deployed.
 
 What this repository runs today:
 

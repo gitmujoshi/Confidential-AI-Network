@@ -10,7 +10,7 @@ short-lived OCI **UPST** tokens (no static API keys).
 | `oci_identity_domains_identity_propagation_trust` | Trust SPIRE issuer + JWKS; impersonation rules |
 | K8s `oci-wif-secret` / `oci-wif-config` | Runtime `OCI_WIF_*` for backend / trainer |
 
-Design: [OCI_SPIFFE_SPIRE_WIF.md](../../../../docs/deployment/OCI_SPIFFE_SPIRE_WIF.md) §4.2 / §7 Phase 3  
+Design: [OCI_SPIFFE_SPIRE_WIF.md](../../../../../docs/deployment/OCI_SPIFFE_SPIRE_WIF.md) §4.2 / §7 Phase 3  
 Depends on: [`modules/spire`](../spire/) (Phase 1) + Identity Domain URL from [`modules/identity`](../identity/)
 
 ## Usage
@@ -58,7 +58,7 @@ sub eq 'spiffe://can.dev.oci.example/ns/cms-training/sa/training-job-sa'
 
 This module does **not** create classic IAM compartment policies. After apply,
 map Service Users into IAM-usable groups and grant Vault/Object Storage as needed.
-See output `suggested_iam_policy_comments` and [OCI_IAM_AND_EDGE_CONFIG.md](../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md).
+See output `suggested_iam_policy_comments` and [OCI_IAM_AND_EDGE_CONFIG.md](../../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md).
 
 ## Validation
 

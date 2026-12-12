@@ -437,20 +437,20 @@ const migrateContract = (contractData, targetVersion) => {
 };
 ```
 
-## 📚 Additional Resources
+## Additional Resources
 
-- [API Documentation](./API_DOCUMENTATION.md)
-- [Smart Contract Documentation](./blockchain/contracts/ContractManager.sol)
-- [Database Schema](./backend/models/Contract.js)
-- [Frontend Components](./frontend/src/pages/Contracts.js)
+- [API Reference](../api/API_REFERENCE.md)
+- [Smart Contract Documentation](../../blockchain/contracts/ContractManager.sol)
+- [Database Schema](../../backend/models/Contract.js)
+- [Frontend Components](../../frontend/src/pages/Contracts.js)
 
-## 🤝 Support
+## Support
 
 For questions or issues with the contract template:
 
-1. Check the [API Documentation](./API_DOCUMENTATION.md)
-2. Review the [sample contract](./sample_contract.json)
-3. Validate your contract against the [template](./contract_template.json)
+1. Check the [API Reference](../api/API_REFERENCE.md)
+2. Review the [sample contract](../../fixtures/contracts/sample_contract.json)
+3. Validate your contract against the [template](../../fixtures/contracts/contract_template.json)
 4. Contact the development team
 
 ---

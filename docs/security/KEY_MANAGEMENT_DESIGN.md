@@ -374,7 +374,7 @@ class KeyManagementService {
 
 ---
 
-## 🔐 Vault Integration
+## Vault Integration
 
 ### HashiCorp Vault Setup
 The system uses HashiCorp Vault for secure key storage instead of database encryption:
@@ -1267,7 +1267,7 @@ class VaultKeyService {
 
 ---
 
-## 👤 User Registration Integration
+## User Registration Integration
 
 ### Enterprise Key Management Integration
 In enterprise scenarios, signing keys are owned and managed by individual parties in their own enterprise or cloud KMS systems. The application provides a secure interface for key registration and signing operations without storing private keys.
@@ -1672,7 +1672,7 @@ X-Enterprise-Signature: <enterprise-signature>
 
 ---
 
-## 🌐 Frontend Access Pattern
+## Frontend Access Pattern
 
 ### Frontend Never Directly Accesses Vault
 The frontend follows a secure pattern where it never directly accesses Vault or private keys:
@@ -2354,7 +2354,7 @@ curl -X GET http://localhost:5001/api/signing/config
 
 ---
 
-## 📚 References
+## References
 
 ### Documentation
 - [Node.js Crypto Module](https://nodejs.org/api/crypto.html)

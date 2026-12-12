@@ -1,7 +1,7 @@
 # IAM Integration Design Document
 ## Contract Management System - Keycloak Integration
 
-### 📋 Table of Contents
+### Table of Contents
 1. [Overview](#overview)
 2. [Architecture](#architecture)
 3. [Keycloak Configuration](#keycloak-configuration)
@@ -20,7 +20,7 @@
 
 ---
 
-## 🎯 Overview
+## Overview
 
 The Contract Management System uses **Keycloak** as its Identity and Access Management (IAM) solution, providing centralized authentication, authorization, and user management. This document outlines the complete IAM integration design, including all required configurations, clients, and service accounts.
 
@@ -36,7 +36,7 @@ The Contract Management System uses **Keycloak** as its Identity and Access Mana
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### System Components
 ```
@@ -72,7 +72,7 @@ The Contract Management System uses **Keycloak** as its Identity and Access Mana
 
 ---
 
-## 🔐 Keycloak Configuration
+## Keycloak Configuration
 
 ### Server Configuration
 ```yaml
@@ -115,7 +115,7 @@ KEYCLOAK_CLIENT_SECRET=<keycloak-client-secret>
 
 ---
 
-## 🎭 Client Configuration
+## Client Configuration
 
 ### 1. Frontend Client (`contract-management-frontend`)
 ```json
@@ -195,7 +195,7 @@ KEYCLOAK_CLIENT_SECRET=<keycloak-client-secret>
 
 ---
 
-## 🔑 Service Accounts
+## Service Accounts
 
 ### Backend Service Account
 The backend uses a service account to authenticate with Keycloak for user management operations.
@@ -227,7 +227,7 @@ curl -X POST https://localhost:8443/realms/contract-management/protocol/openid-c
 
 ---
 
-## 👥 User Management
+## User Management
 
 ### User Structure
 ```json
@@ -262,7 +262,7 @@ curl -X POST https://localhost:8443/realms/contract-management/protocol/openid-c
 
 ---
 
-## 🎭 Role-Based Access Control
+## Role-Based Access Control
 
 ### Realm Roles
 ```json
@@ -328,7 +328,7 @@ curl -X POST https://localhost:8443/realms/contract-management/protocol/openid-c
 
 ---
 
-## 🔄 Authentication Flows
+## Authentication Flows
 
 ### 1. Standard Authorization Code Flow (Frontend)
 ```
@@ -358,7 +358,7 @@ curl -X POST https://localhost:8443/realms/contract-management/protocol/openid-c
 
 ---
 
-## 🔐 Contract Signing Integration
+## Contract Signing Integration
 
 ### Overview
 The IAM system integrates seamlessly with both traditional and enterprise contract signing workflows, providing secure authentication and authorization for digital signature operations. Users must be authenticated through Keycloak before they can access signing functionality.
@@ -553,7 +553,7 @@ const authenticateSigning = async (req, res, next) => {
 
 ---
 
-## 🔑 Key Management Integration
+## Key Management Integration
 
 ### Overview
 The IAM system provides secure key management capabilities integrated with Keycloak authentication. Users can generate, store, and manage their signing keys through authenticated API endpoints, including both local key management and enterprise key registration.
@@ -710,7 +710,7 @@ Keys are used to create digital signatures that are submitted to the SCITT CCF l
 
 ---
 
-## 🛡️ Security Settings
+## Security Settings
 
 ### Password Policy
 ```json
@@ -767,7 +767,7 @@ Keys are used to create digital signatures that are submitted to the SCITT CCF l
 
 ---
 
-## 🔗 Integration Points
+## Integration Points
 
 ### Backend Integration
 ```javascript
@@ -831,7 +831,7 @@ keycloak.init({
 
 ---
 
-## 🚀 Deployment Configuration
+## Deployment Configuration
 
 ### Docker Compose Configuration
 ```yaml
@@ -920,7 +920,7 @@ echo "SSL certificates generated successfully!"
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### Common Issues and Solutions
 
@@ -968,7 +968,7 @@ curl -k -H "Authorization: Bearer $ADMIN_TOKEN" \
 
 ---
 
-## 📊 Monitoring & Auditing
+## Monitoring & Auditing
 
 ### Keycloak Events
 ```json
@@ -1021,7 +1021,7 @@ curl http://localhost:5001/health
 
 ---
 
-## 📝 Configuration Checklist
+## Configuration Checklist
 
 ### Pre-Deployment
 - [ ] SSL certificates generated and mounted
@@ -1050,7 +1050,7 @@ curl http://localhost:5001/health
 
 ---
 
-## 🔄 Maintenance
+## Maintenance
 
 ### Regular Tasks
 1. **Certificate Renewal**: SSL certificates should be renewed before expiration
@@ -1074,7 +1074,7 @@ cp -r deployment/keycloak-certs ./keycloak-certs-backup
 
 ---
 
-## 📚 References
+## References
 
 ### Documentation
 - [Keycloak Documentation](https://www.keycloak.org/documentation)

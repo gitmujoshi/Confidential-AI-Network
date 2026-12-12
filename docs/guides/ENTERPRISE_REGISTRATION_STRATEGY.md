@@ -9,18 +9,18 @@
 
 ## Table of Contents
 
-1. [Executive Summary](#executive-summary)
-2. [Architecture Overview](#architecture-overview)
-3. [Enterprise Registration Flow](#enterprise-registration-flow)
-4. [Private/Public Key Management](#privatepublic-key-management)
-5. [Contract Signing/Verification Implementation](#contract-signingverification-implementation)
-6. [Security Architecture](#security-architecture)
-7. [Technical Implementation](#technical-implementation)
-8. [User Experience Design](#user-experience-design)
-9. [Compliance & Governance](#compliance--governance)
-10. [Deployment Strategy](#deployment-strategy)
-11. [Risk Assessment](#risk-assessment)
-12. [Success Metrics](#success-metrics)
+1. [Executive Summary](#1-executive-summary)
+2. [Architecture Overview](#2-architecture-overview)
+3. [Enterprise Registration Flow](#3-enterprise-registration-flow)
+4. [Private/Public Key Management](#4-privatepublic-key-management)
+5. [Contract Signing/Verification Implementation](#5-contract-signingverification-implementation)
+6. [Security Architecture](#6-security-architecture)
+7. [Technical Implementation](#7-technical-implementation)
+8. [User Experience Design](#8-user-experience-design)
+9. [Compliance & Governance](#9-compliance--governance)
+10. [Deployment Strategy](#10-deployment-strategy)
+11. [Risk Assessment](#11-risk-assessment)
+12. [Success Metrics](#12-success-metrics)
 
 ---
 

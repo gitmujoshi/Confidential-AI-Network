@@ -52,7 +52,7 @@ FastMCP is designed to run as an OAuth 2.1 resource server, and its own guidance
 
 That gives you the full chain, identity-consistent end to end: agent pod gets a per-workload SVID from SPIRE → calls a FastMCP tool server, which validates that same SVID against SPIRE's JWKS → the tool server (or the agent itself) exchanges the SVID for a scoped OCI or OpenAI token when it needs to reach outside. One identity, three checkpoints, no shared credentials at any of them.
 
-![SPIFFE/SPIRE identity for multiple AI agents on one OCI/OKE node](spiffe-oci-agents-diagram.png)
+> *Diagram: SPIFFE/SPIRE per-workload SVID issuance for multiple AI agents on one OCI/OKE node (workload pod → SPIRE Agent → FastMCP tool server / OCI IAM UPST exchange).*
 
 ## Runtime authentication and authorization
 

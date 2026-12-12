@@ -1,8 +1,8 @@
-# 🔧 Complete Setup Guide
+# Complete Setup Guide
 
 This guide consolidates all setup and configuration information for the Contract Management System.
 
-## 📋 Table of Contents
+## Table of Contents
 
 1. [Prerequisites](#prerequisites)
 2. [System Architecture](#system-architecture)
@@ -13,7 +13,7 @@ This guide consolidates all setup and configuration information for the Contract
 7. [Testing](#testing)
 8. [Troubleshooting](#troubleshooting)
 
-## 🎯 Prerequisites
+## Prerequisites
 
 ### **Required Software**
 - **Docker** (v20.10+) and **Docker Compose** (v2.0+)
@@ -35,7 +35,7 @@ This guide consolidates all setup and configuration information for the Contract
 - **8000**: SCITT CCF Node (if enabled)
 - **8001**: SCITT CCF Governance (if enabled)
 
-## 🏗️ System Architecture
+## System Architecture
 
 ### **Components Overview**
 ```
@@ -75,7 +75,7 @@ This guide consolidates all setup and configuration information for the Contract
 3. **Hybrid Operation**: Can operate both systems simultaneously
 4. **Migration Support**: Gradual migration from Ethereum to SCITT CCF
 
-## 🚀 Installation
+## Installation
 
 ### **Step 1: Clone Repository**
 ```bash
@@ -107,7 +107,7 @@ This script will:
 - Test authentication
 - Test SCITT CCF integration (if enabled)
 
-## 🔗 SCITT CCF Integration Setup
+## SCITT CCF Integration Setup
 
 ### **What is SCITT CCF?**
 
@@ -246,7 +246,7 @@ cd ..
 ./manage-scitt-ccf.sh test
 ```
 
-## 🔐 Authentication Setup
+## Authentication Setup
 
 ### **Keycloak Configuration**
 
@@ -290,7 +290,7 @@ The system includes pre-configured test users:
 | CCRP | `ccrp-test@example.com` | `password123` | 52 | ✅ Active |
 | AppAdmin | `appadmin-test@example.com` | `password123` | 53 | ✅ Active |
 
-## ⚙️ Configuration
+## Configuration
 
 ### **Environment Variables**
 
@@ -361,7 +361,7 @@ volumes:
   keycloak_db_data:
 ```
 
-## 🧪 Testing
+## Testing
 
 ### **Health Checks**
 
@@ -465,7 +465,7 @@ docker exec postgres-app psql -U postgres -d contract_management -c "SELECT COUN
 docker exec postgres-app psql -U postgres -d contract_management -c "SELECT name, party_type, depa_id FROM users ORDER BY party_type;"
 ```
 
-## 🚨 Troubleshooting
+## Troubleshooting
 
 ### **Common Issues**
 
@@ -564,7 +564,7 @@ curl -s http://localhost:8080/health
 curl -s http://localhost:5001/health
 ```
 
-## 🔄 Maintenance
+## Maintenance
 
 ### **Regular Tasks**
 
@@ -601,12 +601,12 @@ docker stats
 docker exec postgres-keycloak psql -U keycloak -d keycloak -c "SELECT count(*) FROM pg_stat_activity;"
 ```
 
-## 📚 Related Documentation
+## Related Documentation
 
 - **[Quick Start](QUICK_START.md)** - Get started in 5 minutes
-- **[User Guide](USER_GUIDE.md)** - How to use the system
-- **[Developer Guide](DEVELOPER_GUIDE.md)** - Development workflows
-- **[API Reference](API_REFERENCE.md)** - Technical API documentation
+- **[User Guide](../USER_GUIDE.md)** - How to use the system
+- **[Developer Guide](../DEVELOPER_GUIDE.md)** - Development workflows
+- **[API Reference](../api/API_REFERENCE.md)** - Technical API documentation
 - **[Troubleshooting](TROUBLESHOOTING.md)** - Common issues and solutions
 
 ---

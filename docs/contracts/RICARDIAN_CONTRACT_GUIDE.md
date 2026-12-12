@@ -505,7 +505,7 @@ describe('Smart Contract Tests', () => {
 For questions about Ricardian Contract implementation:
 
 1. Review the [example implementation](./ricardian_contract_example.json)
-2. Check the [Contract Management System documentation](./CONTRACT_TEMPLATE_GUIDE.md)
+2. Check the [Contract Management System documentation](../guides/CONTRACT_TEMPLATE_GUIDE.md)
 3. Consult legal experts for compliance requirements
 4. Contact the development team
 

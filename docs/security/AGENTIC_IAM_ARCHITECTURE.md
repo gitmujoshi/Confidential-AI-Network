@@ -127,6 +127,7 @@ No agent blueprint or runtime identity may obtain production credentials without
     }
   }
 }
+```
 
 3.2 Joiner-Mover-Leaver (JML) & Orphan Prevention Controls
 | Lifecycle Event | Trigger Source | Automated Enforcement Action | SLA |

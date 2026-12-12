@@ -44,7 +44,7 @@ A training job uses the AKS cluster named on the contract and on the Cloud Provi
 
 `CAN_PRINCIPAL_KEY_MODE=azure-skr` verifies an Azure Attestation token and returns an encrypted Key Vault blob. The API does not decrypt that blob. The default mode is `signals`, and production profile refuses it. Signing stays in the database until `SIGNING_KEY_BACKEND=azure-keyvault` or `azure-mhsm`.
 
-Every manual step after the apply is [Deploy steps](../deployment/azure/terraform/README.md#deploy-steps): DNS, Entra role assignment, database user rows, the kubeconfig path, key-release settings, and the optional SPIRE, External Secrets, confidential pool, and SCITT installs.
+Every manual step after the apply is [Deploy steps](../../deployment/azure/terraform/README.md#deploy-steps): DNS, Entra role assignment, database user rows, the kubeconfig path, key-release settings, and the optional SPIRE, External Secrets, confidential pool, and SCITT installs.
 
 Feature list: [AZURE_FEATURES_AND_CONFIGURATION.md](../deployment/AZURE_FEATURES_AND_CONFIGURATION.md). Topology: [AZURE_SECURITY_ARCHITECTURE.md](AZURE_SECURITY_ARCHITECTURE.md).
 

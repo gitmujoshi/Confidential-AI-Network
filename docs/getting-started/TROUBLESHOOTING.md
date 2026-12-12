@@ -1,8 +1,8 @@
-# 🚨 Troubleshooting Guide
+# Troubleshooting Guide
 
 Complete troubleshooting guide for the Contract Management System. This guide consolidates all troubleshooting and issue resolution information.
 
-## 📋 Table of Contents
+## Table of Contents
 
 1. [Quick Fixes](#quick-fixes)
 2. [Authentication Issues](#authentication-issues)
@@ -16,7 +16,7 @@ Complete troubleshooting guide for the Contract Management System. This guide co
 10. [Performance Issues](#performance-issues)
 11. [Development Issues](#development-issues)
 
-## ⚡ Quick Fixes
+## Quick Fixes
 
 ### **One-Command Solutions**
 
@@ -78,7 +78,7 @@ This will check:
 | Database issues | Restart PostgreSQL | `docker-compose restart postgres` |
 | Frontend blank | Clear cache | `Ctrl+F5` or `Cmd+Shift+R` |
 
-## 🔐 Authentication Issues
+## Authentication Issues
 
 ### **"Invalid client credentials" Error**
 
@@ -125,7 +125,7 @@ curl -X POST http://localhost:8080/realms/contract-management/protocol/openid-co
   -d "grant_type=password&client_id=contract-management-frontend&username=tdc-test@example.com&password=password123"
 ```
 
-## 🔗 SCITT CCF Integration Issues
+## SCITT CCF Integration Issues
 
 ### **SCITT CCF Services Won't Start**
 
@@ -559,7 +559,7 @@ curl -s http://localhost:5001/api/system/health | jq '.scittCcf'
 tail -f logs/backend.log
 ```
 
-## 🔧 Backend Issues
+## Backend Issues
 
 ### **Backend Won't Start**
 
@@ -639,7 +639,7 @@ cp secrets.env.example secrets.env
 ./fix-auth.sh
 ```
 
-## 🎨 Frontend Issues
+## Frontend Issues
 
 ### **Blank Page or Missing UI**
 
@@ -706,7 +706,7 @@ sessionStorage.clear();
 console.log('Auth State:', authState);
 ```
 
-## 🗄️ Database Issues
+## Database Issues
 
 ### **Database Connection Failed**
 
@@ -786,7 +786,7 @@ psql -h localhost -U postgres -d contract_management -c "\dt"
 psql -h localhost -U postgres -d contract_management -c "SELECT * FROM users LIMIT 5;"
 ```
 
-## 🔑 Keycloak Issues
+## Keycloak Issues
 
 ### **Keycloak Won't Start**
 
@@ -865,7 +865,7 @@ curl -X GET http://localhost:8080/admin/realms/contract-management/users \
   -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
-## 🌐 Network Issues
+## Network Issues
 
 ### **CORS Issues**
 
@@ -925,7 +925,7 @@ cd frontend && PORT=3001 npm start
 cd backend && PORT=5002 node server.js
 ```
 
-## ⚡ Performance Issues
+## Performance Issues
 
 ### **Slow Response Times**
 
@@ -992,7 +992,7 @@ services:
           memory: 1G
 ```
 
-## 🛠️ Development Issues
+## Development Issues
 
 ### **Hot Reload Not Working**
 
@@ -1079,7 +1079,7 @@ git add .
 git commit -m "Resolve merge conflicts"
 ```
 
-## 📞 Getting Help
+## Getting Help
 
 ### **Self-Service Resources**
 - **This Guide**: Comprehensive troubleshooting
@@ -1109,19 +1109,19 @@ docker logs -f keycloak-cms
 - **GitHub Issues**: Report bugs and issues
 - **Developer Community**: Ask questions and share solutions
 
-## 📚 Related Documentation
+## Related Documentation
 
 - **[Quick Start](QUICK_START.md)** - Get started in 5 minutes
 - **[Setup Guide](SETUP.md)** - Complete installation and configuration
-- **[User Guide](USER_GUIDE.md)** - How to use the system
-- **[Developer Guide](DEVELOPER_GUIDE.md)** - Development workflows
-- **[API Reference](API_REFERENCE.md)** - Technical API documentation
+- **[User Guide](../USER_GUIDE.md)** - How to use the system
+- **[Developer Guide](../DEVELOPER_GUIDE.md)** - Development workflows
+- **[API Reference](../api/API_REFERENCE.md)** - Technical API documentation
 
 ---
 
 *This troubleshooting guide consolidates information from multiple troubleshooting documents and common issue solutions.* 
 
-## 🔐 Differential Privacy Issues
+## Differential Privacy Issues
 
 ### **Quick DP Fixes**
 

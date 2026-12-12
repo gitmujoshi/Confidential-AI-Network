@@ -254,5 +254,5 @@ docker-compose -f docker-compose.keycloak-persistent.yml up -d
 
 - **[SCITT CCF Integration Guide](../features/scitt/SCITT_CCF_INTEGRATION_README.md)** - Complete SCITT CCF setup and usage
 - **[SCITT CCF Architecture](../features/scitt/SCITT_CCF_ARCHITECTURE.md)** - Technical architecture
-- **[SCITT CCF Management Script](../manage-scitt-ccf.sh)** - Service management commands
-- **[Environment Configuration](../env.scitt-ccf.example)** - SCITT CCF configuration template 
+- **[SCITT CCF Management Script](../../manage-scitt-ccf.sh)** - Service management commands
+- **[Environment Configuration](../../config/examples/env.scitt-ccf.example)** - SCITT CCF configuration template 

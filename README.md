@@ -284,12 +284,28 @@ See [TESTING_GUIDE.md](docs/development/TESTING_GUIDE.md) for CI, HF env flags, 
 
 ---
 
+## Verification, API docs & enclave edge
+
+Run the full local presubmit gate (repo hygiene, backend ESLint + TypeScript `checkJs` + Jest, Python `ruff` + `pytest`, Rust `clippy` + `cargo test`, frontend ESLint + Vite 5 build):
+
+```bash
+npm run ci:local
+npm run demo:walkthrough   # ~250 ms zero-Docker PQC (ML-KEM-1024 + ML-DSA-87) + TDX + Merkle verification
+```
+
+- **Interactive API docs:** `GET /api/docs` (Swagger UI) and `GET /api/openapi.json` (OpenAPI 3.1.0).
+- **Observability probes:** `GET /healthz`, `GET /readyz`, `GET /metrics` (Prometheus exposition).
+- **Architecture map:** [ARCHITECTURE_MAP.md](ARCHITECTURE_MAP.md) · **Rust TEE enclave edge:** [rust/can-guest-agent/README.md](rust/can-guest-agent/README.md).
+
+---
+
 ## Technology stack
 
 | Layer | Technologies |
 |-------|----------------|
-| Frontend | React 18, Material-UI, React Router, Axios |
-| Backend | Node.js 18+, Express, Sequelize, PostgreSQL 15+ |
+| Frontend | React 18, Vite 5, Material-UI, React Router, Axios |
+| Backend | Node.js 20, Express, Sequelize, PostgreSQL 15+, TypeScript (`checkJs`) |
+| Enclave Edge | Rust (`rust/can-guest-agent`: ML-KEM-768/1024 + X25519 + `zeroize` + `configfs-tsm`) |
 | Identity | Keycloak (OIDC / JWT) |
 | Ledger | SCITT CCF (Microsoft) |
 | Infrastructure | Docker Compose (dev), Kubernetes (prod), Terraform (OCI/Azure) |
@@ -350,4 +366,4 @@ Extended cloud/IAM/networking tables: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [
 
 ---
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-11*

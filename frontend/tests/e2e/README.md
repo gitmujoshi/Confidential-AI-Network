@@ -179,7 +179,7 @@ Some parts of the contract creation flow (wallet / blockchain signing) are **not
 - **`tdc-training.spec.js`** — TDC user loads **`/tdc/training`**, checks copy; API smoke: unknown contract returns **404** for job list.
 - **`ccrp-training-environment.spec.js`** — CCRP user loads **`/ccrp/training-environment`** (uses **`/api/ccrp/training/...`** in the app).
 
-See **[docs/integrations/HUGGINGFACE.md](../integrations/HUGGINGFACE.md)** for dev Hub catalog refs and `npm run test:e2e:api`.
+See **[docs/integrations/HUGGINGFACE.md](../../../docs/integrations/HUGGINGFACE.md)** for dev Hub catalog refs and `npm run test:e2e:api`.
 
 ## 📊 Test Reporting
 
@@ -300,6 +300,5 @@ test.describe('Feature Name', () => {
 ## 📚 Additional Resources
 
 - [Playwright Documentation](https://playwright.dev/)
-- [Test Organization Guide](./test-organization.md)
-- [Test Data Setup](./setup-role-based-tests.js)
-- [Test Runner](./run-tests.js)
+- [E2E Test Documentation](../../../docs/testing/E2E_TEST_DOCUMENTATION.md)
+- [Testing Guide](../../../docs/development/TESTING_GUIDE.md)

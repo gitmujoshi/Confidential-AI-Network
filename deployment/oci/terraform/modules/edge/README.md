@@ -5,8 +5,8 @@ Kubernetes **ConfigMap** with WAF, API Gateway, and Cloud Gate design keys —
 it does **not** create OCI WAF or API Gateway resources yet (too many required
 fields for a safe default plan).
 
-Full design: [OCI_IAM_AND_EDGE_CONFIG.md](../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md)  
-Feature catalog: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §2
+Full design: [OCI_IAM_AND_EDGE_CONFIG.md](../../../../../docs/deployment/OCI_IAM_AND_EDGE_CONFIG.md)  
+Feature catalog: [OCI_FEATURES_AND_CONFIGURATION.md](../../../../../docs/deployment/OCI_FEATURES_AND_CONFIGURATION.md) §2
 
 ## Architecture (target state)
 
