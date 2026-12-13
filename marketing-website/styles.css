@@ -1673,3 +1673,41 @@ footer hr {
         padding: 1rem;
     }
 }
+
+/* Homepage story / problem framing */
+.can-story {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background:
+        radial-gradient(60% 80% at 100% 0%, rgba(59, 130, 246, 0.08), transparent 55%),
+        #0c0c0e;
+}
+
+.can-pain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.can-pain {
+    padding: 1.1rem 1.2rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.can-pain strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.35rem;
+}
+
+.can-pain p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
