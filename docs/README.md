@@ -24,6 +24,7 @@
 | **Screenshot E2E lifecycle** (onboard → sign → train → provenance → inference) | [guides/lifecycle-user-guide/LIFECYCLE_USER_GUIDE.md](guides/lifecycle-user-guide/LIFECYCLE_USER_GUIDE.md) |
 | **Screenshot multi-model training** (one contract per model type) | [guides/multi-model-user-guide/MULTI_MODEL_USER_GUIDE.md](guides/multi-model-user-guide/MULTI_MODEL_USER_GUIDE.md) |
 | Use the product UI (TDP / TDC / TSP) | [USER_GUIDE.md](USER_GUIDE.md) |
+| **Customer technical briefing & FAQ** (clean rooms, encryption, ε privacy loss) | [marketing/customer-technical-briefing.html](marketing/customer-technical-briefing.html) · [CUSTOMER_TECHNICAL_BRIEFING.md](marketing/CUSTOMER_TECHNICAL_BRIEFING.md) · [live deck](https://dpi-apps.space/docs/technical-briefing.html) |
 | Key Orchestrator, datasets, models, and the clean room | [KEY_MANAGEMENT_DESIGN.md](security/KEY_MANAGEMENT_DESIGN.md#datasets-models-and-the-clean-room) · [PQC readiness](security/PQC_READINESS.md) · [lifecycle §9.4](guides/PARTICIPANT_ONBOARDING_AND_E2E_LIFECYCLE.md) |
 | Sign contracts | [features/contract-signing/CONTRACT_SIGNING_USER_GUIDE.md](features/contract-signing/CONTRACT_SIGNING_USER_GUIDE.md) |
 | Fix auth / Keycloak | [getting-started/TROUBLESHOOTING.md](getting-started/TROUBLESHOOTING.md) · `./fix-auth.sh` |
