@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CAN Technical Briefing — Clean Rooms, Encryption, Privacy &amp; FAQ</title>
-  <meta name="description" content="Customer technical briefing for Confidential AI Network: clean rooms, key release, encryption, differential privacy loss, attestation, and FAQ." />
+  <title>CAN Technical Briefing — TEE, CCR, Threat Model, Encryption &amp; FAQ</title>
+  <meta name="description" content="Customer technical briefing for Confidential AI Network: TEE, Confidential Clean Room (CCR), threat model, key release, encryption, differential privacy loss, attestation, and FAQ with speaker notes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,6 +20,7 @@
       --warn: #fbbf24;
       --good: #34d399;
       --bad: #fb7185;
+      --notes-h: 0px;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -29,11 +30,12 @@
       color: var(--ink);
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     }
+    body.notes-open { --notes-h: min(38vh, 320px); }
     .deck { height: 100%; position: relative; }
     .slide {
       display: none;
-      height: 100%;
-      padding: clamp(1.75rem, 4vw, 3.25rem);
+      height: calc(100% - var(--notes-h));
+      padding: clamp(1.5rem, 3.5vw, 3rem);
       padding-bottom: 4.75rem;
       max-width: 1120px;
       margin: 0 auto;
@@ -42,6 +44,7 @@
       overflow: auto;
     }
     .slide.active { display: flex; }
+    .slide > aside.notes { display: none; }
     .eyebrow {
       font-family: "IBM Plex Mono", ui-monospace, monospace;
       text-transform: uppercase;
@@ -56,23 +59,23 @@
       margin: 0 0 0.85rem;
       line-height: 1.15;
     }
-    h1 { font-size: clamp(2rem, 4.8vw, 3.1rem); max-width: 18ch; }
-    h2 { font-size: clamp(1.4rem, 3vw, 2.05rem); }
+    h1 { font-size: clamp(2rem, 4.8vw, 3.1rem); max-width: 20ch; }
+    h2 { font-size: clamp(1.35rem, 2.8vw, 2rem); }
     h3 { font-size: 1.05rem; color: var(--accent); margin-bottom: 0.35rem; }
-    p, li { font-size: clamp(0.98rem, 1.6vw, 1.12rem); line-height: 1.5; color: var(--ink); }
+    p, li { font-size: clamp(0.95rem, 1.5vw, 1.1rem); line-height: 1.5; color: var(--ink); }
     .lede { color: var(--muted); max-width: 44rem; }
     ul, ol { padding-left: 1.2rem; margin: 0.45rem 0 0; }
-    li { margin: 0.35rem 0; color: var(--muted); }
+    li { margin: 0.32rem 0; color: var(--muted); }
     li strong { color: var(--ink); font-weight: 650; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-top: 0.75rem;
     }
     th, td {
       border: 1px solid var(--line);
-      padding: 0.55rem 0.7rem;
+      padding: 0.5rem 0.65rem;
       text-align: left;
       vertical-align: top;
     }
@@ -80,7 +83,7 @@
       background: var(--panel);
       color: var(--muted);
       font-family: "IBM Plex Mono", monospace;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       font-weight: 600;
@@ -91,13 +94,12 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.85rem;
-      margin-top: 1.15rem;
+      margin-top: 1.1rem;
     }
     .cards.two { grid-template-columns: repeat(2, 1fr); }
     .cards.four { grid-template-columns: repeat(4, 1fr); }
     @media (max-width: 900px) {
-      .cards, .cards.four { grid-template-columns: 1fr; }
-      .cards.two { grid-template-columns: 1fr; }
+      .cards, .cards.four, .cards.two { grid-template-columns: 1fr; }
     }
     .card {
       background: linear-gradient(165deg, rgba(15, 23, 42, 0.95), rgba(11, 18, 32, 0.98));
@@ -105,44 +107,31 @@
       padding: 1rem 1.1rem;
       border-radius: 12px;
     }
-    .card p { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .card p { font-size: 0.88rem; color: var(--muted); margin: 0; }
     pre.arch {
       background: var(--panel);
       border: 1px solid var(--line);
       padding: 1rem 1.15rem;
       overflow-x: auto;
       font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       line-height: 1.5;
       color: var(--muted);
       white-space: pre;
       border-radius: 10px;
       margin-top: 0.85rem;
     }
-    .faq q, .faq .q {
+    .faq .q {
       display: block;
       color: var(--ink);
       font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 0.4rem;
+      font-size: 1.02rem;
+      margin-bottom: 0.35rem;
     }
     .faq .a { color: var(--muted); margin: 0; }
-    .note { color: var(--warn); font-size: 0.9rem; margin-top: 0.85rem; }
+    .note { color: var(--warn); font-size: 0.88rem; margin-top: 0.85rem; }
     .good { color: var(--good); }
     .bad { color: var(--bad); }
-    .pill {
-      display: inline-block;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      background: rgba(37, 99, 235, 0.15);
-      color: var(--accent);
-      margin-right: 0.35rem;
-    }
     .footer-bar {
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -150,30 +139,93 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      padding: 0.7rem 1.25rem;
+      padding: 0.65rem 1.15rem;
       background: rgba(7, 12, 22, 0.92);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--line);
       font-family: "IBM Plex Mono", monospace;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
-      z-index: 10;
+      z-index: 20;
     }
-    .footer-bar .nav { display: flex; gap: 0.45rem; }
+    .footer-bar .nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     .footer-bar button {
       background: transparent;
       border: 1px solid var(--line);
       color: var(--ink);
-      padding: 0.35rem 0.75rem;
+      padding: 0.32rem 0.7rem;
       cursor: pointer;
       font: inherit;
       border-radius: 7px;
     }
-    .footer-bar button:hover { border-color: var(--accent); color: var(--accent); }
-    .title-slide h1 { max-width: 20ch; }
+    .footer-bar button:hover,
+    .footer-bar button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .title-slide h1 { max-width: 22ch; }
     a { color: var(--accent); }
     .toc ol { columns: 2; column-gap: 2rem; }
     @media (max-width: 700px) { .toc ol { columns: 1; } }
+    .notes-panel {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: 2.6rem;
+      height: var(--notes-h);
+      background: #0b1220;
+      border-top: 1px solid var(--line);
+      z-index: 15;
+      overflow: auto;
+      padding: 0.85rem 1.25rem 1rem;
+      display: none;
+    }
+    body.notes-open .notes-panel { display: block; }
+    .notes-panel .label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin: 0 0 0.45rem;
+    }
+    .notes-panel .body {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      max-width: 72rem;
+      white-space: pre-wrap;
+    }
+    .notes-panel .body strong { color: var(--ink); }
+    @media print {
+      .footer-bar, .notes-panel { display: none !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        height: auto;
+        min-height: 70vh;
+        overflow: visible;
+      }
+      .slide > aside.notes {
+        display: block !important;
+        margin-top: 1.25rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+      }
+      .slide > aside.notes::before {
+        content: "Speaker notes";
+        display: block;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #0369a1;
+        margin-bottom: 0.4rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -181,16 +233,17 @@
 
     <section class="slide active title-slide">
       <p class="eyebrow">Customer technical briefing · Confidential AI Network</p>
-      <h1>Clean rooms, encryption, privacy loss &amp; FAQ</h1>
+      <h1>TEE, CCR, threat model, encryption &amp; privacy</h1>
       <p class="lede">
-        A working session for security, platform, and ML engineering teams evaluating
-        multi-party confidential training without raw data handoffs.
+        Working session for customer-facing engineers and customer SecEng / Platform / MLOps teams.
+        Honest about what ships today vs the production key-release profile.
       </p>
       <div class="cards" style="margin-top:1.5rem">
-        <div class="card"><h3>Audience</h3><p>CISO / SecEng / Platform / MLOps</p></div>
-        <div class="card"><h3>Depth</h3><p>What ships today vs production profile</p></div>
-        <div class="card"><h3>Outcome</h3><p>Clear threat model + FAQ answers</p></div>
+        <div class="card"><h3>Audience</h3><p>Customer engineers + CISO / SecEng / Platform / ML</p></div>
+        <div class="card"><h3>Press N</h3><p>Toggle detailed speaker notes on every slide</p></div>
+        <div class="card"><h3>Outcome</h3><p>Shared language for TEE, CCR, threats, ε</p></div>
       </div>
+      <aside class="notes">Open with the customer problem (multi-party data, no bulk handoff), then say this deck teaches vocabulary our field teams must use consistently: TEE ≠ local Docker, CCR is the contract-bound room, ε is privacy loss not “HIPAA safe.” Tell them speaker notes are under N — this is the teach-the-teacher track. Promise honesty on maturity: demos vs production profile.</aside>
     </section>
 
     <section class="slide toc">
@@ -198,18 +251,18 @@
       <h2>What we will cover</h2>
       <ol>
         <li>Problem &amp; trust boundaries</li>
-        <li>Architecture &amp; parties</li>
-        <li>Clean room model</li>
+        <li>Threat model CAN addresses</li>
+        <li>Architecture: control plane vs room</li>
+        <li>CCR — Confidential Clean Room</li>
+        <li>TEE — SEV-SNP / TDX / simulated</li>
         <li>Encryption &amp; key release</li>
-        <li>Post-quantum hybrid seals</li>
-        <li>Attestation (SEV-SNP / TDX)</li>
+        <li>Attestation binding</li>
         <li>Differential privacy &amp; ε loss</li>
         <li>Audit, SCITT, Merkle</li>
-        <li>Maturity matrix (honest)</li>
-        <li>FAQ deep dive</li>
-        <li>Pilot checklist</li>
+        <li>Maturity matrix + FAQ + pilot</li>
       </ol>
-      <p class="note">Arrow keys / space / click buttons to navigate. Esc shows slide list in URL hash.</p>
+      <p class="note">← → / Space navigate · N speaker notes · Home / End jump · Print includes notes under each slide</p>
+      <aside class="notes">Walk the agenda in 30 seconds. Emphasize three teaching blocks customers always confuse: (1) threat model, (2) CCR vs TEE, (3) ε vs encryption. Rest of deck is evidence + FAQ. If time-boxed to 30 min, do slides through TEE + one encryption + DP guarantee + maturity; leave FAQ for Q&amp;A.</aside>
     </section>
 
     <section class="slide">
@@ -230,6 +283,7 @@
         <li><strong>ML ask:</strong> Can we still hit accuracy? What does ε actually mean?</li>
         <li><strong>Compliance ask:</strong> Can an auditor replay what ran?</li>
       </ul>
+      <aside class="notes">Frame as three stakeholders in the room. Security cares about key custody and fail-closed. ML cares about utility under DP. Compliance cares about replayable provenance. CAN is the control plane that coordinates those concerns — it is not a replacement for their IdP, KMS, or cluster. Avoid promising “compliance out of the box.”</aside>
     </section>
 
     <section class="slide">
@@ -242,7 +296,70 @@
         <tr><td><strong>TSP / CCRP</strong></td><td>Clean-room infra; kubeconfig path</td><td>Owner DEK / MEK plaintext</td></tr>
         <tr><td><strong>Auditor</strong></td><td>Read-only contracts + Merkle verify</td><td>Sign / train / key release</td></tr>
       </table>
-      <p class="note">The tech service provider hosts the room. It does not become the key escrow for customer data.</p>
+      <p class="note">TSP hosts the room. CCRP = Confidential Clean Room Provider — same host role. Not the key escrow.</p>
+      <aside class="notes">Teach the acronyms once. TDP owns data keys. TDC consumes / proposes training. TSP/CCRP runs infrastructure for the CCR. Auditor is read-only. Common customer mistake: assuming the platform operator can decrypt everything — push back: by design the orchestrator records release *time*, not key bytes. If they ask “who is CCRP,” say it is the TSP acting as clean-room host.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">Threat model</p>
+      <h2>What CAN is designed to address</h2>
+      <p class="lede">Primary goal: enable multi-party training where a curious or compromised host cannot casually read partner plaintext, and where key release is gated on contract + attestation policy.</p>
+      <div class="cards two">
+        <div class="card">
+          <h3>In scope (design intent)</h3>
+          <p>Curious TSP operator; control-plane DB without DEK/MEK bytes; unbound / debug TEE quotes; missing brokers or kubeconfig in production profile; over-budget DP releases; one-owner refusal blocking the job.</p>
+        </div>
+        <div class="card">
+          <h3>Residual / out of scope</h3>
+          <p>Malicious owner who already holds plaintext; compromised trainer image you build; end-user device malware; physical silicon class breaks; “config flag = FIPS/CNSA certified.”</p>
+        </div>
+      </div>
+      <aside class="notes">This is the most important teaching slide. Read the in-scope list slowly. Then explicitly say what we do NOT claim. Customer engineers often oversell; your job is to keep the story falsifiable. If they ask about malicious TSP with root on a *non-TEE* Docker demo: admit that local Docker is not a hardware TEE — production needs real quotes. If they ask about malicious owner: they already have the data; CCR does not protect against the data owner.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">Threat model · defended</p>
+      <h2>Threats and how CAN responds</h2>
+      <table>
+        <tr><th>Threat</th><th>CAN response</th></tr>
+        <tr><td><strong>Curious CCR host</strong> without owner keys</td><td>Ciphertext in; DEK/MEK wrapped to session <code>pk_ccr</code>; unwrap intended in guest memory when guest-decrypt is on</td></tr>
+        <tr><td><strong>Control-plane breach</strong></td><td>Orchestrator stores release timestamps, not DEK/MEK plaintext; Keycloak OIDC for API access</td></tr>
+        <tr><td><strong>Fake / unbound TEE</strong></td><td>Verify SEV-SNP/TDX chains; refuse debug; <code>REPORT_UNBOUND</code> if report data ≠ bound session key</td></tr>
+        <tr><td><strong>Partial owner collusion</strong> (one refuses)</td><td>All-required barrier: drop wrapped keys from that round; job stays unreleased</td></tr>
+        <tr><td><strong>Stale key lease</strong></td><td>~1 minute leases; expired lease blocks sealed output</td></tr>
+        <tr><td><strong>Over-budget model release</strong></td><td>Opacus spent ε &gt; <code>budgetCap</code> → fail closed before <code>model.bin</code></td></tr>
+        <tr><td><strong>Missing cloud target</strong></td><td>No auto-provision; missing kubeconfig fails closed</td></tr>
+      </table>
+      <aside class="notes">Walk top-to-bottom as a security review. For each row, give one sentence a customer SecEng can write in their threat register. Call out production profile: <code>CAN_KEY_RELEASE_PROFILE=production</code> stays pending until verified SEV-SNP quote + owner broker URLs. Emphasize all-required barrier — one owner can stop the run; that is a feature for data governance.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">Threat model · residual</p>
+      <h2>What we do not pretend to solve</h2>
+      <div class="cards two">
+        <div class="card">
+          <h3 class="bad">Not claimed</h3>
+          <ul style="margin:0;padding-left:1.1rem">
+            <li>Owner who already holds plaintext of their asset</li>
+            <li>Supply-chain compromise of the trainer image you build and pin</li>
+            <li>Endpoint malware on analyst laptops</li>
+            <li>Hardware TEE silicon break / side-channel class attacks beyond vendor posture</li>
+            <li>CNSA 2.0 / FIPS 140-3 certification by env flag alone</li>
+            <li>Local Docker = hardware confidential compute</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="good">Customer still owns</h3>
+          <ul style="margin:0;padding-left:1.1rem">
+            <li>Image signing / SBOM / admission policy</li>
+            <li>Egress controls from the room</li>
+            <li>Broker / HSM operations and key rotation</li>
+            <li>Risk committee ε targets and BAAs</li>
+            <li>Pinned attestation roots and measurement allow-lists</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">Use this slide to reset expectations before deep architecture. Offer a joint pilot threat-model workshop as the next step. If a prospect insists “prove FIPS,” redirect to their HSM/PKCS#11 or Azure Managed HSM backends for *signing keys*, and be clear hybrid wrap Level 5 is NIST Category 5 *parameters*, not a certification badge.</aside>
     </section>
 
     <section class="slide">
@@ -255,7 +372,7 @@
                             │ signed contract + job start
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  Key Orchestrator                                           │
+│  Key Orchestrator (API method orchestrateOwners)            │
 │  Asks each owner broker · records release time · no key bytes│
 └───────────────┬─────────────────────────────┬───────────────┘
                 │ DEK wrap                    │ MEK wrap
@@ -268,46 +385,137 @@
            └──────────────┬─────────────────────┘
                           ▼
               ┌───────────────────────┐
-              │ Clean room / guest    │
+              │ CCR guest (TEE)       │
               │ SEV-SNP or TDX quote  │
               │ decrypt → train → out │
               └───────────────────────┘</pre>
+      <aside class="notes">Draw the line verbally: left/top is control plane (identity, contracts, orchestration metadata). Bottom is the CCR guest where plaintext should exist ephemerally. Orchestrator does not decide trust alone — each owner's KBS decides whether this CCR is trustworthy. CCRP does not install a second orchestrator; it is the CAN API method. Point to the blog “Multi-party key management for the CCR” for the longer design.</aside>
     </section>
 
     <section class="slide">
-      <p class="eyebrow">Clean rooms</p>
-      <h2>What “clean room” means in CAN</h2>
+      <p class="eyebrow">CCR</p>
+      <h2>Confidential Clean Room — definition</h2>
       <div class="cards two">
         <div class="card">
-          <h3>Contract-bound workspace</h3>
-          <p>A session opened for one signed job. Assets on the contract define who the orchestrator asks for keys.</p>
+          <h3>What CCR is</h3>
+          <p>A <strong>contract-bound</strong> execution session for one signed job. Assets on the contract decide which owners the orchestrator asks. TSP/CCRP hosts the room; owners keep principal keys.</p>
         </div>
         <div class="card">
-          <h3>Execution targets</h3>
-          <p>Local Docker / native, on-prem Kata/KVM, existing AKS, GKE, or OKE clusters you already run. No auto-provisioned cloud subscription.</p>
+          <h3>What CCR is not</h3>
+          <p>Not a permanent shared VPC. Not automatic cloud account provisioning. Not a place where the host becomes escrow for DEK/MEK. Not automatically a hardware TEE unless attested.</p>
         </div>
       </div>
       <ul>
-        <li><strong>Local path:</strong> great for demos &amp; CI — attestation labeled <span class="bad">simulated</span> until a real quote is posted.</li>
-        <li><strong>Production profile:</strong> <code>CAN_KEY_RELEASE_PROFILE=production</code> stays pending until verified SEV-SNP quote + owner broker URLs.</li>
-        <li><strong>Guest decrypt:</strong> <code>CAN_GUEST_DECRYPT=true</code> moves ephemeral hybrid private keys into the training container; keys are zeroed after unwrap.</li>
+        <li><strong>Session keys:</strong> ephemeral <code>pk_ccr</code> / <code>sk_ccr</code> (hybrid X25519 + ML-KEM) for the run.</li>
+        <li><strong>Barrier:</strong> all required DEK + MEK releases before training; one refusal tears down the round.</li>
+        <li><strong>Leases:</strong> short-lived; renewal required or sealed output is blocked.</li>
       </ul>
+      <aside class="notes">CCR = Confidential Clean Room (product concept). CCRP = provider who hosts it (TSP role). Teach: “clean room” in marketing = CCR session in engineering docs. Customers from advertising clean rooms (AWS Clean Rooms etc.) need the contrast: CAN’s CCR is TEE-oriented multi-party ML with owner brokers, not just SQL over encrypted joins. Stress ephemeral session keys and fail-closed barrier.</aside>
     </section>
 
     <section class="slide">
-      <p class="eyebrow">Clean rooms · FAQ</p>
+      <p class="eyebrow">CCR · lifecycle</p>
+      <h2>Job and session states that matter</h2>
+      <table>
+        <tr><th>State</th><th>Meaning</th></tr>
+        <tr><td><strong>REQUESTED</strong></td><td>Job + clean-room session opened from signed contract; escrow window starts (~10 min)</td></tr>
+        <tr><td><strong>READY / BOTH_READY</strong></td><td>Every required owner released a wrap to <code>pk_ccr</code>; DEK and MEK times recorded</td></tr>
+        <tr><td><strong>RELEASED / RUNNING</strong></td><td>Release accepted; guest may unwrap and train</td></tr>
+        <tr><td><strong>Production pending</strong></td><td>With production profile: waits on verified quote + broker URLs before proceeding</td></tr>
+      </table>
+      <ul>
+        <li>Portal <strong>Start training</strong> creates the CAN job and calls owner brokers.</li>
+        <li><code>POST .../orchestrate</code> never returns key bytes to the caller.</li>
+        <li>Guest decrypt path: <code>CAN_GUEST_DECRYPT=true</code> — unwrap in training container; zeroize after use.</li>
+      </ul>
+      <aside class="notes">Walk the happy path: sign contract → create job → orchestrate owners → BOTH_READY → release → train. Then the unhappy path: one broker refuses → escrow unchanged. Then production: pending until quote. Mention escrow expiry (~10 minutes) so they do not leave jobs half-open. For demos, mock brokers are fine; for customer labs, require HTTP brokers + token when production profile is on.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">CCR · execution targets</p>
+      <h2>Where the room can run</h2>
+      <table>
+        <tr><th>Target</th><th>Notes for customers</th></tr>
+        <tr><td><strong>Local Docker / native</strong></td><td>Demo &amp; CI. Attestation labeled <span class="bad">simulated</span>. Not a hardware TEE.</td></tr>
+        <tr><td><strong>On-prem Linux</strong></td><td>Kata CoCo / KVM SEV-SNP or TDX paths for air-gapped style deployments.</td></tr>
+        <tr><td><strong>AKS / GKE / OKE</strong></td><td>Submit Jobs to <strong>your</strong> existing cluster path on the TSP Cloud Provider card.</td></tr>
+        <tr><td><strong>AWS training start</strong></td><td><span class="bad">HTTP 501 today</span> — say so up front.</td></tr>
+      </table>
+      <p class="note">Missing kubeconfig fails closed. CAN does not spin up a new cloud subscription.</p>
+      <aside class="notes">Customer-facing rule: never demo local Docker and call it “confidential hardware.” Label it simulated. When they ask who creates AKS: they do; we submit a Job. AWS: 501 — do not soft-pedal. On-prem: point to Enterprise Linux on-prem architecture doc if they are air-gapped.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">CCR · FAQ</p>
       <div class="faq">
-        <div class="q">Does the TSP see my plaintext dataset?</div>
-        <p class="a">Not by design. Ciphertext is what enters the room. Owner brokers wrap DEK/MEK to the session public key. The host should never persist unwrapped keys. With guest decrypt, unwrap happens inside guest memory.</p>
+        <div class="q">Does the TSP / CCRP see my plaintext dataset?</div>
+        <p class="a">Not by design. Ciphertext enters the room. Owner brokers wrap DEK/MEK to the session public key. With guest decrypt, unwrap happens inside guest memory and keys are zeroed after use.</p>
       </div>
-      <div class="faq" style="margin-top:1.1rem">
-        <div class="q">Is local Docker a hardware TEE?</div>
-        <p class="a"><strong>No.</strong> Local Docker is a development/demo guest on the API host. Treat it as process isolation, not AMD SEV-SNP / Intel TDX. The UI and APIs keep attestation labeled simulated until a verified quote is accepted.</p>
+      <div class="faq" style="margin-top:1rem">
+        <div class="q">Is the Key Orchestrator a separate product the CCRP installs?</div>
+        <p class="a">No. It is the CAN API method <code>orchestrateOwners</code>. The CCRP hosts the API and training job; it does not become the DEK/MEK escrow.</p>
       </div>
-      <div class="faq" style="margin-top:1.1rem">
-        <div class="q">Who creates the AKS / GKE cluster?</div>
-        <p class="a">You do. CAN submits a Job to a cluster path you save on the TSP Cloud Provider card. Missing kubeconfig fails closed — we do not spin up a new cloud account.</p>
+      <div class="faq" style="margin-top:1rem">
+        <div class="q">Can one data owner see another owner’s keys?</div>
+        <p class="a">No cross-owner trust path. Each owner’s KBS is contacted independently. Model owner is not on the data-key path and vice versa.</p>
       </div>
+      <aside class="notes">Practice these three answers until they are muscle memory. If pressed on “not by design” vs “proven,” distinguish policy/architecture from a completed third-party TEE pen-test of their specific deployment — that is a pilot workstream.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">TEE</p>
+      <h2>Trusted Execution Environment — what it is</h2>
+      <p class="lede">A TEE is hardware-backed isolation: guest memory and registers are encrypted/integrity-protected so the host OS / hypervisor operator cannot casually read guest plaintext.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>AMD SEV-SNP</h3>
+          <p>VM-level confidential compute. Quote chain ECDSA-P384 VCEK → pinned <code>SEV_SNP_ARK_PEM</code>. Debug bit refused.</p>
+        </div>
+        <div class="card">
+          <h3>Intel TDX</h3>
+          <p>Trust Domain guests. Quote v4 ECDSA-P256 PCK → <code>TDX_ROOT_CA_PEM</code>. Same binding idea for guest identity.</p>
+        </div>
+        <div class="card">
+          <h3>Guest agent</h3>
+          <p>Minimal-TCB path: Rust <code>can-guest-agent</code> for in-enclave keygen, hybrid unwrap, <code>report_data</code> binding.</p>
+        </div>
+      </div>
+      <aside class="notes">Define TEE for non-security engineers first. Then name the two CPUs we verify today. Mention GPU: confidential GPU needs nodes labeled <code>can.gpu/mode=confidential</code>; local Docker refuses that mode. Hardware quotes remain elliptic-curve silicon signatures — we do not re-sign them as ML-DSA. Azure SKR can return encrypted blobs after JWT verify; it does not decrypt into the control plane.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">TEE · honesty</p>
+      <h2>Hardware TEE vs simulated guest</h2>
+      <table>
+        <tr><th>Mode</th><th>What it is</th><th>What to tell the customer</th></tr>
+        <tr><td><strong>Simulated</strong></td><td>Local Docker / API-host process isolation</td><td><span class="bad">Not</span> SEV-SNP/TDX. UI keeps “simulated” label until a verified quote is accepted.</td></tr>
+        <tr><td><strong>Verified quote</strong></td><td>Guest posts SEV-SNP or TDX report; API verifies chain + binding</td><td>Eligible for production key-release profile to proceed</td></tr>
+        <tr><td><strong>Production profile</strong></td><td><code>CAN_KEY_RELEASE_PROFILE=production</code></td><td>Pending until verified quote + owner broker URLs; classical PQC mode refused unless override</td></tr>
+      </table>
+      <p class="note">Never relabel a demo Docker process as hardware confidential compute.</p>
+      <aside class="notes">This is a brand-trust slide. Field engineers must police language in decks and RFPs. “Confidential” in our product name does not mean every local run is TEE-backed. Show them where the UI says simulated. Offer the lab path: pin ARK/root CA, boot real SNP/TDX guest, post quote, watch production profile clear.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">TEE · binding</p>
+      <h2>Why report_data matters</h2>
+      <ul>
+        <li>Report data bound to <code>SHA-512(canonicalJson(nonces) || "|" || pkCcr)</code>.</li>
+        <li>Mismatch → <code>REPORT_UNBOUND</code> — runner does not start.</li>
+        <li>Fresh per-owner nonces stop replay of an old quote against a new session key.</li>
+        <li>Owner KBS policy still decides release after hardware checks (contract hash, measurements, budgets).</li>
+      </ul>
+      <div class="cards two" style="margin-top:1rem">
+        <div class="card">
+          <h3>Post quote</h3>
+          <p><code>POST /api/tdc/training/jobs/{id}/sev-snp-quote</code> (and TDX path). Debug guests refused.</p>
+        </div>
+        <div class="card">
+          <h3>Design intent</h3>
+          <p>Keys wrap to <em>this</em> session’s <code>pk_ccr</code> only if the quote proves that session’s guest.</p>
+        </div>
+      </div>
+      <aside class="notes">Explain binding without jargon: the quote fingerprints the session public key so a stolen old quote cannot unlock a new room. Owners still apply their own policy. If a customer asks about measurement allow-lists: yes, production brokers should pin image/init-data; our verifier refuses debug and unbound reports as the baseline.</aside>
     </section>
 
     <section class="slide">
@@ -320,11 +528,11 @@
         <tr><td>Session</td><td><strong>pk_ccr / sk_ccr</strong></td><td>Clean-room session</td><td>Wrap target for release</td></tr>
       </table>
       <ul>
-        <li>Portal <strong>Start training</strong> creates the CAN job and calls owner brokers.</li>
         <li>API records <em>release time</em>, not raw key bytes.</li>
-        <li>Escrow is dual-key: training should not proceed until required releases succeed (or production waits on quote).</li>
-        <li>Leases are short (~1 minute) and must renew while valid; expired leases block sealed output.</li>
+        <li>Escrow is dual-key: training should not proceed until required releases succeed.</li>
+        <li>Owner object URLs preferred for production ciphertext; fail closed when enforced.</li>
       </ul>
+      <aside class="notes">Repeat: orchestrator is not a KMS for customer data. Brokers hold principal keys. Session key is ephemeral. For Azure SKR mode: JWT verify + encrypted blob back — control plane does not decrypt. Point engineers at KEY_MANAGEMENT_DESIGN.md for API shapes if the customer’s architects want wire-level detail.</aside>
     </section>
 
     <section class="slide">
@@ -337,7 +545,8 @@
         <tr><td>Contract signing</td><td>ECDSA-P256 / RSA (+ optional dual ML-DSA)</td><td>Vault Transit / PKCS#11 / Azure KV backends</td></tr>
         <tr><td>Classical escape hatch</td><td><code>CAN_PQC_MODE=classical</code> → X25519 HPKE only</td><td><span class="bad">Refused in production</span> unless explicit override</td></tr>
       </table>
-      <p class="note">Level 5 selects NIST Category 5 parameters. It is not a CNSA 2.0 or FIPS 140-3 HSM certification claim.</p>
+      <p class="note">Level 5 = NIST Category 5 parameters. Not a CNSA 2.0 or FIPS 140-3 HSM certification claim.</p>
+      <aside class="notes">Teach harvest-now-decrypt-later in one sentence: opening needs both classical and ML-KEM private keys. Clarifier: our combiner is not IETF X-Wing — do not claim that. Legacy RSA-OAEP still accepted for older callers; migrate brokers to hybrid. Dual PQC signing: both halves must verify (no silent downgrade).</aside>
     </section>
 
     <section class="slide">
@@ -347,45 +556,14 @@
         <p class="a">Owner brokers hold principal keys. Session private keys live with the clean-room session (API process locally, or guest memory when <code>CAN_GUEST_DECRYPT=true</code>). The orchestrator stores release timestamps, not DEK/MEK bytes.</p>
       </div>
       <div class="faq" style="margin-top:1rem">
-        <div class="q">Can we keep using RSA-OAEP wrappers?</div>
-        <p class="a">Legacy RSA-OAEP wraps are still accepted for older callers. New path defaults to hybrid1./hybrid2. Prefer migrating brokers to the hybrid seal.</p>
-      </div>
-      <div class="faq" style="margin-top:1rem">
         <div class="q">What about “harvest now, decrypt later”?</div>
-        <p class="a">Hybrid wrapping requires both classical and ML-KEM private keys to open. That is the concrete mitigation for stored ciphertext against future cryptanalytically relevant quantum computers — within the limits of our combiner (not IETF X-Wing).</p>
-      </div>
-    </section>
-
-    <section class="slide">
-      <p class="eyebrow">Attestation</p>
-      <h2>Hardware quotes bind the session key</h2>
-      <div class="cards two">
-        <div class="card">
-          <h3>AMD SEV-SNP</h3>
-          <p>ECDSA-P384 VCEK chain to pinned <code>SEV_SNP_ARK_PEM</code>. Debug bit refused. Posted via <code>POST /api/tdc/training/jobs/{id}/sev-snp-quote</code>.</p>
-        </div>
-        <div class="card">
-          <h3>Intel TDX v4</h3>
-          <p>ECDSA-P256 PCK chain to <code>TDX_ROOT_CA_PEM</code>. Debug bit refused. Same binding idea for guest identity.</p>
-        </div>
-      </div>
-      <ul>
-        <li>Report data bound to <code>SHA-512(canonicalJson(nonces) || "|" || pkCcr)</code>.</li>
-        <li>Mismatch → <code>REPORT_UNBOUND</code> — runner does not start.</li>
-        <li>Hardware quotes stay elliptic-curve silicon signatures; they are not re-signed as ML-DSA.</li>
-      </ul>
-    </section>
-
-    <section class="slide">
-      <p class="eyebrow">Attestation · FAQ</p>
-      <div class="faq">
-        <div class="q">Why do demos say “simulated attestation”?</div>
-        <p class="a">Because that is honest. Until a verified guest report is accepted against your pinned roots, we will not relabel a local Docker process as hardware TEE. Production profile waits on a real quote.</p>
+        <p class="a">Hybrid wrapping requires both classical and ML-KEM private keys to open — mitigation for stored ciphertext against future CRQCs, within the limits of our combiner.</p>
       </div>
       <div class="faq" style="margin-top:1rem">
-        <div class="q">Does Azure Secure Key Release decrypt for us?</div>
-        <p class="a"><code>CAN_PRINCIPAL_KEY_MODE=azure-skr</code> can verify an Azure Attestation JWT and return an encrypted Key Vault blob. It does <strong>not</strong> decrypt that blob into the control plane. Decrypt-and-train inside a confidential VM remains the target path.</p>
+        <div class="q">How do we rotate keys?</div>
+        <p class="a">DEK/MEK rotation is an owner-broker concern. Platform signing keys use Vault / PKCS#11 / Azure backends via <code>SIGNING_KEY_BACKEND</code>. Session keys are ephemeral per CCR session.</p>
       </div>
+      <aside class="notes">If legal asks about quantum risk, stay precise: hybrid helps wrap traffic/storage of keys to the session; it does not rewrite every classical TLS hop in the enterprise overnight. IdP tokens remain RS256 today.</aside>
     </section>
 
     <section class="slide">
@@ -400,6 +578,7 @@
         <tr><td><strong>budgetCap</strong></td><td>Hard fail if spent ε exceeds cap</td><td>Contract / config</td></tr>
       </table>
       <p class="note">Lower ε ⇒ stronger privacy, usually lower utility. Quality DistilBERT demos often leave DP off so labels stay meaningful.</p>
+      <aside class="notes">Teach ε as a dial, not a compliance stamp. Never say “ε=1 is HIPAA.” Spend 60 seconds on utility tradeoff. Mention privacyMetrics on completed jobs. For demos that need readable accuracy, DP off is OK if you say so.</aside>
     </section>
 
     <section class="slide">
@@ -416,26 +595,11 @@
         </div>
       </div>
       <ul>
-        <li>Completed jobs expose <code>results.privacyMetrics</code> (spent ε, target, cap, δ, noise, mechanism).</li>
-        <li>Evaluation panel includes accuracy, n, and Wilson 95% interval when present.</li>
+        <li>DP does <strong>not</strong> replace encryption / TEE — different threat.</li>
         <li>Unsupported task with DP on → <code>DP_UNSUPPORTED_PATH</code>.</li>
+        <li>Evaluation panel can show accuracy, n, Wilson 95% interval when present.</li>
       </ul>
-    </section>
-
-    <section class="slide">
-      <p class="eyebrow">Privacy loss · FAQ</p>
-      <div class="faq">
-        <div class="q">Is ε=1.0 “safe enough” for HIPAA?</div>
-        <p class="a">No universal number makes a deployment HIPAA-compliant. ε is a mathematical privacy-loss parameter for the DP mechanism you configured. Compliance still needs BAAs, threat modeling, data minimization, and operational controls. We give you measurable spent ε — your risk committee sets the target.</p>
-      </div>
-      <div class="faq" style="margin-top:1rem">
-        <div class="q">Does DP replace encryption / TEE?</div>
-        <p class="a"><strong>No.</strong> Encryption + attestation protect confidentiality of inputs during compute. DP limits what the released model can leak about individuals in the training set. Use them together when both threats matter.</p>
-      </div>
-      <div class="faq" style="margin-top:1rem">
-        <div class="q">What if training exceeds the privacy budget?</div>
-        <p class="a">The job fails closed before writing the artifact when spent ε exceeds <code>budgetCap</code>. You do not silently ship an over-budget checkpoint.</p>
-      </div>
+      <aside class="notes">Pair this with the threat-model residual slide: encryption/TEE protect confidentiality during compute; DP limits what the *released model* can leak about individuals. Customers often want one magic control — push composition. Head-only guarantee is easy to oversell; do not.</aside>
     </section>
 
     <section class="slide">
@@ -456,6 +620,7 @@
         </div>
       </div>
       <p class="note">Auditor role is read-only: no sign, train, or key-release rights.</p>
+      <aside class="notes">Honesty on SCITT: if ledger is off, do not invent claim IDs. Merkle is local-to-deployment sealed root — say that clearly so customers do not hear “public transparency log” unless SCITT is on. DEPA-inspired IDs are deployment-scoped entity identifiers, not a DEPA certification claim.</aside>
     </section>
 
     <section class="slide">
@@ -471,16 +636,13 @@
         <tr><td>DP-SGD text path</td><td class="good">Opacus + fail-closed cap</td><td>Head-only guarantee</td></tr>
         <tr><td>AWS training start</td><td class="bad">HTTP 501</td><td>Not started</td></tr>
       </table>
+      <aside class="notes">Leave this slide up during Q&amp;A. It prevents overselling. Offer to mark their pilot rows green jointly. AWS 501 should be verbalized before they ask.</aside>
     </section>
 
     <section class="slide">
       <p class="eyebrow">FAQ · operations</p>
       <h2>Day-2 questions we hear most</h2>
       <div class="faq">
-        <div class="q">How do we rotate keys?</div>
-        <p class="a">Owner-held DEK/MEK rotation is an owner-broker concern. Platform signing keys support Vault Transit / PKCS#11 / Azure backends depending on <code>SIGNING_KEY_BACKEND</code>. Session keys are ephemeral per clean-room session.</p>
-      </div>
-      <div class="faq" style="margin-top:0.9rem">
         <div class="q">Can GPU training be confidential?</div>
         <p class="a">Cloud Jobs can request GPUs. Confidential GPU additionally requires nodes labeled <code>can.gpu/mode=confidential</code>. Local Docker refuses confidential GPU mode.</p>
       </div>
@@ -488,46 +650,40 @@
         <div class="q">Where does ciphertext live?</div>
         <p class="a">Owner object URLs (https) preferred for production. Local uploads can land on the API host / configured storage backend. Jobs that require owner storage fail if download/upload fails when enforced.</p>
       </div>
-    </section>
-
-    <section class="slide">
-      <p class="eyebrow">FAQ · identity &amp; access</p>
-      <h2>OIDC, DEPA IDs, and signing keys</h2>
-      <ul>
-        <li><strong>Sign-in:</strong> Keycloak OIDC (RS256 today — classical IdP tokens).</li>
-        <li><strong>DEPA-inspired IDs:</strong> deployment-scoped entity identifiers for parties; not a claim of DEPA certification.</li>
-        <li><strong>Party signing keys:</strong> created at enterprise registration (ECDSA-P256 recommended); used for Ricardian create/sign.</li>
-        <li><strong>Dual PQC signing:</strong> optional classical + ML-DSA; both halves must verify (no silent downgrade).</li>
-        <li><strong>Enterprise DID:</strong> optional W3C DID management in console for org identity.</li>
-      </ul>
-    </section>
-
-    <section class="slide">
-      <p class="eyebrow">FAQ · threat model highlights</p>
-      <h2>What we defend — and what we don't pretend to</h2>
-      <div class="cards two">
-        <div class="card">
-          <h3>Defend</h3>
-          <p>Curious TSP host without keys; control-plane DB without DEK bytes; over-budget DP releases; unbound attestation quotes; missing kubeconfig / broker URLs in production profile.</p>
-        </div>
-        <div class="card">
-          <h3>Do not pretend</h3>
-          <p>Malicious owner who already holds plaintext; end-user device malware; supply-chain compromise of the trainer image you build; CNSA 2.0 / FIPS 140-3 certification by config flag alone.</p>
-        </div>
+      <div class="faq" style="margin-top:0.9rem">
+        <div class="q">Identity &amp; signing?</div>
+        <p class="a">Keycloak OIDC (RS256 today). Party signing keys at enterprise registration (ECDSA-P256 recommended). Optional dual classical + ML-DSA with both halves required.</p>
       </div>
+      <aside class="notes">Keep answers short in the room; put deep links in follow-up email. If they ask open source: MIT/Apache 2.0, self-host the stack. If they ask SSO: Keycloak is the IdP integration point.</aside>
     </section>
 
     <section class="slide">
       <p class="eyebrow">Pilot checklist</p>
       <h2>Suggested technical evaluation plan</h2>
       <ol>
-        <li>Run local stack (<code>./start-system.sh</code>) and walk product tour screenshots.</li>
+        <li>Run local stack (<code>./start-system.sh</code>) and walk product tour — label attestation simulated.</li>
         <li>Register TDP / TDC / TSP; sign a Ricardian contract; train DistilBERT with and without DP.</li>
         <li>Inspect <code>privacyMetrics</code>, provenance, and Auditor Merkle verify.</li>
         <li>Point TSP Cloud Provider at a non-prod AKS/GKE; confirm fail-closed without kubeconfig.</li>
-        <li>Enable production key-release profile in a lab; post a real SEV-SNP quote against pinned ARK.</li>
-        <li>Threat-model with your SOC: key custody, image provenance, network egress from the room.</li>
+        <li>Enable production key-release profile in a lab; post a real SEV-SNP or TDX quote against pinned roots.</li>
+        <li>Joint threat model: key custody, image provenance, network egress from the room, ε targets.</li>
       </ol>
+      <aside class="notes">Turn this into the pilot SOW outline. Item 6 is where customer-facing engineers earn trust — facilitate, do not dictate their risk appetite. Capture owners for each row before leaving the meeting.</aside>
+    </section>
+
+    <section class="slide">
+      <p class="eyebrow">Field enablement</p>
+      <h2>Language discipline for customer engineers</h2>
+      <table>
+        <tr><th>Say</th><th>Don't say</th></tr>
+        <tr><td>Simulated attestation on local Docker</td><td>“This demo is running in a hardware TEE”</td></tr>
+        <tr><td>CCR hosted by TSP; owners hold keys</td><td>“We escrow all customer keys”</td></tr>
+        <tr><td>Spent ε measured for this DP path</td><td>“ε=1 means HIPAA compliant”</td></tr>
+        <tr><td>Level 5 = NIST Category 5 parameters</td><td>“We are CNSA 2.0 / FIPS certified”</td></tr>
+        <tr><td>AWS training start is 501 today</td><td>“AWS is fully supported”</td></tr>
+        <tr><td>SCITT claim ids only when ledger enabled</td><td>“Every run has a public transparency receipt”</td></tr>
+      </table>
+      <aside class="notes">Internal-only coaching slide — still fine to show sophisticated customers. Role-play two bad sentences and correct them. This is how we keep marketing, SE, and engineering aligned.</aside>
     </section>
 
     <section class="slide">
@@ -539,30 +695,39 @@
         <li><a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/security/PQC_READINESS.md">PQC readiness inventory</a></li>
         <li><a href="https://blog.dpi-apps.space/security/2026/12/09/encryption-and-post-quantum/">Encryption &amp; post-quantum note</a></li>
         <li><a href="https://blog.dpi-apps.space/security/2026/12/08/multi-party-key-management-ccr/">Multi-party key management for the CCR</a></li>
-        <li><a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/USER_GUIDE.md">User guide</a> · role screenshot guides</li>
+        <li><a href="https://github.com/gitmujoshi/Confidential-AI-Network/blob/main/docs/architecture/ENTERPRISE_LINUX_ONPREM_ARCHITECTURE.md">Enterprise Linux on-prem TEE architecture</a></li>
+        <li><a href="./CUSTOMER_TECHNICAL_BRIEFING.md">Printable FAQ + speaker-notes appendix (Markdown)</a></li>
       </ul>
+      <aside class="notes">Send this link list in the follow-up. Pair architects with KEY_MANAGEMENT_DESIGN; pair CISOs with this deck + threat slides; pair ML with DP scope slides.</aside>
     </section>
 
     <section class="slide title-slide">
       <p class="eyebrow">Next step</p>
-      <h1>Let's map your threat model to a pilot</h1>
+      <h1>Map their threat model to a pilot</h1>
       <p class="lede">
-        Bring your data classification, IdP, and target TEE (SEV-SNP or TDX).
-        We'll mark what is demo-ready, what needs your cluster, and what stays out of scope.
+        Bring data classification, IdP, and target TEE (SEV-SNP or TDX).
+        Mark what is demo-ready, what needs their cluster, and what stays out of scope.
       </p>
       <div class="cards" style="margin-top:1.35rem">
         <div class="card"><h3>Contact</h3><p>hello@dpi-apps.space</p></div>
         <div class="card"><h3>Repo</h3><p>github.com/gitmujoshi/Confidential-AI-Network</p></div>
         <div class="card"><h3>Site</h3><p>dpi-apps.space</p></div>
       </div>
+      <aside class="notes">Close with a concrete ask: schedule the joint threat-model workshop and pick SEV-SNP vs TDX for the lab. Confirm who owns kubeconfig, broker URLs, and pinned roots. Do not leave with only “send more docs.”</aside>
     </section>
 
   </div>
 
+  <div class="notes-panel" id="notesPanel" aria-live="polite">
+    <p class="label">Speaker notes · press N to hide · for customer-facing engineering teams</p>
+    <div class="body" id="notesBody"></div>
+  </div>
+
   <div class="footer-bar">
     <span id="counter">1 / 1</span>
-    <span>Confidential AI Network · Technical briefing</span>
+    <span>CAN · Technical briefing · N = notes</span>
     <div class="nav">
+      <button type="button" id="notesBtn" aria-label="Toggle speaker notes" title="Toggle speaker notes (N)">Notes</button>
       <button type="button" id="prev" aria-label="Previous slide">←</button>
       <button type="button" id="next" aria-label="Next slide">→</button>
     </div>
@@ -571,20 +736,33 @@
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
     const counter = document.getElementById('counter');
+    const notesBody = document.getElementById('notesBody');
+    const notesBtn = document.getElementById('notesBtn');
     let i = 0;
+    function renderNotes() {
+      const aside = slides[i].querySelector('aside.notes');
+      notesBody.textContent = aside ? aside.textContent.trim() : 'No speaker notes on this slide.';
+    }
     function show(n) {
       i = (n + slides.length) % slides.length;
       slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
       counter.textContent = (i + 1) + ' / ' + slides.length;
       location.hash = String(i + 1);
+      renderNotes();
+    }
+    function toggleNotes() {
+      document.body.classList.toggle('notes-open');
+      notesBtn.classList.toggle('active', document.body.classList.contains('notes-open'));
     }
     document.getElementById('prev').onclick = () => show(i - 1);
     document.getElementById('next').onclick = () => show(i + 1);
+    notesBtn.onclick = toggleNotes;
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
       if (e.key === 'Home') { e.preventDefault(); show(0); }
       if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+      if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggleNotes(); }
     });
     const fromHash = parseInt(location.hash.replace('#', ''), 10);
     show(Number.isFinite(fromHash) && fromHash >= 1 ? fromHash - 1 : 0);
